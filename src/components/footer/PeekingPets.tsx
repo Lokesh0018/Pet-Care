@@ -189,7 +189,7 @@ export function PeekingPets() {
 
   return (
     <div ref={root} className="pointer-events-none absolute inset-x-0 bottom-[calc(100%-11px)] z-10">
-      <div className="container-x flex items-end justify-between px-10 sm:px-14 lg:px-20">
+      <div className="mx-auto flex max-w-[1680px] items-end justify-between px-8 sm:px-[6%] xl:px-[7%]">
         <PetBuddy
           className="pointer-events-auto w-24 sm:w-32 lg:w-40"
           side="left"

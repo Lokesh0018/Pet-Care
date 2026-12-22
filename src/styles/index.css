@@ -106,17 +106,30 @@
 @keyframes bubble-pop { 0% { opacity: 0; scale: 0.4 } 60% { opacity: 1; scale: 1.08 } 100% { opacity: 1; scale: 1 } }
 .bubble-pop { animation: bubble-pop 0.45s ease-out both; }
 
-/* Walkers (legs swing in diagonal pairs; --step sets the gait speed) */
-@keyframes leg-swing { 0%, 100% { rotate: 24deg } 50% { rotate: -24deg } }
+/* Walkers: two-part legs (hip + knee) swing in diagonal pairs; --step sets the gait.
+   Pivots are set inline in SVG user units, so these parts use the view-box reference. */
+@keyframes hip-swing { 0%, 100% { rotate: -22deg } 50% { rotate: 22deg } }
+@keyframes knee-bend { 0%, 50%, 100% { rotate: 0deg } 74% { rotate: 48deg } }
+@keyframes hock-bend { 0%, 50%, 100% { rotate: 0deg } 74% { rotate: 30deg } }
 @keyframes walk-bob { 0%, 100% { translate: 0 0 } 50% { translate: 0 -2px } }
-.leg-a, .leg-b, .pet-tail-side, .pet-tail-sway, .pet-ear-side { transform-box: fill-box; }
-.leg-a, .leg-b { transform-origin: 50% 6%; animation: leg-swing var(--step, 0.56s) ease-in-out infinite; }
-.leg-b { animation-delay: calc(var(--step, 0.56s) / -2); }
+@keyframes head-nod { 0%, 100% { rotate: -2.5deg } 50% { rotate: 2.5deg } }
+@keyframes ear-flop { 0%, 100% { rotate: -4deg } 50% { rotate: 14deg } }
+@keyframes shadow-pulse { 0%, 100% { scale: 1 1 } 50% { scale: 0.9 1 } }
+.w-part { transform-box: view-box; }
+.w-hip { animation: hip-swing var(--step, 0.56s) ease-in-out infinite; }
+.w-knee { animation: knee-bend var(--step, 0.56s) ease-in-out infinite; }
+.w-hock { animation-name: hock-bend; }
+.w-b, .w-b .w-knee { animation-delay: calc(var(--step, 0.56s) / -2); }
 .walk-bob { animation: walk-bob calc(var(--step, 0.56s) / 2) ease-in-out infinite; }
-.is-still .leg-a, .is-still .leg-b, .is-still .walk-bob { animation: none; }
-.pet-tail-side { transform-origin: 100% 100%; animation: pet-wag 0.5s ease-in-out infinite; }
-.pet-tail-sway { transform-origin: 100% 100%; animation: pet-curl 2.4s ease-in-out infinite; }
-.pet-ear-side { transform-origin: 50% 0%; animation: pet-curl var(--step, 0.56s) ease-in-out infinite; }
+.w-nod { animation: head-nod calc(var(--step, 0.56s) / 2) ease-in-out infinite; }
+.w-ear { animation: ear-flop calc(var(--step, 0.56s) / 2) ease-in-out infinite calc(var(--step, 0.56s) / -8); }
+.w-tail { animation: pet-wag 0.42s ease-in-out infinite; }
+.w-tail-sway { animation: pet-curl 2.4s ease-in-out infinite; }
+.w-twitch { animation: pet-ear 5s ease-in-out infinite 1s; }
+.w-shadow { transform-box: fill-box; transform-origin: center; animation: shadow-pulse calc(var(--step, 0.56s) / 2) ease-in-out infinite; }
+.w-look { transition: rotate 0.6s ease; }
+.is-still .w-hip, .is-still .w-knee, .is-still .walk-bob, .is-still .w-nod, .is-still .w-ear, .is-still .w-shadow { animation: none; }
+.is-still .w-look { rotate: -12deg; }
 
 /* Night sky & scene */
 @keyframes twinkle { 0%, 100% { opacity: var(--o, 0.5); scale: 1 } 50% { opacity: 0.08; scale: 0.5 } }

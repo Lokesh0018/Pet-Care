@@ -6,6 +6,7 @@ import { Ball, Butterfly, C, Kennel, Tree, Tuft, WalkingCat, WalkingDog } from '
 import { rnd } from './FooterSky';
 
 const PRINTS = 40;
+const DUST = 8;
 const fireflies = Array.from({ length: 8 }, (_, i) => ({
   left: 4 + rnd(i + 300) * 92,
   bottom: 30 + rnd(i + 350) * 62,
@@ -52,7 +53,15 @@ export function FooterScene() {
       gsap.set(p, { x, y: odd ? -3 : 2, rotation: dir * 90, autoAlpha: 0.5 });
       gsap.to(p, { autoAlpha: 0, duration: 2.8, delay: 0.5, ease: 'power1.in' });
     };
-    const printer = (walker: HTMLElement, dir: 1 | -1, offset: number, gap: number) => {
+    // Little dust puffs kicked up behind the running dog
+    const dust = gsap.utils.toArray<HTMLElement>('[data-dust]', el);
+    let nd = 0;
+    const puff = (x: number) => {
+      const d = dust[nd++ % dust.length];
+      gsap.killTweensOf(d);
+      gsap.fromTo(d, { x, y: 0, scale: 0.5, autoAlpha: 0.45 }, { x: x - 16, y: -9, scale: 1.9, autoAlpha: 0, duration: 0.75, ease: 'power2.out' });
+    };
+    const printer = (walker: HTMLElement, dir: 1 | -1, offset: number, gap: number, onStep?: (x: number, odd: boolean) => void) => {
       let last = Number.NaN;
       let odd = false;
       return () => {
@@ -62,6 +71,7 @@ export function FooterScene() {
           last = x;
           odd = !odd;
           stamp(x + offset, dir, odd);
+          onStep?.(x + offset, odd);
         }
       };
     };
@@ -69,21 +79,22 @@ export function FooterScene() {
     gsap.set([dog, cat], { x: -320, autoAlpha: 1 });
     gsap.set(ball, { x: -120, autoAlpha: 1 });
     const bounce = gsap.to('[data-ball-bounce]', { y: -32, duration: 0.36, ease: 'power2.out', yoyo: true, repeat: -1, paused: true });
+    const ballShadow = gsap.to('[data-ball-shadow]', { scale: 0.45, autoAlpha: 0.12, duration: 0.36, ease: 'power2.out', yoyo: true, repeat: -1, paused: true });
     const spin = gsap.to('[data-ball-spin]', { rotation: 360, duration: 0.55, ease: 'none', repeat: -1, paused: true });
     const catArt = cat.firstElementChild as HTMLElement;
     const big = () => window.innerWidth >= 640;
 
     const tl = gsap.timeline({ repeat: -1, repeatRefresh: true, paused: true });
     tl.fromTo(ball, { x: -120 }, { x: () => W() + 320, duration: 6.2, ease: 'none' }, 0)
-      .fromTo(dog, { x: -320 }, { x: () => W() + 60, duration: 6.2, ease: 'none', onUpdate: printer(dog, 1, big() ? 34 : 26, 34) }, 0.25)
-      .fromTo(cat, { x: () => W() + 40 }, { x: () => W() * 0.5, duration: 6.5, ease: 'none', onUpdate: printer(cat, -1, big() ? 58 : 46, 24) }, '+=0.8')
+      .fromTo(dog, { x: -320 }, { x: () => W() + 60, duration: 6.2, ease: 'none', onUpdate: printer(dog, 1, big() ? 40 : 31, 34, (x, odd) => odd && puff(x - 6)) }, 0.25)
+      .fromTo(cat, { x: () => W() + 40 }, { x: () => W() * 0.5, duration: 6.5, ease: 'none', onUpdate: printer(cat, -1, big() ? 50 : 38, 24) }, '+=0.8')
       .add(() => catArt.classList.add('is-still'))
       .to({}, { duration: 2.2 })
       .add(() => catArt.classList.remove('is-still'))
-      .to(cat, { x: -200, duration: 6.5, ease: 'none', onUpdate: printer(cat, -1, big() ? 58 : 46, 24) })
+      .to(cat, { x: -200, duration: 6.5, ease: 'none', onUpdate: printer(cat, -1, big() ? 50 : 38, 24) })
       .to({}, { duration: 1.6 });
 
-    const loops = [tl, bounce, spin];
+    const loops = [tl, bounce, ballShadow, spin];
     const vis = ScrollTrigger.create({
       trigger: el,
       start: 'top bottom',
@@ -141,7 +152,11 @@ export function FooterScene() {
             <PawMark className="h-2 w-2 sm:h-2.5 sm:w-2.5" />
           </span>
         ))}
+        {Array.from({ length: DUST }, (_, i) => (
+          <span key={i} data-dust className="invisible absolute bottom-[13%] left-0 h-2.5 w-2.5 rounded-full bg-wheat/30 blur-[1px]" />
+        ))}
         <div data-ball className="invisible absolute bottom-[16%] left-0">
+          <span data-ball-shadow className="absolute -bottom-0.5 left-0 h-1 w-full rounded-full bg-black/40" />
           <div data-ball-bounce>
             <div data-ball-spin>
               <Ball className="w-3.5 sm:w-4" />
@@ -149,11 +164,11 @@ export function FooterScene() {
           </div>
         </div>
         <div data-dog className="invisible absolute bottom-[15%] left-0" style={{ '--step': '0.34s' } as CSSProperties}>
-          <WalkingDog className="w-[80px] sm:w-[104px]" />
+          <WalkingDog className="w-[86px] sm:w-[112px]" />
         </div>
         <div data-cat className="invisible absolute bottom-[15%] left-0" style={{ '--step': '0.62s' } as CSSProperties}>
           <div>
-            <WalkingCat className="w-[74px] -scale-x-100 sm:w-[96px]" />
+            <WalkingCat className="w-[80px] -scale-x-100 sm:w-[104px]" />
           </div>
         </div>
       </div>
