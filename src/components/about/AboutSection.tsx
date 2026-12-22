@@ -2,7 +2,7 @@ import { useRef } from 'react';
 import { CalendarHeart, Heart } from 'lucide-react';
 import { aboutNote, approach } from '@/data/about';
 import { gsap } from '@/animations/gsapConfig';
-import { parallax, revealLines, revealUp } from '@/animations/scrollAnimations';
+import { parallax, revealLines, revealUp, replay } from '@/animations/scrollAnimations';
 import { useGsap } from '@/hooks/useGsap';
 import { images } from '@/data/images';
 import { sectionHref } from '@/data/navigation';
@@ -20,7 +20,7 @@ export function AboutSection() {
   useGsap(root, (c) => {
     if (c.reduced) return;
     const r = root.current!;
-    const st = (trigger: string, start = 'top 78%') => ({ trigger: r.querySelector(trigger), start, once: true });
+    const st = (trigger: string, start = 'top 78%') => replay(r.querySelector(trigger), start);
 
     // Copy
     revealLines(r, r);
@@ -32,15 +32,15 @@ export function AboutSection() {
     tl.from('[data-backdrop]', { scale: 0.85, rotate: 6, autoAlpha: 0, duration: 1.1, ease: 'expo.out' })
       .fromTo('[data-main]', { clipPath: 'inset(100% 0% 0% 0% round 40px)' }, { clipPath: 'inset(0% 0% 0% 0% round 40px)', duration: 1.3, ease: 'expo.inOut' }, 0.1)
       .from('[data-main] img', { scale: 1.3, duration: 1.8, ease: 'expo.out' }, 0.3)
-      .from('[data-second]', { y: 80, rotate: 8, autoAlpha: 0, duration: 1.1, ease: 'back.out(1.4)' }, 0.65)
-      .from('[data-note]', { y: 30, rotate: -14, autoAlpha: 0, duration: 0.9, ease: 'back.out(1.8)' }, 0.95)
+      .from('[data-second]', { yPercent: 25, rotate: 8, autoAlpha: 0, duration: 1.1, ease: 'back.out(1.4)' }, 0.65)
+      .from('[data-note]', { yPercent: 45, rotate: -14, autoAlpha: 0, duration: 0.9, ease: 'back.out(1.8)' }, 0.95)
       .from('[data-chip]', { scale: 0, duration: 0.7, ease: 'back.out(2.4)' }, 1.05);
 
     // Pillars: divider draws, then content slides in
     gsap.utils.toArray<HTMLElement>('[data-pillar]').forEach((el, i) => {
-      gsap.timeline({ scrollTrigger: { trigger: el, start: 'top 88%', once: true }, delay: i * 0.08 })
-        .from(el.querySelector('[data-rule]'), { scaleX: 0, duration: 0.9, ease: 'expo.out' })
-        .from(el.querySelectorAll('[data-pi]'), { x: -24, autoAlpha: 0, stagger: 0.08, duration: 0.7, ease: 'power3.out' }, 0.1);
+      gsap.timeline({ scrollTrigger: replay(el, 'top 88%') })
+        .from(el.querySelector('[data-rule]'), { scaleX: 0, duration: 0.9, ease: 'expo.out' }, i * 0.08)
+        .from(el.querySelectorAll('[data-pi]'), { x: -24, autoAlpha: 0, stagger: 0.08, duration: 0.7, ease: 'power3.out' }, i * 0.08 + 0.1);
     });
 
     // Ambient

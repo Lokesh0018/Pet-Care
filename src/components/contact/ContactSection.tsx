@@ -4,7 +4,7 @@ import { site, whatsappLink } from '@/config/site';
 import { sectionHref } from '@/data/navigation';
 import { useGsap } from '@/hooks/useGsap';
 import { gsap } from '@/animations/gsapConfig';
-import { revealLines, revealUp } from '@/animations/scrollAnimations';
+import { revealLines, revealUp, replay, scrollFrom, scrollFromTo } from '@/animations/scrollAnimations';
 import { EnquiryForm } from '@/components/forms/EnquiryForm';
 import { SocialIcons } from '@/components/common/SocialIcons';
 import { DevNote } from '@/components/common/DevNote';
@@ -34,12 +34,12 @@ export function ContactSection() {
   useGsap(root, (c) => {
     if (c.reduced) return;
     const r = root.current!;
-    const st = () => ({ trigger: r, start: 'top 75%', once: true });
+    const st = () => replay(r, 'top 75%');
     gsap.fromTo('[data-card]', { clipPath: 'inset(6% 4% 6% 4% round 48px)', y: 50 }, { clipPath: 'inset(0% 0% 0% 0% round 40px)', y: 0, duration: 1.3, ease: 'expo.out', scrollTrigger: st() });
     revealLines(r, r, 0.2);
     revealUp('[data-reveal]', r, { delay: 0.35, stagger: 0.08 });
-    gsap.from('[data-form-side]', { x: 40, autoAlpha: 0, duration: 1.1, delay: 0.3, ease: 'expo.out', scrollTrigger: st() });
-    gsap.fromTo('[data-draw]', { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: 1.2, delay: 0.9, stagger: 0.3, ease: 'power2.inOut', scrollTrigger: st() });
+    scrollFrom('[data-form-side]', { x: 40, autoAlpha: 0, duration: 1.1, delay: 0.3, ease: 'expo.out' }, st());
+    scrollFromTo('[data-draw]', { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: 1.2, delay: 0.9, stagger: 0.3, ease: 'power2.inOut' }, st());
     gsap.to('[data-watermark]', { rotate: 8, y: -10, duration: 5, yoyo: true, repeat: -1, ease: 'sine.inOut' });
   });
 

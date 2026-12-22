@@ -4,7 +4,7 @@ import { ArrowLeft, ArrowRight, Heart, Quote, Star } from 'lucide-react';
 import { testimonials } from '@/data/testimonials';
 import { images } from '@/data/images';
 import { gsap, prefersReducedMotion } from '@/animations/gsapConfig';
-import { revealLines, revealUp } from '@/animations/scrollAnimations';
+import { revealLines, revealUp, replay, scrollFrom } from '@/animations/scrollAnimations';
 import { useGsap } from '@/hooks/useGsap';
 import { Img } from '@/components/common/Img';
 import { cn } from '@/lib/cn';
@@ -24,9 +24,9 @@ export function Testimonials() {
     const r = root.current!;
     revealLines(r, r);
     revealUp('[data-reveal]', r, { delay: 0.2 });
-    gsap.fromTo('[data-photo]', { clipPath: 'inset(100% 0% 0% 0% round 40px)' }, { clipPath: 'inset(0% 0% 0% 0% round 40px)', duration: 1.4, ease: 'expo.inOut', scrollTrigger: { trigger: r, start: 'top 70%', once: true } });
-    gsap.from('[data-note]', { y: 24, rotate: -14, autoAlpha: 0, duration: 0.9, delay: 0.9, ease: 'back.out(2)', scrollTrigger: { trigger: r, start: 'top 70%', once: true } });
-    gsap.from('[data-deck] [data-card]', { y: 80, rotate: (i: number) => (i ? 8 : -4), autoAlpha: 0, duration: 1.1, stagger: 0.12, ease: 'expo.out', scrollTrigger: { trigger: '[data-deck]', start: 'top 80%', once: true } });
+    gsap.fromTo('[data-photo]', { clipPath: 'inset(100% 0% 0% 0% round 40px)' }, { clipPath: 'inset(0% 0% 0% 0% round 40px)', duration: 1.4, ease: 'expo.inOut', scrollTrigger: replay(r, 'top 70%') });
+    scrollFrom('[data-note]', { yPercent: 40, rotate: -14, autoAlpha: 0, duration: 0.9, delay: 0.9, ease: 'back.out(2)' }, replay(r, 'top 70%'));
+    gsap.from('[data-deck] [data-card]', { y: 80, rotate: (i: number) => (i ? 8 : -4), autoAlpha: 0, duration: 1.1, stagger: 0.12, ease: 'expo.out', scrollTrigger: replay('[data-deck]', 'top 80%') });
     gsap.to('[data-note]', { y: -8, duration: 2.6, yoyo: true, repeat: -1, ease: 'sine.inOut', delay: 2 });
   });
 

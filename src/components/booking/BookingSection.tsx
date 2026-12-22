@@ -2,7 +2,7 @@ import { useRef } from 'react';
 import { SectionWave } from '@/components/common/SectionWave';
 import { Phone, Wallet } from 'lucide-react';
 import { useGsap } from '@/hooks/useGsap';
-import { revealLines, revealUp } from '@/animations/scrollAnimations';
+import { revealLines, revealUp, replay, scrollFromTo } from '@/animations/scrollAnimations';
 import { gsap } from '@/animations/gsapConfig';
 import { PawDecor } from '@/components/common/PawMark';
 import { BookingForm } from './BookingForm';
@@ -19,8 +19,8 @@ export function BookingSection() {
     const r = root.current!;
     revealLines(r, r);
     revealUp('[data-reveal]', r, { delay: 0.2 });
-    gsap.from('[data-form-wrap]', { y: 70, autoAlpha: 0, duration: 1.2, ease: 'expo.out', scrollTrigger: { trigger: '[data-form-wrap]', start: 'top 85%', once: true } });
-    gsap.fromTo('[data-squiggle]', { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: 1.1, delay: 0.6, ease: 'power2.inOut', scrollTrigger: { trigger: r, start: 'top 70%', once: true } });
+    gsap.from('[data-form-wrap]', { y: 70, autoAlpha: 0, duration: 1.2, ease: 'expo.out', scrollTrigger: replay('[data-form-wrap]', 'top 85%') });
+    scrollFromTo('[data-squiggle]', { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: 1.1, delay: 0.6, ease: 'power2.inOut' }, replay(r, 'top 70%'));
   });
 
   return (

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Heart } from 'lucide-react';
 import { gsap, prefersReducedMotion, ScrollTrigger } from '@/animations/gsapConfig';
+import { replay, scrollFrom } from '@/animations/scrollAnimations';
 import { useGsap } from '@/hooks/useGsap';
 import { cn } from '@/lib/cn';
 import { PeekingCat, PeekingDog } from './FooterPets';
@@ -147,13 +148,13 @@ export function PeekingPets() {
 
   useGsap(root, (c, el) => {
     if (c.reduced) return;
-    const st = () => ({ trigger: el, start: 'top 95%', once: true });
+    const st = () => replay(el, 'top 95%');
     gsap.set(el.querySelectorAll('[data-head], [data-tilt], [data-nuzzle]'), { transformOrigin: '50% 90%' });
 
     // Entrance: rise from behind the edge, then a little "hello" head tilt
     gsap.from('[data-rise]', { yPercent: 100, duration: 1, stagger: 0.3, ease: 'back.out(1.5)', scrollTrigger: st() });
-    gsap.from('[data-bubble]', { scale: 0, autoAlpha: 0, duration: 0.5, delay: 1.1, ease: 'back.out(2)', scrollTrigger: st() });
-    gsap.from('[data-nuzzle]', { rotation: -12, duration: 1.3, delay: 0.75, stagger: 0.3, ease: 'elastic.out(1, 0.45)', scrollTrigger: st() });
+    scrollFrom('[data-bubble]', { scale: 0, autoAlpha: 0, duration: 0.5, delay: 1.1, ease: 'back.out(2)' }, st());
+    scrollFrom('[data-nuzzle]', { rotation: -12, duration: 1.3, delay: 0.75, stagger: 0.3, ease: 'elastic.out(1, 0.45)' }, st());
 
     // Idle personalities: the dog tilts its head and sniffs; the cat kneads, slow-blinks and tilts
     const dog = el.querySelector('[data-pet="dog"]')!;

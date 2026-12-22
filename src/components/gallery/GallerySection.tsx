@@ -5,7 +5,7 @@ import { site } from '@/config/site';
 import type { GalleryItem } from '@/types';
 import { gsap } from '@/animations/gsapConfig';
 import { useGsap } from '@/hooks/useGsap';
-import { revealLines, revealUp } from '@/animations/scrollAnimations';
+import { revealLines, revealUp, replay } from '@/animations/scrollAnimations';
 import { Button } from '@/components/common/Button';
 import { PawDecor } from '@/components/common/PawMark';
 import { cn } from '@/lib/cn';
@@ -26,7 +26,7 @@ export function GallerySection() {
     const r = root.current!;
     revealLines(r, r);
     revealUp('[data-reveal]', r, { delay: 0.2 });
-    gsap.from('[data-squiggle]', { strokeDashoffset: 200, duration: 1.3, ease: 'power2.inOut', scrollTrigger: { trigger: r, start: 'top 70%', once: true } });
+    gsap.from('[data-squiggle]', { strokeDashoffset: 200, duration: 1.3, ease: 'power2.inOut', scrollTrigger: replay(r, 'top 70%') });
   });
 
   return (

@@ -6,7 +6,7 @@ import { images } from '@/data/images';
 import { formatPrice } from '@/lib/format';
 import { cn } from '@/lib/cn';
 import { gsap } from '@/animations/gsapConfig';
-import { revealLines, revealUp } from '@/animations/scrollAnimations';
+import { revealLines, revealUp, replay, scrollFrom } from '@/animations/scrollAnimations';
 import { useGsap } from '@/hooks/useGsap';
 import { Button } from '@/components/common/Button';
 import { sectionHref } from '@/data/navigation';
@@ -25,28 +25,26 @@ export function PricingSection() {
     revealUp('[data-reveal]', r, { delay: 0.2 });
 
     // Photo badge
-    gsap.from('[data-photo]', { scale: 0.6, rotate: -20, autoAlpha: 0, duration: 1.2, ease: 'back.out(1.6)', scrollTrigger: { trigger: r, start: 'top 70%', once: true } });
-    gsap.from('[data-photo-note]', { y: 16, rotate: 4, autoAlpha: 0, duration: 0.9, delay: 0.5, ease: 'back.out(2)', scrollTrigger: { trigger: r, start: 'top 70%', once: true } });
+    gsap.from('[data-photo]', { scale: 0.6, rotate: -20, autoAlpha: 0, duration: 1.2, ease: 'back.out(1.6)', scrollTrigger: replay(r, 'top 70%') });
+    scrollFrom('[data-photo-note]', { y: 16, rotate: 4, autoAlpha: 0, duration: 0.9, delay: 0.5, ease: 'back.out(2)' }, replay(r, 'top 70%'));
 
     // Plans rise in; the featured plan settles last
-    const trigger = { trigger: r.querySelector('[data-plans]'), start: 'top 80%', once: true };
-    gsap.from('[data-plan]', { y: 70, autoAlpha: 0, duration: 1.1, stagger: 0.12, ease: 'expo.out', scrollTrigger: trigger });
-    gsap.from('[data-plan] [data-feature]', { x: -12, autoAlpha: 0, duration: 0.5, stagger: 0.025, delay: 0.45, ease: 'power2.out', scrollTrigger: trigger });
+    const trigger = () => replay(r.querySelector('[data-plans]'), 'top 80%');
+    gsap.from('[data-plan]', { y: 70, autoAlpha: 0, duration: 1.1, stagger: 0.12, ease: 'expo.out', scrollTrigger: trigger() });
+    scrollFrom('[data-plan] [data-feature]', { x: -12, autoAlpha: 0, duration: 0.5, stagger: 0.025, delay: 0.45, ease: 'power2.out' }, trigger());
 
     // Prices count up to their value
     r.querySelectorAll<HTMLElement>('[data-price]').forEach((el) => {
       const to = Number(el.dataset.price);
       const o = { v: Math.round(to * 0.4) };
-      gsap.to(o, {
+      gsap.timeline({ scrollTrigger: trigger() }).to(o, {
         v: to,
         duration: 1.4,
-        delay: 0.3,
         ease: 'power3.out',
-        scrollTrigger: trigger,
         onStart: () => { el.textContent = formatPrice(o.v); },
         onUpdate: () => { el.textContent = formatPrice(Math.round(o.v / 10) * 10 || o.v); },
         onComplete: () => { el.textContent = formatPrice(to); },
-      });
+      }, 0.3);
     });
   });
 

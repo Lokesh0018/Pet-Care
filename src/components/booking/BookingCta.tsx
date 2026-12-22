@@ -1,7 +1,7 @@
 import { useRef } from 'react';
 import { CalendarCheck, ClipboardList, Clock, MessageCircle } from 'lucide-react';
 import { gsap } from '@/animations/gsapConfig';
-import { revealLines, revealUp } from '@/animations/scrollAnimations';
+import { revealLines, revealUp, replay, scrollFrom } from '@/animations/scrollAnimations';
 import { useGsap } from '@/hooks/useGsap';
 import { images } from '@/data/images';
 import { Button } from '@/components/common/Button';
@@ -21,16 +21,16 @@ export function BookingCta() {
   useGsap(root, (c) => {
     if (c.reduced) return;
     const r = root.current!;
-    const st = () => ({ trigger: r, start: 'top 75%', once: true });
+    const st = () => replay(r, 'top 75%');
     gsap.fromTo('[data-panel]', { clipPath: 'inset(12% 8% 12% 8% round 48px)', y: 60 }, { clipPath: 'inset(0% 0% 0% 0% round 36px)', y: 0, duration: 1.4, ease: 'expo.out', scrollTrigger: st() });
     revealLines(r, r, 0.25);
     revealUp('[data-reveal]', r, { delay: 0.45, stagger: 0.1 });
-    gsap.from('[data-arch]', { yPercent: 40, autoAlpha: 0, duration: 1.4, delay: 0.2, ease: 'expo.out', scrollTrigger: st() });
-    gsap.from('[data-arch] img', { scale: 1.35, duration: 1.8, delay: 0.2, ease: 'expo.out', scrollTrigger: st() });
-    gsap.from('[data-chip]', { scale: 0, rotate: -20, duration: 0.8, delay: 1, stagger: 0.15, ease: 'back.out(2)', scrollTrigger: st() });
+    scrollFrom('[data-arch]', { yPercent: 40, autoAlpha: 0, duration: 1.4, delay: 0.2, ease: 'expo.out' }, st());
+    scrollFrom('[data-arch] img', { scale: 1.35, duration: 1.8, delay: 0.2, ease: 'expo.out' }, st());
+    scrollFrom('[data-chip]', { scale: 0, rotate: -20, duration: 0.8, delay: 1, stagger: 0.15, ease: 'back.out(2)' }, st());
     gsap.to('[data-ring]', { rotate: 360, duration: 50, ease: 'none', repeat: -1 });
     gsap.to('[data-chip]', { y: -8, duration: 2.4, yoyo: true, repeat: -1, ease: 'sine.inOut', delay: 2, stagger: 0.6 });
-    if (c.desktop) gsap.to('[data-arch]', { yPercent: -6, ease: 'none', scrollTrigger: { trigger: r, start: 'top bottom', end: 'bottom top', scrub: true } });
+    if (c.desktop) gsap.to('[data-arch]', { y: -36, ease: 'none', scrollTrigger: { trigger: r, start: 'top bottom', end: 'bottom top', scrub: true } });
   });
 
   return (

@@ -5,6 +5,7 @@ import { navItems, sectionHref } from '@/data/navigation';
 import { services } from '@/data/services';
 import { useGsap } from '@/hooks/useGsap';
 import { gsap, ScrollTrigger } from '@/animations/gsapConfig';
+import { replay } from '@/animations/scrollAnimations';
 import { Logo } from '@/components/common/Logo';
 import { PawMark } from '@/components/common/PawMark';
 import { SocialIcons } from '@/components/common/SocialIcons';
@@ -39,7 +40,7 @@ export function Footer() {
     });
     el.classList.toggle('scene-paused', !vis.isActive);
     if (c.reduced) return;
-    gsap.from('[data-f-reveal]', { y: 26, autoAlpha: 0, duration: 0.9, stagger: 0.08, ease: 'expo.out', scrollTrigger: { trigger: el, start: 'top 80%', once: true } });
+    gsap.from('[data-f-reveal]', { y: 26, autoAlpha: 0, duration: 0.9, stagger: 0.08, ease: 'expo.out', scrollTrigger: replay(el, 'top 80%') });
   });
 
   return (

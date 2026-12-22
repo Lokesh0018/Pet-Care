@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react';
 import type { Product } from '@/types';
 import { gsap } from '@/animations/gsapConfig';
+import { replay } from '@/animations/scrollAnimations';
 import { useGsap } from '@/hooks/useGsap';
 import { Dialog } from '@/components/common/Dialog';
 import { EnquiryForm } from '@/components/forms/EnquiryForm';
@@ -17,13 +18,13 @@ export function ProductGrid({ items, scrollOnMobile }: { items: Product[]; scrol
     if (c.reduced) return;
     // Animate the <li> wrappers so the card's own CSS hover transform never fights GSAP
     gsap.from('[data-product]', {
-      y: 90,
+      yPercent: 22, // yPercent, so it never fights the desktop drift on y
       rotate: (i: number) => (i % 2 ? 4 : -4),
       autoAlpha: 0,
       duration: 1.1,
       stagger: 0.1,
       ease: 'expo.out',
-      scrollTrigger: { trigger: root.current!, start: 'top 85%', once: true },
+      scrollTrigger: replay(root.current!, 'top 85%'),
     });
     if (c.desktop) {
       gsap.utils.toArray<HTMLElement>('[data-product]').forEach((el, i) => {

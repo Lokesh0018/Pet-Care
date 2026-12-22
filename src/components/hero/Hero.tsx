@@ -2,6 +2,7 @@ import { useRef, useState } from 'react';
 import { SectionWave } from '@/components/common/SectionWave';
 import { CalendarDays, Play, Scissors, Bath, PawPrint, Sparkles } from 'lucide-react';
 import { gsap, ScrollTrigger } from '@/animations/gsapConfig';
+import { replay } from '@/animations/scrollAnimations';
 import { scrollToTarget } from '@/animations/smoothScroll';
 import { useGsap } from '@/hooks/useGsap';
 import { site } from '@/config/site';
@@ -54,7 +55,7 @@ export function Hero() {
     if (c.reduced) return;
 
     // Entrance plays when the section scrolls into view (it sits below the cinematic video hero)
-    const tl = gsap.timeline({ defaults: { ease: 'expo.out' }, scrollTrigger: { trigger: root.current, start: 'top 75%', once: true } });
+    const tl = gsap.timeline({ defaults: { ease: 'expo.out' }, scrollTrigger: replay(root.current, 'top 75%') });
     tl.from('[data-hero="eyebrow"]', { y: 24, autoAlpha: 0, duration: 0.9 })
       .from('.line-mask > span', { yPercent: 115, rotate: 3, duration: 1.2, stagger: 0.12 }, '-=0.6')
       .from('[data-hero="copy"]', { y: 30, autoAlpha: 0, duration: 1 }, '-=0.8')

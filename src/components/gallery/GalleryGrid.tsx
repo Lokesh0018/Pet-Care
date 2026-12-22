@@ -2,6 +2,7 @@ import { useRef, useState } from 'react';
 import { Expand } from 'lucide-react';
 import type { GalleryItem } from '@/types';
 import { gsap } from '@/animations/gsapConfig';
+import { replay } from '@/animations/scrollAnimations';
 import { useGsap } from '@/hooks/useGsap';
 import { Img } from '@/components/common/Img';
 import { cn } from '@/lib/cn';
@@ -27,7 +28,7 @@ export function GalleryGrid({ items }: { items: GalleryItem[] }) {
       duration: 1,
       stagger: 0.07,
       ease: 'back.out(1.3)',
-      scrollTrigger: { trigger: r, start: 'top 82%', once: true },
+      scrollTrigger: replay(r, 'top 82%'),
     });
     // Alternate columns drift at different speeds
     if (c.desktop) {

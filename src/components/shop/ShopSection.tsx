@@ -3,7 +3,7 @@ import { SectionWave } from '@/components/common/SectionWave';
 import { MessageCircleQuestion, MousePointerClick, PackageSearch, Send } from 'lucide-react';
 import { products } from '@/data/products';
 import { gsap } from '@/animations/gsapConfig';
-import { revealLines, revealUp } from '@/animations/scrollAnimations';
+import { revealLines, revealUp, replay, scrollFromTo } from '@/animations/scrollAnimations';
 import { useGsap } from '@/hooks/useGsap';
 import { sectionHref } from '@/data/navigation';
 import { PawDecor } from '@/components/common/PawMark';
@@ -22,8 +22,8 @@ export function ShopSection() {
     const r = root.current!;
     revealLines(r, r);
     revealUp('[data-reveal]', r, { delay: 0.2 });
-    gsap.from('[data-step]', { x: 30, autoAlpha: 0, duration: 0.8, stagger: 0.12, ease: 'power3.out', scrollTrigger: { trigger: '[data-steps]', start: 'top 85%', once: true } });
-    gsap.fromTo('[data-squiggle]', { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: 1.1, delay: 0.6, ease: 'power2.inOut', scrollTrigger: { trigger: r, start: 'top 70%', once: true } });
+    gsap.from('[data-step]', { x: 30, autoAlpha: 0, duration: 0.8, stagger: 0.12, ease: 'power3.out', scrollTrigger: replay('[data-steps]', 'top 85%') });
+    scrollFromTo('[data-squiggle]', { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: 1.1, delay: 0.6, ease: 'power2.inOut' }, replay(r, 'top 70%'));
   });
   if (!products.length) return null;
 

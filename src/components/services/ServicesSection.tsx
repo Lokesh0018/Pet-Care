@@ -6,7 +6,7 @@ import { gsap } from '@/animations/gsapConfig';
 import { useGsap } from '@/hooks/useGsap';
 import { useInView } from '@/hooks/useInView';
 import { useReducedMotion } from '@/hooks/useMediaQuery';
-import { revealLines, revealUp } from '@/animations/scrollAnimations';
+import { revealLines, revealUp, replay } from '@/animations/scrollAnimations';
 import { sectionHref } from '@/data/navigation';
 import { requestBooking } from '@/lib/bookingIntent';
 import { SectionHeading } from '@/components/common/SectionHeading';
@@ -35,9 +35,9 @@ export function ServicesSection() {
     if (c.reduced) return;
     revealLines(root.current!, root.current!);
     revealUp('[data-heading] [data-reveal]', root.current!, { delay: 0.2 });
-    gsap.from('[data-tabs] > *', { y: 18, autoAlpha: 0, stagger: 0.06, duration: 0.7, ease: 'power3.out', scrollTrigger: { trigger: '[data-tabs]', start: 'top 85%', once: true } });
-    gsap.fromTo('[data-stage]', { clipPath: 'inset(12% 12% 12% 12% round 28px)', autoAlpha: 0 }, { clipPath: 'inset(0% 0% 0% 0% round 28px)', autoAlpha: 1, duration: 1.3, ease: 'expo.out', scrollTrigger: { trigger: '[data-stage]', start: 'top 80%', once: true } });
-    gsap.from('[data-details]', { x: 40, autoAlpha: 0, duration: 1.1, ease: 'expo.out', scrollTrigger: { trigger: '[data-stage]', start: 'top 80%', once: true } });
+    gsap.from('[data-tabs] > *', { y: 18, autoAlpha: 0, stagger: 0.06, duration: 0.7, ease: 'power3.out', scrollTrigger: replay('[data-tabs]', 'top 85%') });
+    gsap.fromTo('[data-stage]', { clipPath: 'inset(12% 12% 12% 12% round 28px)', autoAlpha: 0 }, { clipPath: 'inset(0% 0% 0% 0% round 28px)', autoAlpha: 1, duration: 1.3, ease: 'expo.out', scrollTrigger: replay('[data-stage]', 'top 80%') });
+    gsap.from('[data-details]', { x: 40, autoAlpha: 0, duration: 1.1, ease: 'expo.out', scrollTrigger: replay('[data-stage]', 'top 80%') });
   });
 
   // Swap animation when the service changes
