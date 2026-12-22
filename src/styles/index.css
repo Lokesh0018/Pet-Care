@@ -1,0 +1,80 @@
+@import "tailwindcss";
+
+@theme {
+  --color-forest: #174b2a;
+  --color-forest-deep: #103b22;
+  --color-forest-soft: #2c6a42;
+  --color-sage: #dce9c5;
+  --color-sage-deep: #b9d39a;
+  --color-cream: #fff9ef;
+  --color-beige: #f6ebdd;
+  --color-charcoal: #20251f;
+  /* Spec grey #73786F is 4.3:1 on cream — darkened slightly to pass WCAG AA */
+  --color-muted: #5c6157;
+  --color-honey: #e9b955;
+
+  --font-display: "Poppins", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-hand: "Caveat", cursive;
+
+  --radius-card: 1.5rem;
+  --radius-media: 1.75rem;
+
+  --shadow-soft: 0 10px 30px -12px rgb(16 59 34 / 0.18);
+  --shadow-lift: 0 24px 50px -18px rgb(16 59 34 / 0.32);
+
+  --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@layer base {
+  html { -webkit-text-size-adjust: 100%; }
+  html.lenis, html.lenis body { height: auto; }
+  .lenis.lenis-smooth { scroll-behavior: auto !important; }
+  body {
+    @apply bg-cream text-charcoal font-sans antialiased;
+    font-size: 1rem;
+    line-height: 1.65;
+    overflow-x: clip;
+  }
+  h1, h2, h3, h4 { @apply font-display text-charcoal; letter-spacing: -0.02em; line-height: 1.08; }
+  :focus-visible { outline: 3px solid var(--color-honey); outline-offset: 3px; border-radius: 6px; }
+  img { max-width: 100%; height: auto; }
+  ::selection { background: var(--color-sage); color: var(--color-forest-deep); }
+}
+
+@layer components {
+  .container-x { @apply mx-auto w-full max-w-[1240px] px-5 sm:px-8; }
+  .section { @apply py-20 md:py-28; }
+  .eyebrow {
+    @apply inline-flex items-center gap-2 rounded-full bg-sage px-3.5 py-1.5 font-display text-[0.72rem] font-semibold uppercase tracking-[0.14em] text-forest;
+  }
+  .h-display { font-size: clamp(2.6rem, 5.6vw + 0.5rem, 5.1rem); font-weight: 700; }
+  .h-section { font-size: clamp(2rem, 3vw + 0.8rem, 3.25rem); font-weight: 700; }
+  .lead { @apply text-muted; font-size: clamp(1rem, 0.4vw + 0.92rem, 1.15rem); }
+  .hand { font-family: var(--font-hand); font-weight: 600; }
+  .card-surface { @apply rounded-[var(--radius-card)] bg-white shadow-[var(--shadow-soft)]; }
+  .field-label { @apply mb-1.5 block text-sm font-medium text-charcoal; }
+  .field {
+    @apply w-full rounded-xl border border-[#e4dccd] bg-white px-4 py-3 text-base text-charcoal transition-colors duration-200 placeholder:text-[#8b8f86] hover:border-sage-deep focus:border-forest focus:outline-none focus:ring-4 focus:ring-sage;
+  }
+  .field[aria-invalid="true"] { @apply border-red-600 focus:ring-red-100; }
+  .field-error { @apply mt-1.5 flex items-center gap-1.5 text-sm text-red-700; }
+  .line-mask { display: block; overflow: hidden; padding-bottom: 0.08em; margin-bottom: -0.08em; }
+  .line-mask > span { display: block; will-change: transform; }
+  .preserve-3d { transform-style: preserve-3d; }
+  .perspective { perspective: 1200px; }
+}
+
+@layer utilities {
+  .text-balance { text-wrap: balance; }
+  .text-pretty { text-wrap: pretty; }
+}
+
+@keyframes wiggle { 0%,100% { transform: rotate(0) } 25% { transform: rotate(-12deg) } 75% { transform: rotate(10deg) } }
+.group:hover .icon-wiggle, .group:focus-visible .icon-wiggle { animation: wiggle 0.5s var(--ease-out-soft); }
+
+@keyframes spin { to { transform: rotate(360deg) } }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; transition-duration: 0.001ms !important; scroll-behavior: auto !important; }
+}
