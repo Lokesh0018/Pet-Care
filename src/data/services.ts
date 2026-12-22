@@ -13,7 +13,7 @@ export const allServices: Service[] = [
     features: ['Haircuts', 'Bathing', 'Brushing', 'Styling'],
     icon: Scissors,
     image: images.svcGrooming,
-    compare: { before: images.baGroomingBefore, after: images.baGroomingAfter, beforeLabel: 'Overgrown & matted', afterLabel: 'Trimmed & styled', isSample: true },
+    compare: { before: images.baGroomingBefore, after: images.baGroomingAfter, beforeLabel: 'Overgrown coat', afterLabel: 'Trimmed & styled', isSample: true },
     offered: true,
   },
   {
@@ -25,7 +25,7 @@ export const allServices: Service[] = [
     features: ['Relaxing spa baths', 'Coat conditioning', 'Hygiene care'],
     icon: Bath,
     image: images.svcSpa,
-    compare: { before: images.baSpaBefore, after: images.baSpaAfter, beforeLabel: 'Muddy & tired', afterLabel: 'Clean & fluffy', isSample: true },
+    compare: { before: images.baSpaBefore, after: images.baSpaAfter, beforeLabel: 'Muddy coat', afterLabel: 'Clean & fluffy', isSample: true },
     offered: true,
   },
   {
@@ -49,7 +49,7 @@ export const allServices: Service[] = [
     features: ['Comfortable accommodation', 'Supervised stays', 'Daily care'],
     icon: BedDouble,
     image: images.svcBoarding,
-    compare: { before: images.baBoardingBefore, after: images.svcBoarding, beforeLabel: 'Missing you', afterLabel: 'Comfy & cared for', isSample: true },
+    compare: { before: images.baBoardingBefore, after: images.svcBoarding, beforeLabel: 'Ready for check-in', afterLabel: 'Comfy & cared for', isSample: true },
     offered: true,
   },
   {
@@ -60,7 +60,7 @@ export const allServices: Service[] = [
     features: ['Food', 'Toys', 'Accessories'],
     icon: ShoppingBag,
     image: images.svcStore,
-    compare: { before: images.baStoreBefore, after: images.baStoreAfter, beforeLabel: 'Same old toys', afterLabel: 'New favourite', isSample: true },
+    compare: { before: images.baStoreBefore, after: images.baStoreAfter, beforeLabel: 'Worn tennis ball', afterLabel: 'New favourite', isSample: true },
     offered: true,
   },
   {

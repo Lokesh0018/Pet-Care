@@ -1,47 +1,99 @@
-import { useEffect, useId, useRef, useState } from 'react';
-import { ChevronDown, Heart } from 'lucide-react';
-import { approach } from '@/data/about';
-import { gsap, ScrollTrigger, prefersReducedMotion } from '@/animations/gsapConfig';
-import { maskReveal, parallax, revealLines, revealUp } from '@/animations/scrollAnimations';
+import { useRef } from 'react';
+import { CalendarHeart, Heart } from 'lucide-react';
+import { aboutNote, approach } from '@/data/about';
+import { gsap } from '@/animations/gsapConfig';
+import { parallax, revealLines, revealUp } from '@/animations/scrollAnimations';
 import { useGsap } from '@/hooks/useGsap';
 import { images } from '@/data/images';
+import { sectionHref } from '@/data/navigation';
 import { Button } from '@/components/common/Button';
 import { Img } from '@/components/common/Img';
+import { BrandMark } from '@/components/common/BrandMark';
 import { PawDecor } from '@/components/common/PawMark';
 import { Stats } from './Stats';
 
+const pad = (n: number) => String(n).padStart(2, '0');
+
 export function AboutSection() {
   const root = useRef<HTMLElement>(null);
-  const more = useRef<HTMLDivElement>(null);
-  const [open, setOpen] = useState(false);
-  const panelId = useId();
 
-  // Reveal the approach list; refresh triggers below once the height settles
-  useEffect(() => {
-    const el = more.current;
-    if (!el) return;
-    const items = el.querySelectorAll('[data-approach]');
-    if (open && !prefersReducedMotion()) {
-      gsap.fromTo(items, { y: 18, rotateX: -25, autoAlpha: 0 }, { y: 0, rotateX: 0, autoAlpha: 1, stagger: 0.08, duration: 0.6, ease: 'expo.out', delay: 0.15 });
-    }
-    const id = window.setTimeout(() => ScrollTrigger.refresh(), 550);
-    return () => window.clearTimeout(id);
-  }, [open]);
   useGsap(root, (c) => {
     if (c.reduced) return;
     const r = root.current!;
+    const st = (trigger: string, start = 'top 78%') => ({ trigger: r.querySelector(trigger), start, once: true });
+
+    // Copy
     revealLines(r, r);
-    revealUp('[data-reveal]', r, { delay: 0.25 });
-    maskReveal(r.querySelector('[data-mask]')!, r, { from: 'inset(0% 100% 0% 0% round 28px)' });
-    gsap.from('[data-underline]', { strokeDashoffset: 260, duration: 1.4, ease: 'power2.inOut', scrollTrigger: { trigger: r, start: 'top 70%', once: true } });
-    gsap.to('[data-float]', { y: -16, rotate: '+=10', duration: 2.8, ease: 'sine.inOut', yoyo: true, repeat: -1, stagger: 0.5 });
-    parallax('[data-photo]', r, 50);
+    revealUp('[data-reveal]', r, { delay: 0.2 });
+    gsap.from('[data-underline]', { strokeDashoffset: 260, duration: 1.4, ease: 'power2.inOut', scrollTrigger: st('#about-title') });
+
+    // Photo collage
+    const tl = gsap.timeline({ scrollTrigger: st('[data-stage]', 'top 75%') });
+    tl.from('[data-backdrop]', { scale: 0.85, rotate: 6, autoAlpha: 0, duration: 1.1, ease: 'expo.out' })
+      .fromTo('[data-main]', { clipPath: 'inset(100% 0% 0% 0% round 40px)' }, { clipPath: 'inset(0% 0% 0% 0% round 40px)', duration: 1.3, ease: 'expo.inOut' }, 0.1)
+      .from('[data-main] img', { scale: 1.3, duration: 1.8, ease: 'expo.out' }, 0.3)
+      .from('[data-second]', { y: 80, rotate: 8, autoAlpha: 0, duration: 1.1, ease: 'back.out(1.4)' }, 0.65)
+      .from('[data-note]', { y: 30, rotate: -14, autoAlpha: 0, duration: 0.9, ease: 'back.out(1.8)' }, 0.95)
+      .from('[data-chip]', { scale: 0, duration: 0.7, ease: 'back.out(2.4)' }, 1.05);
+
+    // Pillars: divider draws, then content slides in
+    gsap.utils.toArray<HTMLElement>('[data-pillar]').forEach((el, i) => {
+      gsap.timeline({ scrollTrigger: { trigger: el, start: 'top 88%', once: true }, delay: i * 0.08 })
+        .from(el.querySelector('[data-rule]'), { scaleX: 0, duration: 0.9, ease: 'expo.out' })
+        .from(el.querySelectorAll('[data-pi]'), { x: -24, autoAlpha: 0, stagger: 0.08, duration: 0.7, ease: 'power3.out' }, 0.1);
+    });
+
+    // Ambient
+    gsap.to('[data-chip]', { y: -10, duration: 2.6, ease: 'sine.inOut', yoyo: true, repeat: -1 });
+    if (c.desktop) {
+      parallax('[data-backdrop]', r, 30);
+      parallax('[data-second]', r, -50);
+      parallax('[data-note]', r, -25);
+    }
   });
 
   return (
-    <section ref={root} id="about" className="section relative overflow-hidden" aria-labelledby="about-title">
-      <div className="container-x grid items-center gap-14 lg:grid-cols-2 lg:gap-16">
+    <section ref={root} id="about" className="section relative overflow-hidden bg-cream" aria-labelledby="about-title">
+      {/* Soft ambient wash */}
+      <div aria-hidden="true" className="pointer-events-none absolute -left-40 top-10 h-[520px] w-[520px] rounded-full bg-wheat/50 blur-3xl" />
+      <div aria-hidden="true" className="pointer-events-none absolute -right-32 bottom-0 h-[420px] w-[420px] rounded-full bg-beige blur-3xl" />
+
+      <div className="container-x relative grid items-center gap-16 lg:grid-cols-[1fr_1.02fr] lg:gap-20">
+        {/* Photo collage */}
         <div className="relative order-2 lg:order-1">
+          <div data-stage className="relative mx-auto aspect-[1/1.06] w-full max-w-[560px]">
+            <div data-backdrop aria-hidden="true" className="absolute left-[10%] top-[7%] h-[88%] w-[84%] -rotate-3 rounded-[3rem] bg-wheat" />
+            <svg data-backdrop aria-hidden="true" className="absolute right-[1%] top-[1%] h-24 w-24 text-toffee/45" viewBox="0 0 96 96">
+              <defs>
+                <pattern id="about-dots" width="12" height="12" patternUnits="userSpaceOnUse">
+                  <circle cx="3" cy="3" r="2.2" fill="currentColor" />
+                </pattern>
+              </defs>
+              <rect width="96" height="96" fill="url(#about-dots)" />
+            </svg>
+
+            <div data-main className="absolute left-0 top-0 h-[80%] w-[74%] overflow-hidden rounded-[2.5rem] shadow-[var(--shadow-lift)]">
+              <Img asset={images.about} width={820} height={880} sizes="(min-width: 1024px) 420px, 74vw" className="h-full w-full object-cover" />
+            </div>
+
+            <div data-second className="absolute bottom-0 right-0 h-[50%] w-[52%] overflow-hidden rounded-[2rem] border-[6px] border-cream shadow-[var(--shadow-lift)]">
+              <Img asset={images.aboutCare} width={600} height={580} sizes="(min-width: 1024px) 300px, 52vw" className="h-full w-full object-cover" />
+            </div>
+
+            <figure data-note className="absolute bottom-[9%] left-[3%] max-w-[46%] -rotate-3 rounded-2xl bg-white px-4 py-3 shadow-[var(--shadow-lift)] sm:px-5 sm:py-4">
+              <BrandMark className="mb-1.5 h-6 w-6 text-honey" />
+              <blockquote className="hand text-lg leading-snug text-walnut sm:text-2xl">{aboutNote}</blockquote>
+            </figure>
+
+            <span data-chip aria-hidden="true" className="absolute right-[8%] top-[10%] grid h-16 w-16 place-items-center rounded-full bg-white shadow-[var(--shadow-soft)]">
+              <Heart className="h-7 w-7 fill-[#ef8a74] text-[#ef8a74]" />
+            </span>
+            <PawDecor className="-bottom-8 left-[44%] h-10 w-10 text-wheat-deep" rotate={-18} />
+          </div>
+        </div>
+
+        {/* Copy */}
+        <div className="relative order-1 lg:order-2">
           <p className="eyebrow" data-reveal>About PawCare</p>
           <h2 id="about-title" className="h-section mt-5">
             <span className="line-mask"><span>Because They</span></span>
@@ -49,69 +101,46 @@ export function AboutSection() {
               <span>
                 Are{' '}
                 <span className="hand relative inline-block text-[1.25em] font-semibold text-walnut">
-                  Family
-                  <svg aria-hidden="true" viewBox="0 0 220 24" className="absolute -bottom-2 left-0 h-4 w-full text-wheat-deep" fill="none">
+                  Family.
+                  <svg aria-hidden="true" viewBox="0 0 220 24" className="absolute -bottom-2 left-0 h-4 w-full text-honey" fill="none">
                     <path data-underline d="M4 16 C 60 4, 140 4, 216 14" stroke="currentColor" strokeWidth="6" strokeLinecap="round" strokeDasharray="260" />
                   </svg>
                 </span>
-                <Heart className="ml-2 inline h-8 w-8 -translate-y-1 text-walnut" aria-hidden="true" />
               </span>
             </span>
           </h2>
-          <p className="lead mt-6 max-w-lg text-pretty" data-reveal>
+          <p className="lead mt-6 max-w-xl text-pretty" data-reveal>
             We're passionate about pets and dedicated to their well-being. Our team ensures personalized care, love, and the best
             services for your furry friends.
           </p>
-          <div className="mt-8" data-reveal>
-            <Button
-              variant="primary"
-              onClick={() => setOpen((o) => !o)}
-              ariaExpanded={open}
-              ariaControls={panelId}
-              icon={<ChevronDown className={`h-4 w-4 transition-transform duration-300 ${open ? 'rotate-180' : ''}`} aria-hidden="true" />}
-            >
-              {open ? 'Show less' : 'Learn More'}
+
+          <h3 className="sr-only">How we care</h3>
+          <ol className="mt-9 max-w-xl">
+            {approach.map((a, i) => (
+              <li key={a.title} data-pillar className="relative flex items-start gap-5 py-5">
+                <span data-rule aria-hidden="true" className="absolute inset-x-0 top-0 h-px origin-left bg-wheat-deep" />
+                <span data-pi className="hidden w-7 pt-3 font-display sm:block text-sm font-semibold text-toffee" aria-hidden="true">{pad(i + 1)}</span>
+                <span data-pi className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-wheat text-walnut">
+                  <a.icon className="h-6 w-6" aria-hidden="true" />
+                </span>
+                <span data-pi className="min-w-0">
+                  <span className="block font-display text-lg font-semibold text-charcoal">{a.title}</span>
+                  <span className="mt-1 block text-pretty text-muted">{a.text}</span>
+                </span>
+              </li>
+            ))}
+          </ol>
+
+          <div className="mt-8 flex flex-wrap items-center gap-3" data-reveal>
+            <Button href={sectionHref('book')} leadingIcon={<CalendarHeart className="h-4 w-4" aria-hidden="true" />}>
+              Book a visit
+            </Button>
+            <Button href={sectionHref('services')} variant="outline">
+              Explore services
             </Button>
           </div>
-          <div
-            ref={more}
-            id={panelId}
-            className={`grid transition-[grid-template-rows] duration-500 ease-[var(--ease-out-soft)] ${open ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]'}`}
-            inert={!open}
-          >
-            <div className="overflow-hidden">
-              <h3 className="mt-8 font-display text-lg font-semibold text-walnut">How we care</h3>
-              <ul className="perspective mt-4 grid gap-3">
-                {approach.map((a) => (
-                  <li key={a.title} data-approach className="flex gap-4 rounded-2xl bg-white p-4 shadow-[var(--shadow-soft)]">
-                    <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-wheat text-walnut"><a.icon className="h-5 w-5" aria-hidden="true" /></span>
-                    <span>
-                      <span className="block font-display font-semibold text-charcoal">{a.title}</span>
-                      <span className="mt-0.5 block text-sm text-muted">{a.text}</span>
-                    </span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          </div>
-          <Stats className="mt-12" />
-        </div>
 
-        <div className="relative order-1 lg:order-2">
-          <div data-photo className="relative mx-auto aspect-[5/4] w-full max-w-[600px]">
-            <div data-mask className="h-full w-full">
-              <div className="h-full w-full" style={{ clipPath: 'url(#blob-about)' }}>
-                <Img asset={images.about} width={1000} height={800} sizes="(min-width: 1024px) 600px, 92vw" />
-              </div>
-            </div>
-            <span data-float aria-hidden="true" className="absolute -right-2 -top-4 grid h-16 w-16 place-items-center rounded-full bg-white shadow-[var(--shadow-soft)]">
-              <Heart className="h-8 w-8 fill-[#ef8a74] text-[#ef8a74]" />
-            </span>
-            <PawDecor className="-bottom-6 left-6 h-12 w-12 text-wheat-deep" rotate={-20} />
-            <span data-float aria-hidden="true" className="absolute -left-4 top-1/3">
-              <Heart className="h-9 w-9 text-walnut" strokeWidth={1.6} />
-            </span>
-          </div>
+          <Stats className="mt-10" />
         </div>
       </div>
     </section>

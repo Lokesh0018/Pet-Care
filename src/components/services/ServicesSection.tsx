@@ -154,7 +154,7 @@ export function ServicesSection() {
             {s.compare?.isSample && (
               <figcaption className="mt-3 flex items-center gap-1.5 text-xs text-muted">
                 <Info className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                Sample photos for illustration — replace with real before &amp; after shots.
+                AI-generated examples of this service.
               </figcaption>
             )}
           </figure>
