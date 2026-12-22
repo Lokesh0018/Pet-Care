@@ -10,7 +10,7 @@ import { HeroVideo } from './HeroVideo';
 
 /**
  * Full-bleed video hero shown above the main hero. Content lives in src/data/cinematicHero.ts.
- * Landscape: copy on the left over a soft espresso gradient, the dog on the right.
+ * Landscape: copy on the left (no overlay on the video; text carries its own soft shadow), the dog on the right.
  * Portrait: the 4:5 crop with the copy anchored to the bottom, below the dog's face.
  */
 export function CinematicPetHero() {
@@ -57,10 +57,6 @@ export function CinematicPetHero() {
         <div data-ch="parallax" className="absolute inset-0 will-change-transform">
           <HeroVideo className="[@media(max-aspect-ratio:1/1)]:-top-[12%]" />
         </div>
-        {/* Contrast: left wash on landscape, bottom wash on portrait, light vignette under the nav */}
-        <div aria-hidden="true" className="pointer-events-none absolute inset-0 hidden bg-[linear-gradient(90deg,rgb(43_29_18/0.86)_0%,rgb(43_29_18/0.62)_30%,rgb(43_29_18/0.18)_54%,transparent_68%)] lg:block" />
-        <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-[linear-gradient(0deg,rgb(43_29_18/0.94)_0%,rgb(43_29_18/0.72)_32%,rgb(43_29_18/0.1)_62%,transparent_72%)] lg:bg-[linear-gradient(0deg,rgb(43_29_18/0.35)_0%,transparent_30%)]" />
-        <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-40 bg-[linear-gradient(180deg,rgb(43_29_18/0.55),transparent)]" />
         <div data-ch="dim" aria-hidden="true" className="pointer-events-none invisible absolute inset-0 bg-espresso/45 opacity-0" />
       </div>
 
@@ -75,10 +71,10 @@ export function CinematicPetHero() {
       {/* Copy */}
       <div className="container-x relative flex w-full items-end pb-16 pt-24 sm:pb-20 lg:items-center lg:pb-10 lg:pt-28">
         <div data-ch="content" className="max-w-[560px] lg:max-w-[min(560px,46vw)]">
-          <p data-ch="eyebrow" className="inline-flex items-center gap-2 whitespace-nowrap rounded-full border border-cream/25 bg-white/10 px-3.5 py-1.5 text-[0.62rem] font-semibold uppercase tracking-[0.14em] text-cream backdrop-blur-md sm:px-4 sm:py-2 sm:text-xs sm:tracking-[0.18em]">
+          <p data-ch="eyebrow" className="inline-flex items-center gap-2 whitespace-nowrap rounded-full border border-cream/30 bg-espresso/35 px-3.5 py-1.5 text-[0.62rem] font-semibold uppercase tracking-[0.14em] text-cream backdrop-blur-md sm:px-4 sm:py-2 sm:text-xs sm:tracking-[0.18em]">
             <PawMark className="h-3.5 w-3.5 text-wheat" /> {c.eyebrow}
           </p>
-          <h1 id="cinematic-title" className="mt-4 font-display sm:mt-5 [@media(max-height:700px)]:mt-3 font-bold leading-[1.04] tracking-tight text-cream [text-shadow:0_2px_24px_rgb(43_29_18/0.35)]" style={{ fontSize: 'clamp(2.1rem, min(3.8vw + 1rem, 7.2vh + 0.4rem), 5rem)' }}>
+          <h1 id="cinematic-title" className="mt-4 font-display sm:mt-5 [@media(max-height:700px)]:mt-3 font-bold leading-[1.04] tracking-tight text-cream [text-shadow:0_1px_2px_rgb(43_29_18/0.55),0_2px_18px_rgb(43_29_18/0.5)]" style={{ fontSize: 'clamp(2.1rem, min(3.8vw + 1rem, 7.2vh + 0.4rem), 5rem)' }}>
             {lines.map((l, i) => (
               <span key={l} data-ch="line" className="block overflow-hidden pb-[0.08em]">
                 <span className="block">
@@ -97,7 +93,7 @@ export function CinematicPetHero() {
               </span>
             ))}
           </h1>
-          <p data-ch="copy" className="mt-4 max-w-md text-pretty text-[0.95rem] leading-relaxed sm:mt-5 text-cream/85 sm:text-lg [@media(max-height:700px)]:mt-3 [@media(max-height:700px)]:text-base">{c.description}</p>
+          <p data-ch="copy" className="mt-4 max-w-md text-pretty text-[0.95rem] leading-relaxed sm:mt-5 font-medium text-cream [text-shadow:0_1px_2px_rgb(43_29_18/0.55),0_2px_18px_rgb(43_29_18/0.5)] sm:text-lg [@media(max-height:700px)]:mt-3 [@media(max-height:700px)]:text-base">{c.description}</p>
           <div className="mt-6 flex flex-wrap items-center gap-2.5 whitespace-nowrap sm:mt-7 sm:gap-4 [@media(max-height:700px)]:mt-5 [&_a]:max-sm:h-12 [&_a]:max-sm:px-5 [&_a]:max-sm:text-[0.95rem]">
             <div data-ch="primary">
               <Button href={sectionHref(c.primaryCta.section)} variant="wheat" size="lg" magnetic icon={<ArrowRight className="h-4 w-4" aria-hidden="true" />}>
@@ -111,7 +107,7 @@ export function CinematicPetHero() {
             </div>
           </div>
           {c.trust && (
-            <p data-ch="trust" className="mt-7 hidden items-center gap-3 text-sm font-medium text-wheat sm:flex [@media(max-height:760px)]:hidden">
+            <p data-ch="trust" className="mt-7 hidden items-center gap-3 text-sm font-medium text-cream sm:flex [@media(max-height:760px)]:hidden [text-shadow:0_1px_2px_rgb(43_29_18/0.55),0_2px_18px_rgb(43_29_18/0.5)]">
               <Sparkles className="h-4 w-4 shrink-0 text-honey" aria-hidden="true" />
               {c.trust}
             </p>

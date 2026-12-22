@@ -14,9 +14,9 @@ export function Logo({ tone = 'dark', className }: { tone?: 'dark' | 'light'; cl
       >
         <PawMark className="h-6 w-6 transition-transform duration-500 group-hover:scale-110" />
       </span>
-      <span className="flex flex-col whitespace-nowrap leading-none">
+      <span className={cn('flex flex-col whitespace-nowrap leading-none', light && '[text-shadow:0_1px_2px_rgb(43_29_18/0.55),0_2px_18px_rgb(43_29_18/0.5)]')}>
         <span className={cn('font-display text-xl font-bold tracking-tight', light ? 'text-cream' : 'text-walnut')}>{site.name}</span>
-        <span className={cn('mt-1 text-[0.7rem] font-medium tracking-wide', light ? 'text-wheat/80' : 'text-muted')}>{site.tagline}</span>
+        <span className={cn('mt-1 text-[0.7rem] font-medium tracking-wide', light ? 'text-cream' : 'text-muted')}>{site.tagline}</span>
       </span>
     </a>
   );

@@ -124,7 +124,7 @@ export function Navbar() {
                   <a
                     href={sectionHref(item.id)}
                     aria-current={active === item.id ? 'true' : undefined}
-                    className={cn(linkCls, 'pr-2', active === item.id ? 'text-walnut' : overVideo ? 'text-cream/90 hover:text-walnut focus-visible:text-walnut' : 'text-charcoal hover:text-walnut')}
+                    className={cn(linkCls, 'pr-2', active === item.id ? 'text-walnut' : overVideo ? 'text-cream [text-shadow:0_1px_2px_rgb(43_29_18/0.55),0_2px_18px_rgb(43_29_18/0.5)] hover:text-walnut hover:[text-shadow:none] focus-visible:text-walnut' : 'text-charcoal hover:text-walnut')}
                     onMouseEnter={(e) => moveTo(e.currentTarget)}
                     onFocus={(e) => moveTo(e.currentTarget)}
                     onClick={() => setDdOpen(false)}
@@ -133,7 +133,7 @@ export function Navbar() {
                   </a>
                   <button
                     type="button"
-                    className={cn('relative z-10 -ml-1 grid h-8 w-8 cursor-pointer place-items-center rounded-full transition-colors', overVideo ? 'text-cream hover:text-wheat' : 'text-charcoal hover:text-walnut')}
+                    className={cn('relative z-10 -ml-1 grid h-8 w-8 cursor-pointer place-items-center rounded-full transition-colors', overVideo ? 'text-cream drop-shadow-[0_1px_3px_rgb(43_29_18/0.6)] hover:text-wheat' : 'text-charcoal hover:text-walnut')}
                     aria-expanded={ddOpen}
                     aria-controls="services-menu"
                     aria-label="Show services"
@@ -172,7 +172,7 @@ export function Navbar() {
                   <a
                     href={sectionHref(item.id)}
                     aria-current={active === item.id ? 'true' : undefined}
-                    className={cn(linkCls, active === item.id ? 'text-walnut' : overVideo ? 'text-cream/90 hover:text-walnut focus-visible:text-walnut' : 'text-charcoal hover:text-walnut')}
+                    className={cn(linkCls, active === item.id ? 'text-walnut' : overVideo ? 'text-cream [text-shadow:0_1px_2px_rgb(43_29_18/0.55),0_2px_18px_rgb(43_29_18/0.5)] hover:text-walnut hover:[text-shadow:none] focus-visible:text-walnut' : 'text-charcoal hover:text-walnut')}
                     onMouseEnter={(e) => moveTo(e.currentTarget)}
                     onFocus={(e) => moveTo(e.currentTarget)}
                   >
