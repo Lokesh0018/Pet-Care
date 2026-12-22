@@ -77,6 +77,22 @@
 
 @keyframes spin { to { transform: rotate(360deg) } }
 
+/* Footer pets */
+@keyframes paw-step { 0% { opacity: 0; scale: 0.5 } 6% { opacity: 1; scale: 1 } 42% { opacity: 1 } 62%, 100% { opacity: 0 } }
+@media (prefers-reduced-motion: no-preference) { .paw-step { animation: paw-step 9s ease-out infinite both; } }
+@keyframes pet-blink { 0%, 90%, 100% { scale: 1 1 } 93% { scale: 1 0.1 } 96% { scale: 1 1 } }
+@keyframes pet-ear { 0%, 78%, 100% { rotate: 0deg } 83% { rotate: -9deg } 88% { rotate: 5deg } 92% { rotate: 0deg } }
+@keyframes pet-wag { 0%, 100% { rotate: -14deg } 50% { rotate: 16deg } }
+@keyframes pet-curl { 0%, 100% { rotate: 0deg } 50% { rotate: 10deg } }
+@keyframes pet-pant { 0%, 100% { scale: 1 1 } 50% { scale: 1 1.2 } }
+.pet-blink, .pet-ear-l, .pet-ear-r, .pet-tail-wag, .pet-tail-curl, .pet-tongue { transform-box: fill-box; }
+.pet-blink { transform-origin: center; animation: pet-blink 5.5s infinite var(--d, 0s); }
+.pet-ear-l { transform-origin: 70% 10%; animation: pet-ear 6s ease-in-out infinite calc(var(--d, 0s) + 1.5s); }
+.pet-ear-r { transform-origin: 30% 10%; animation: pet-ear 6s ease-in-out infinite calc(var(--d, 0s) + 3.6s); }
+.pet-tail-wag { transform-origin: 0% 100%; animation: pet-wag 0.7s ease-in-out infinite; }
+.pet-tail-curl { transform-origin: 100% 100%; animation: pet-curl 3.2s ease-in-out infinite; }
+.pet-tongue { transform-origin: top center; animation: pet-pant 0.9s ease-in-out infinite; }
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; transition-duration: 0.001ms !important; scroll-behavior: auto !important; }
 }
