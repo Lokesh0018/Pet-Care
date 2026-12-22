@@ -77,7 +77,7 @@ export function EnquiryForm({ product, defaultSubject = '' }: { product?: Produc
 
   return (
     <form noValidate onSubmit={onSubmit} className="space-y-4">
-      <DemoBanner what="enquiries" />
+      <DemoBanner what="enquiry" />
       <Field label="Your name" htmlFor={id('name')}>
         <input id={id('name')} name="name" className="field" autoComplete="name" value={values.name} onChange={set('name')} {...err('name')} />
         <FieldError id={id('name-err')} message={errors.name} />

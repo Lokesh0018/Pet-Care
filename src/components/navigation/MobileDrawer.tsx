@@ -1,8 +1,7 @@
 import { useLayoutEffect, useRef } from 'react';
-import { NavLink } from 'react-router-dom';
 import { CalendarDays, X } from 'lucide-react';
 import { gsap, prefersReducedMotion } from '@/animations/gsapConfig';
-import { navItems } from '@/data/navigation';
+import { navItems, sectionHref } from '@/data/navigation';
 import { services } from '@/data/services';
 import { useModal } from '@/hooks/useModal';
 import { Button } from '@/components/common/Button';
@@ -10,7 +9,7 @@ import { Logo } from '@/components/common/Logo';
 import { PawDecor } from '@/components/common/PawMark';
 import { cn } from '@/lib/cn';
 
-export function MobileDrawer({ open, onClose }: { open: boolean; onClose: () => void }) {
+export function MobileDrawer({ open, active, onClose }: { open: boolean; active: string | null; onClose: () => void }) {
   const root = useRef<HTMLDivElement>(null);
   const panel = useRef<HTMLDivElement>(null);
   const tl = useRef<gsap.core.Timeline | null>(null);
@@ -58,17 +57,15 @@ export function MobileDrawer({ open, onClose }: { open: boolean; onClose: () => 
         </div>
         <ul className="mt-10 space-y-1">
           {navItems.map((n) => (
-            <li key={n.to} data-drawer-item>
-              <NavLink
-                to={n.to}
-                end={n.to === '/'}
+            <li key={n.id} data-drawer-item>
+              <a
+                href={sectionHref(n.id)}
                 onClick={onClose}
-                className={({ isActive }) =>
-                  cn('flex h-14 items-center rounded-2xl px-4 font-display text-2xl font-semibold transition-colors', isActive ? 'bg-sage text-forest' : 'text-charcoal hover:bg-beige')
-                }
+                aria-current={active === n.id ? 'true' : undefined}
+                className={cn('flex h-14 items-center rounded-2xl px-4 font-display text-2xl font-semibold transition-colors', active === n.id ? 'bg-sage text-forest' : 'text-charcoal hover:bg-beige')}
               >
                 {n.label}
-              </NavLink>
+              </a>
             </li>
           ))}
         </ul>
@@ -76,14 +73,14 @@ export function MobileDrawer({ open, onClose }: { open: boolean; onClose: () => 
         <ul className="mt-2 grid grid-cols-2 gap-2">
           {services.map((s) => (
             <li key={s.slug} data-drawer-item>
-              <NavLink to={`/services/${s.slug}`} onClick={onClose} className="flex min-h-12 items-center gap-2 rounded-xl bg-white px-3 py-2 text-sm font-medium text-charcoal">
+              <a href={sectionHref(`service-${s.slug}`)} onClick={onClose} className="flex min-h-12 items-center gap-2 rounded-xl bg-white px-3 py-2 text-sm font-medium text-charcoal">
                 <s.icon className="h-4 w-4 text-forest" aria-hidden="true" /> {s.title}
-              </NavLink>
+              </a>
             </li>
           ))}
         </ul>
         <div className="relative mt-auto pt-8" data-drawer-item>
-          <Button to="/book" size="lg" className="w-full" onClick={onClose} leadingIcon={<CalendarDays className="h-5 w-5" aria-hidden="true" />}>
+          <Button href={sectionHref('book')} size="lg" className="w-full" onClick={onClose} leadingIcon={<CalendarDays className="h-5 w-5" aria-hidden="true" />}>
             Book Appointment
           </Button>
         </div>

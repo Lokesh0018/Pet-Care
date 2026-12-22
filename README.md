@@ -1,6 +1,6 @@
 # PawCare — Premium Pet Care Website
 
-An animated, 3D-enhanced website for a pet grooming & care business, built with React 19, Vite, TypeScript, Tailwind CSS v4, GSAP + ScrollTrigger, Lenis and three.js (React Three Fiber).
+An animated, 3D-enhanced single-page website for a pet grooming & care business, built with React 19, Vite, TypeScript, Tailwind CSS v4, GSAP + ScrollTrigger, Lenis and three.js (React Three Fiber).
 
 ## Getting started
 
@@ -17,6 +17,16 @@ Copy `.env.example` to `.env` and set:
 | --- | --- |
 | `VITE_SITE_URL` | Public URL — used for canonical links, Open Graph and `sitemap.xml` |
 | `VITE_API_URL` | Booking/enquiry API. Empty = clearly labelled **demo mode** (nothing is sent) |
+
+## Structure
+
+One page that scrolls top to bottom, plus a 404 page:
+
+Hero → Services → About → Gallery → Pricing → Testimonials → Shop → Booking CTA → Booking form → Contact → Footer
+
+- Navigation links are in-page anchors (`/#services`, `/#book`, …) with smooth scrolling and a scroll-spy highlight. From the 404 page they return to the home page and scroll to the section.
+- "Book this service" on a service card and the booking buttons on pricing plans pre-select that service or plan in the booking form (`src/lib/bookingIntent.ts`).
+- Any unknown URL renders the animated 404 page (marked `noindex`).
 
 ## Make it yours — business content
 

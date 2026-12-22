@@ -1,8 +1,9 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { Link, NavLink, useLocation } from 'react-router-dom';
+import { useLocation } from 'react-router-dom';
 import { CalendarDays, ChevronDown, Menu } from 'lucide-react';
 import { gsap, prefersReducedMotion } from '@/animations/gsapConfig';
-import { navItems } from '@/data/navigation';
+import { navItems, sectionHref } from '@/data/navigation';
+import { useActiveSection } from '@/hooks/useActiveSection';
 import { services } from '@/data/services';
 import { Button } from '@/components/common/Button';
 import { Logo } from '@/components/common/Logo';
@@ -19,6 +20,7 @@ export function Navbar() {
   const dd = useRef<HTMLDivElement>(null);
   const ddWrap = useRef<HTMLLIElement>(null);
   const { pathname } = useLocation();
+  const active = useActiveSection(navItems.map((n) => n.id), pathname === '/');
 
   useEffect(() => {
     const on = () => setScrolled(window.scrollY > 24);
@@ -43,17 +45,24 @@ export function Navbar() {
     if (!p) return;
     if (!el) return void gsap.to(p, { autoAlpha: 0, duration: 0.25 });
     gsap.to(p, {
-      x: el.offsetLeft, width: el.offsetWidth, autoAlpha: 1,
+      // Measure against the list: offsetLeft would be relative to each (transformed) <li>
+      x: el.getBoundingClientRect().left - (list.current?.getBoundingClientRect().left ?? 0), width: el.offsetWidth, autoAlpha: 1,
       duration: instant || prefersReducedMotion() ? 0 : 0.45, ease: 'power3.out',
     });
   };
-  const activeLink = () => list.current?.querySelector<HTMLElement>('a[aria-current="page"]') ?? null;
+  const activeLink = () => list.current?.querySelector<HTMLElement>('a[aria-current]') ?? null;
   useLayoutEffect(() => {
     setDdOpen(false);
     setMenuOpen(false);
     const id = requestAnimationFrame(() => moveTo(activeLink(), true));
     return () => cancelAnimationFrame(id);
   }, [pathname]);
+  // Follow the scroll-spy (unless the pointer is exploring the menu)
+  const hovering = useRef(false);
+  useEffect(() => {
+    if (!hovering.current) moveTo(activeLink());
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [active]);
   useEffect(() => {
     const on = () => moveTo(activeLink(), true);
     document.fonts?.ready.then(on);
@@ -96,27 +105,30 @@ export function Navbar() {
           <ul
             ref={list}
             className="relative hidden items-center lg:flex"
-            onMouseLeave={() => moveTo(activeLink())}
+            onMouseEnter={() => { hovering.current = true; }}
+            onMouseLeave={() => { hovering.current = false; moveTo(activeLink()); }}
           >
             <span ref={pill} aria-hidden="true" className="absolute left-0 top-0 h-10 rounded-full bg-sage opacity-0" />
             {navItems.map((item) =>
-              item.to === '/services' ? (
+              item.id === 'services' ? (
                 <li
-                  key={item.to}
+                  key={item.id}
                   ref={ddWrap}
                   data-nav-item
                   className="relative flex items-center"
                   onMouseEnter={() => setDdOpen(true)}
                   onMouseLeave={() => setDdOpen(false)}
                 >
-                  <NavLink
-                    to={item.to}
-                    className={({ isActive }) => cn(linkCls, 'pr-2', isActive ? 'text-forest' : 'text-charcoal hover:text-forest')}
+                  <a
+                    href={sectionHref(item.id)}
+                    aria-current={active === item.id ? 'true' : undefined}
+                    className={cn(linkCls, 'pr-2', active === item.id ? 'text-forest' : 'text-charcoal hover:text-forest')}
                     onMouseEnter={(e) => moveTo(e.currentTarget)}
                     onFocus={(e) => moveTo(e.currentTarget)}
+                    onClick={() => setDdOpen(false)}
                   >
                     {item.label}
-                  </NavLink>
+                  </a>
                   <button
                     type="button"
                     className="relative z-10 -ml-1 grid h-8 w-8 cursor-pointer place-items-center rounded-full text-charcoal hover:text-forest"
@@ -133,8 +145,9 @@ export function Navbar() {
                         <ul>
                           {services.map((s) => (
                             <li key={s.slug} data-dd-item>
-                              <Link
-                                to={`/services/${s.slug}`}
+                              <a
+                                href={sectionHref(`service-${s.slug}`)}
+                                onClick={() => setDdOpen(false)}
                                 className="group flex items-center gap-3.5 rounded-2xl p-3 transition-colors hover:bg-cream focus-visible:bg-cream"
                               >
                                 <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-sage text-forest transition-colors group-hover:bg-forest group-hover:text-cream">
@@ -144,7 +157,7 @@ export function Navbar() {
                                   <span className="block font-display font-semibold text-charcoal">{s.title}</span>
                                   <span className="block text-sm text-muted">{s.short}</span>
                                 </span>
-                              </Link>
+                              </a>
                             </li>
                           ))}
                         </ul>
@@ -153,16 +166,16 @@ export function Navbar() {
                   )}
                 </li>
               ) : (
-                <li key={item.to} data-nav-item>
-                  <NavLink
-                    to={item.to}
-                    end={item.to === '/'}
-                    className={({ isActive }) => cn(linkCls, isActive ? 'text-forest' : 'text-charcoal hover:text-forest')}
+                <li key={item.id} data-nav-item>
+                  <a
+                    href={sectionHref(item.id)}
+                    aria-current={active === item.id ? 'true' : undefined}
+                    className={cn(linkCls, active === item.id ? 'text-forest' : 'text-charcoal hover:text-forest')}
                     onMouseEnter={(e) => moveTo(e.currentTarget)}
                     onFocus={(e) => moveTo(e.currentTarget)}
                   >
                     {item.label}
-                  </NavLink>
+                  </a>
                 </li>
               ),
             )}
@@ -170,7 +183,7 @@ export function Navbar() {
 
           <div className="flex items-center gap-2" data-nav-item>
             <div className="hidden sm:block">
-              <Button to="/book" magnetic size="md" leadingIcon={<CalendarDays className="h-4 w-4" aria-hidden="true" />}>
+              <Button href={sectionHref('book')} magnetic size="md" leadingIcon={<CalendarDays className="h-4 w-4" aria-hidden="true" />}>
                 Book Appointment
               </Button>
             </div>
@@ -187,7 +200,7 @@ export function Navbar() {
           </div>
         </nav>
       </header>
-      <MobileDrawer open={menuOpen} onClose={() => setMenuOpen(false)} />
+      <MobileDrawer open={menuOpen} active={active} onClose={() => setMenuOpen(false)} />
     </>
   );
 }

@@ -1,5 +1,4 @@
 import { useEffect, useId, useMemo, useRef, useState, type FormEvent } from 'react';
-import { useSearchParams } from 'react-router-dom';
 import { CalendarCheck2, CircleCheck, Clock, PawPrint, RotateCcw } from 'lucide-react';
 import type { BookingRequest, TimeSlot } from '@/types';
 import { createBooking, getAvailability, isDemoMode } from '@/api/client';
@@ -8,6 +7,8 @@ import { plans } from '@/data/pricing';
 import { site } from '@/config/site';
 import { email, futureDate, maxLen, phone, required, validate } from '@/lib/validation';
 import { cn } from '@/lib/cn';
+import { useBookingIntent } from '@/lib/bookingIntent';
+import { sectionHref } from '@/data/navigation';
 import { gsap, prefersReducedMotion } from '@/animations/gsapConfig';
 import { Button } from '@/components/common/Button';
 import { Img } from '@/components/common/Img';
@@ -35,13 +36,15 @@ const schema = {
 
 export function BookingForm() {
   const uid = useId();
-  const [params] = useSearchParams();
+  const intent = useBookingIntent();
   const formRef = useRef<HTMLFormElement>(null);
   const busy = useRef(false);
   const key = useRef(newKey());
 
-  const initialService = bookable.some((s) => s.slug === params.get('service')) ? params.get('service')! : '';
-  const initialPlan = plans.some((p) => p.id === params.get('plan')) ? params.get('plan')! : '';
+  const validService = (s?: string) => (s && bookable.some((b) => b.slug === s) ? s : '');
+  const validPlan = (p?: string) => (p && plans.some((x) => x.id === p) ? p : '');
+  const initialService = validService(intent.service);
+  const initialPlan = validPlan(intent.plan);
 
   const [values, setValues] = useState<Values>({
     customerName: '', phone: '', email: '', petName: '', petType: '', breed: '',
@@ -50,6 +53,27 @@ export function BookingForm() {
   const [errors, setErrors] = useState<Errors>({});
   const [slots, setSlots] = useState<{ state: 'idle' | 'loading' | 'ready' | 'error'; list: TimeSlot[] }>({ state: 'idle', list: [] });
   const [submit, setSubmit] = useState<{ kind: 'idle' | 'sending' | 'error'; error?: string } | { kind: 'done'; status: 'received' | 'confirmed'; reference: string; demo: boolean }>({ kind: 'idle' });
+
+  // A service card or pricing plan elsewhere on the page asked to book: pre-select it
+  const summary = useRef<HTMLDivElement>(null);
+  const seen = useRef(intent.n);
+  useEffect(() => {
+    if (intent.n === seen.current) return;
+    seen.current = intent.n;
+    const service = validService(intent.service);
+    const plan = validPlan(intent.plan);
+    setValues((v) => ({
+      ...v,
+      service: service || (plan ? v.service || 'grooming' : v.service),
+      plan: plan || (service ? v.plan : ''),
+    }));
+    setErrors((e) => ({ ...e, service: undefined }));
+    setSubmit((s) => (s.kind === 'done' ? (key.current = newKey(), { kind: 'idle' }) : s));
+    if (summary.current && !prefersReducedMotion()) {
+      gsap.fromTo(summary.current, { rotateY: -12, scale: 0.96 }, { rotateY: 0, scale: 1, duration: 0.9, ease: 'elastic.out(1, 0.6)', delay: 0.6 });
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [intent.n]);
 
   const set = <K extends keyof Values>(k: K, v: Values[K]) => {
     setValues((x) => ({ ...x, [k]: v }));
@@ -133,7 +157,7 @@ export function BookingForm() {
         </p>
         <p className="mt-5 text-sm text-muted">Reference: <span className="font-mono font-semibold text-charcoal">{submit.reference}</span></p>
         <div className="mt-8 flex flex-wrap justify-center gap-3">
-          <Button to="/" variant="outline" icon={null}>Back to home</Button>
+          <Button href={sectionHref('top')} variant="outline" icon={null}>Back to top</Button>
           <Button
             onClick={() => { key.current = newKey(); setSubmit({ kind: 'idle' }); setValues((v) => ({ ...v, date: '', time: '', notes: '' })); }}
             icon={<RotateCcw className="h-4 w-4" aria-hidden="true" />}
@@ -271,8 +295,8 @@ export function BookingForm() {
         </Button>
       </form>
 
-      <aside className="lg:sticky lg:top-28 lg:self-start" aria-label="Booking summary">
-        <div className="overflow-hidden rounded-[var(--radius-card)] bg-forest-deep text-sage">
+      <aside className="lg:sticky lg:top-28 lg:self-start" aria-label="Booking summary" style={{ perspective: 1200 }}>
+        <div ref={summary} className="overflow-hidden rounded-[var(--radius-card)] bg-forest-deep text-sage">
           {svc && (
             <div className="aspect-[16/10] overflow-hidden">
               <Img asset={svc.image} width={720} height={450} sizes="360px" />

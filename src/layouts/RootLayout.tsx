@@ -1,5 +1,5 @@
 import { Suspense, useEffect, useLayoutEffect, useRef } from 'react';
-import { Outlet, useLocation } from 'react-router-dom';
+import { Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { ScrollTrigger, prefersReducedMotion } from '@/animations/gsapConfig';
 import { playPageEnter } from '@/animations/pageTransitions';
 import { scrollToTarget, startSmoothScroll } from '@/animations/smoothScroll';
@@ -20,6 +20,9 @@ function PageFallback() {
 
 export function RootLayout() {
   const { pathname, hash } = useLocation();
+  const navigate = useNavigate();
+  const path = useRef(pathname);
+  path.current = pathname;
   const curtain = useRef<HTMLDivElement>(null);
   const main = useRef<HTMLElement>(null);
   const first = useRef(true);
@@ -35,9 +38,27 @@ export function RootLayout() {
     return () => window.removeEventListener('load', refresh);
   }, []);
 
-  // Route change: reset scroll, play curtain transition, refresh triggers
+  // Section links ("/#id"): smooth-scroll on the home page, or go home first from any other route
+  useEffect(() => {
+    const onClick = (e: MouseEvent) => {
+      if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      const a = (e.target as Element | null)?.closest?.('a[href]');
+      if (!(a instanceof HTMLAnchorElement) || a.target) return;
+      const m = /^\/?#([\w-]+)$/.exec(a.getAttribute('href') ?? '');
+      if (!m || m[1] === 'main') return;
+      e.preventDefault();
+      const id = m[1];
+      if (path.current !== '/') return void navigate({ pathname: '/', hash: id });
+      // Defer one tick so any overlay that closed on this click has released the scroll lock
+      window.setTimeout(() => scrollToTarget(id === 'top' ? 0 : `#${id}`), 0);
+    };
+    document.addEventListener('click', onClick);
+    return () => document.removeEventListener('click', onClick);
+  }, [navigate]);
+
+  // Route change: reset scroll (or jump to the requested section), play curtain transition, refresh triggers
   useLayoutEffect(() => {
-    if (!hash) scrollToTarget(0, true);
+    if (!hash || hash === '#top') scrollToTarget(0, true);
     let tl: gsap.core.Timeline | undefined;
     if (!first.current && !prefersReducedMotion() && curtain.current && main.current) {
       tl = playPageEnter(curtain.current, main.current);
@@ -45,13 +66,29 @@ export function RootLayout() {
     first.current = false;
     const id = window.setTimeout(() => {
       ScrollTrigger.refresh();
-      if (hash) scrollToTarget(hash);
+      if (hash && hash !== '#top') {
+        // Jump (hidden by the curtain on route changes), then correct once fonts/images have settled the layout
+        // (the browser's own anchor jump on first load can also land late, under the fixed header)
+        scrollToTarget(hash, true);
+        let touched = false;
+        const mark = () => { touched = true; };
+        const evs = ['wheel', 'touchstart', 'keydown', 'pointerdown'] as const;
+        evs.forEach((ev) => window.addEventListener(ev, mark, { once: true, passive: true }));
+        Promise.race([document.fonts?.ready, new Promise((r) => window.setTimeout(r, 1500))]).then(() =>
+          window.setTimeout(() => {
+            evs.forEach((ev) => window.removeEventListener(ev, mark));
+            if (!touched) scrollToTarget(hash, true);
+          }, 300),
+        );
+      }
     }, 120);
     return () => {
       window.clearTimeout(id);
       tl?.progress(1).kill();
     };
-  }, [pathname, hash]);
+    // Only on route changes; same-page section links are handled above
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [pathname]);
 
   return (
     <>

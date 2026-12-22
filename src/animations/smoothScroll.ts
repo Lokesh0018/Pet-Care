@@ -20,7 +20,8 @@ export function startSmoothScroll() {
 
 export function scrollToTarget(target: string | HTMLElement | number, immediate = false) {
   if (lenis) {
-    lenis.scrollTo(target, { offset: typeof target === 'number' ? 0 : HEADER_OFFSET, immediate, duration: 1.2 });
+    lenis.resize(); // the page may have just changed height (route change, expanded panel)
+    lenis.scrollTo(target, { offset: typeof target === 'number' ? 0 : HEADER_OFFSET, immediate, duration: 1.2, force: true });
     return;
   }
   if (typeof target === 'number') return window.scrollTo({ top: target, behavior: immediate ? 'auto' : 'smooth' });

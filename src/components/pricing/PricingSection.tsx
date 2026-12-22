@@ -8,6 +8,8 @@ import { gsap } from '@/animations/gsapConfig';
 import { revealLines, revealUp } from '@/animations/scrollAnimations';
 import { useGsap } from '@/hooks/useGsap';
 import { Button } from '@/components/common/Button';
+import { sectionHref } from '@/data/navigation';
+import { requestBooking } from '@/lib/bookingIntent';
 import { Img } from '@/components/common/Img';
 import { PawMark } from '@/components/common/PawMark';
 
@@ -108,7 +110,7 @@ export function PricingSection() {
                     })}
                   </ul>
                   <div className="mt-auto pt-7">
-                    <Button to={`/book?plan=${plan.id}`} variant={on ? 'light' : 'primary'} className="w-full" ariaLabel={`Book ${plan.name}`}>
+                    <Button href={sectionHref('book')} onClick={() => requestBooking({ plan: plan.id })} variant={on ? 'light' : 'primary'} className="w-full" ariaLabel={`Book ${plan.name}`}>
                       Book Now
                     </Button>
                   </div>

@@ -1,7 +1,8 @@
 import { useRef } from 'react';
-import { Link } from 'react-router-dom';
 import { ArrowUpRight } from 'lucide-react';
 import type { Service } from '@/types';
+import { sectionHref } from '@/data/navigation';
+import { requestBooking } from '@/lib/bookingIntent';
 import { useTilt } from '@/hooks/useTilt';
 import { Img } from '@/components/common/Img';
 import { cn } from '@/lib/cn';
@@ -11,12 +12,15 @@ export function ServiceCard({ service, featured, className }: { service: Service
   const glare = useRef<HTMLSpanElement>(null);
   useTilt(card, glare, featured ? 5 : 8);
   const Icon = service.icon;
+  const isStore = service.slug === 'store';
 
   return (
     <article
       ref={card}
       data-card
+      id={`service-${service.slug}`}
       className={cn(
+        'scroll-mt-28',
         'group relative isolate flex overflow-hidden rounded-[var(--radius-card)] bg-white shadow-[var(--shadow-soft)] transition-shadow duration-500 hover:shadow-[var(--shadow-lift)]',
         featured ? 'flex-col' : 'flex-col sm:flex-row',
         className,
@@ -28,9 +32,14 @@ export function ServiceCard({ service, featured, className }: { service: Service
           <Icon className="icon-wiggle h-6 w-6" aria-hidden="true" />
         </span>
         <h3 className="mt-5 text-xl font-semibold">
-          <Link to={`/services/${service.slug}`} className="after:absolute after:inset-0 after:z-30 after:content-[''] focus-visible:outline-none">
+          <a
+            href={sectionHref(isStore ? 'shop' : 'book')}
+            onClick={isStore ? undefined : () => requestBooking({ service: service.slug })}
+            aria-label={isStore ? `${service.title}: browse products` : `Book ${service.title}`}
+            className="after:absolute after:inset-0 after:z-30 after:content-[''] focus-visible:outline-none"
+          >
             {service.title}
-          </Link>
+          </a>
         </h3>
         <p className="mt-2 text-[0.95rem] text-muted">{service.short}</p>
         <ul className="mt-4 flex flex-wrap gap-1.5">
@@ -39,7 +48,7 @@ export function ServiceCard({ service, featured, className }: { service: Service
           ))}
         </ul>
         <span className="mt-auto inline-flex items-center gap-1.5 pt-5 font-display text-sm font-semibold text-forest">
-          Learn more
+          {isStore ? 'Browse products' : 'Book this service'}
           <ArrowUpRight className="h-4 w-4 transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" aria-hidden="true" />
         </span>
       </div>

@@ -3,8 +3,8 @@ import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
 import { fileURLToPath, URL } from 'node:url';
 
-const ROUTES = ['/', '/services', '/about', '/gallery', '/shop', '/contact', '/book'];
-const SERVICE_SLUGS = ['grooming', 'spa', 'daycare', 'boarding', 'store'];
+/** Single-page site: the home page is the only indexable URL */
+const ROUTES = ['/'];
 
 /** Emits sitemap.xml and robots.txt using VITE_SITE_URL at build time */
 function seoFiles(siteUrl: string): Plugin {
@@ -13,7 +13,7 @@ function seoFiles(siteUrl: string): Plugin {
     apply: 'build',
     generateBundle() {
       const base = siteUrl.replace(/\/$/, '');
-      const urls = [...ROUTES, ...SERVICE_SLUGS.map((s) => `/services/${s}`)];
+      const urls = ROUTES;
       if (!base) {
         this.warn('VITE_SITE_URL is not set — sitemap.xml uses relative paths. Set it in .env before deploying.');
       }

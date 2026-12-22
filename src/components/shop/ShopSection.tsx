@@ -2,7 +2,7 @@ import { useRef } from 'react';
 import { products } from '@/data/products';
 import { revealLines, revealUp } from '@/animations/scrollAnimations';
 import { useGsap } from '@/hooks/useGsap';
-import { Button } from '@/components/common/Button';
+import { Info } from 'lucide-react';
 import { ProductGrid } from './ProductGrid';
 
 export function ShopSection() {
@@ -24,7 +24,10 @@ export function ShopSection() {
             </h2>
             <p className="lead mt-4" data-reveal>Premium products for your furry friends.</p>
           </div>
-          <div data-reveal><Button to="/shop">Shop Now</Button></div>
+          <p data-reveal className="flex max-w-sm items-start gap-3 rounded-2xl bg-white p-4 text-sm text-muted shadow-[var(--shadow-soft)]">
+            <Info className="mt-0.5 h-5 w-5 shrink-0 text-forest" aria-hidden="true" />
+            <span>Online checkout isn't available yet. Tap <strong className="text-charcoal">Enquire</strong> on any product for availability and pricing.</span>
+          </p>
         </div>
         <div className="mt-12">
           <ProductGrid items={products} scrollOnMobile />

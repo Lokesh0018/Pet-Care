@@ -6,6 +6,7 @@ import { useGsap } from '@/hooks/useGsap';
 import { site } from '@/config/site';
 import { images } from '@/data/images';
 import { Button } from '@/components/common/Button';
+import { sectionHref } from '@/data/navigation';
 import { Img } from '@/components/common/Img';
 import { Dialog } from '@/components/common/Dialog';
 import { PawDecor } from '@/components/common/PawMark';
@@ -68,7 +69,7 @@ export function Hero() {
   const onStory = () => (site.storyVideoUrl ? setVideoOpen(true) : scrollToTarget('#about'));
 
   return (
-    <section ref={root} className="relative isolate overflow-hidden bg-cream pt-28 md:pt-32 lg:min-h-[min(100svh,920px)]" aria-labelledby="hero-title">
+    <section ref={root} id="top" className="relative isolate overflow-hidden bg-cream pt-28 md:pt-32 lg:min-h-[min(100svh,920px)]" aria-labelledby="hero-title">
       {/* Soft natural green background shapes */}
       <div aria-hidden="true" className="absolute inset-0 -z-10">
         <div data-hero="bg1" className="absolute -right-24 -top-32 h-[560px] w-[560px] rounded-full bg-sage/70 blur-3xl" />
@@ -90,7 +91,7 @@ export function Hero() {
             Grooming, spa, daycare and more — all under one roof for your beloved companions.
           </p>
           <div data-hero="cta" className="mt-9 flex flex-wrap items-center gap-4">
-            <Button to="/book" size="lg" magnetic leadingIcon={<CalendarDays className="h-5 w-5" aria-hidden="true" />}>
+            <Button href={sectionHref('book')} size="lg" magnetic leadingIcon={<CalendarDays className="h-5 w-5" aria-hidden="true" />}>
               Book Appointment
             </Button>
             <button type="button" onClick={onStory} className="group inline-flex h-14 cursor-pointer items-center gap-3 rounded-full pr-4 font-display font-semibold text-charcoal">

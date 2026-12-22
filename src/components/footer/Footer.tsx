@@ -1,7 +1,6 @@
-import { Link } from 'react-router-dom';
 import { Clock, Mail, MapPin, Phone } from 'lucide-react';
 import { hasContact, site } from '@/config/site';
-import { navItems } from '@/data/navigation';
+import { navItems, sectionHref } from '@/data/navigation';
 import { services } from '@/data/services';
 import { Logo } from '@/components/common/Logo';
 import { PawMark } from '@/components/common/PawMark';
@@ -23,12 +22,11 @@ export function Footer() {
         <nav aria-label="Quick links">
           <h2 className="font-display text-base font-semibold text-cream">Quick Links</h2>
           <ul className="mt-4 space-y-2.5 text-sm">
-            {navItems.map((n) => (
-              <li key={n.to}>
-                <Link to={n.to} className="text-sage/80 transition-colors hover:text-cream">{n.label}</Link>
+            {[...navItems, { label: 'Pricing', id: 'pricing' }, { label: 'Book Appointment', id: 'book' }].map((n) => (
+              <li key={n.id}>
+                <a href={sectionHref(n.id)} className="text-sage/80 transition-colors hover:text-cream">{n.label}</a>
               </li>
             ))}
-            <li><Link to="/book" className="text-sage/80 transition-colors hover:text-cream">Book Appointment</Link></li>
           </ul>
         </nav>
 
@@ -37,7 +35,7 @@ export function Footer() {
           <ul className="mt-4 space-y-2.5 text-sm">
             {services.map((s) => (
               <li key={s.slug}>
-                <Link to={`/services/${s.slug}`} className="text-sage/80 transition-colors hover:text-cream">{s.title}</Link>
+                <a href={sectionHref(`service-${s.slug}`)} className="text-sage/80 transition-colors hover:text-cream">{s.title}</a>
               </li>
             ))}
           </ul>
@@ -71,7 +69,7 @@ export function Footer() {
           ) : (
             <div className="mt-4 space-y-3 text-sm">
               <p className="text-sage/80">Questions about grooming, spa or stays? We'd love to hear from you.</p>
-              <Link to="/contact" className="inline-flex font-semibold text-cream underline decoration-honey decoration-2 underline-offset-4">Send us a message</Link>
+              <a href={sectionHref('contact')} className="inline-flex font-semibold text-cream underline decoration-honey decoration-2 underline-offset-4">Send us a message</a>
               <DevNote className="text-charcoal">Add phone, email and address in src/config/site.ts.</DevNote>
             </div>
           )}

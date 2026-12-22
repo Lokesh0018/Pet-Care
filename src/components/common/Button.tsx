@@ -24,6 +24,8 @@ interface ButtonProps {
   ariaLabel?: string;
   external?: boolean;
   state?: unknown;
+  ariaExpanded?: boolean;
+  ariaControls?: string;
 }
 
 const variants: Record<Variant, string> = {
@@ -41,7 +43,7 @@ const sizes: Record<Size, string> = {
 
 export function Button({
   children, to, href, type = 'button', onClick, variant = 'primary', size = 'md', icon, leadingIcon,
-  magnetic = false, disabled, className, ariaLabel, external, state,
+  magnetic = false, disabled, className, ariaLabel, external, state, ariaExpanded, ariaControls,
 }: ButtonProps) {
   const ref = useRef<HTMLElement>(null);
   useMagnetic(ref, magnetic && !disabled);
@@ -85,7 +87,7 @@ export function Button({
       </a>
     );
   return (
-    <button ref={ref as React.Ref<HTMLButtonElement>} type={type} className={cls} aria-label={ariaLabel} onClick={onClick} disabled={disabled}>
+    <button ref={ref as React.Ref<HTMLButtonElement>} type={type} className={cls} aria-label={ariaLabel} aria-expanded={ariaExpanded} aria-controls={ariaControls} onClick={onClick} disabled={disabled}>
       {content}
     </button>
   );

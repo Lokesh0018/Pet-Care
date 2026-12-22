@@ -5,6 +5,7 @@ import { revealUp } from '@/animations/scrollAnimations';
 import { useGsap } from '@/hooks/useGsap';
 import { images } from '@/data/images';
 import { Button } from '@/components/common/Button';
+import { sectionHref } from '@/data/navigation';
 import { Img } from '@/components/common/Img';
 import { PawDecor } from '@/components/common/PawMark';
 import { Canvas3D } from '@/components/three/Canvas3D';
@@ -40,7 +41,7 @@ export function BookingCta() {
               </h2>
               <p data-reveal className="mt-4 max-w-md text-lg text-sage">Give your pet the care they deserve.</p>
               <div data-reveal className="mt-8">
-                <Button to="/book" variant="light" size="lg" magnetic>Schedule Now</Button>
+                <Button href={sectionHref('book')} variant="light" size="lg" magnetic>Schedule Now</Button>
               </div>
             </div>
             <div className="relative mx-auto w-full max-w-[340px]">

@@ -1,6 +1,7 @@
-import { useRef } from 'react';
-import { Heart } from 'lucide-react';
-import { gsap } from '@/animations/gsapConfig';
+import { useEffect, useId, useRef, useState } from 'react';
+import { ChevronDown, Heart } from 'lucide-react';
+import { approach } from '@/data/about';
+import { gsap, ScrollTrigger, prefersReducedMotion } from '@/animations/gsapConfig';
 import { maskReveal, parallax, revealLines, revealUp } from '@/animations/scrollAnimations';
 import { useGsap } from '@/hooks/useGsap';
 import { images } from '@/data/images';
@@ -9,8 +10,23 @@ import { Img } from '@/components/common/Img';
 import { PawDecor } from '@/components/common/PawMark';
 import { Stats } from './Stats';
 
-export function AboutSection({ showCta = true }: { showCta?: boolean }) {
+export function AboutSection() {
   const root = useRef<HTMLElement>(null);
+  const more = useRef<HTMLDivElement>(null);
+  const [open, setOpen] = useState(false);
+  const panelId = useId();
+
+  // Reveal the approach list; refresh triggers below once the height settles
+  useEffect(() => {
+    const el = more.current;
+    if (!el) return;
+    const items = el.querySelectorAll('[data-approach]');
+    if (open && !prefersReducedMotion()) {
+      gsap.fromTo(items, { y: 18, rotateX: -25, autoAlpha: 0 }, { y: 0, rotateX: 0, autoAlpha: 1, stagger: 0.08, duration: 0.6, ease: 'expo.out', delay: 0.15 });
+    }
+    const id = window.setTimeout(() => ScrollTrigger.refresh(), 550);
+    return () => window.clearTimeout(id);
+  }, [open]);
   useGsap(root, (c) => {
     if (c.reduced) return;
     const r = root.current!;
@@ -46,11 +62,38 @@ export function AboutSection({ showCta = true }: { showCta?: boolean }) {
             We're passionate about pets and dedicated to their well-being. Our team ensures personalized care, love, and the best
             services for your furry friends.
           </p>
-          {showCta && (
-            <div className="mt-8" data-reveal>
-              <Button to="/about" variant="primary">Learn More</Button>
+          <div className="mt-8" data-reveal>
+            <Button
+              variant="primary"
+              onClick={() => setOpen((o) => !o)}
+              ariaExpanded={open}
+              ariaControls={panelId}
+              icon={<ChevronDown className={`h-4 w-4 transition-transform duration-300 ${open ? 'rotate-180' : ''}`} aria-hidden="true" />}
+            >
+              {open ? 'Show less' : 'Learn More'}
+            </Button>
+          </div>
+          <div
+            ref={more}
+            id={panelId}
+            className={`grid transition-[grid-template-rows] duration-500 ease-[var(--ease-out-soft)] ${open ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]'}`}
+            inert={!open}
+          >
+            <div className="overflow-hidden">
+              <h3 className="mt-8 font-display text-lg font-semibold text-forest">How we care</h3>
+              <ul className="perspective mt-4 grid gap-3">
+                {approach.map((a) => (
+                  <li key={a.title} data-approach className="flex gap-4 rounded-2xl bg-white p-4 shadow-[var(--shadow-soft)]">
+                    <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-sage text-forest"><a.icon className="h-5 w-5" aria-hidden="true" /></span>
+                    <span>
+                      <span className="block font-display font-semibold text-charcoal">{a.title}</span>
+                      <span className="mt-0.5 block text-sm text-muted">{a.text}</span>
+                    </span>
+                  </li>
+                ))}
+              </ul>
             </div>
-          )}
+          </div>
           <Stats className="mt-12" />
         </div>
 
