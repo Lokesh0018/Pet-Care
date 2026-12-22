@@ -187,3 +187,52 @@
 .paw-print.on { opacity: var(--o); scale: 1; }
 .paw-print.is-dark.on { opacity: calc(var(--o) + 0.16); }
 .paw-trail.is-instant .paw-print { transition: none; }
+
+/* ---------- Booking CTA bath scene (BathScene) ---------- */
+@keyframes cta-bob { 0%, 100% { translate: 0 0; rotate: -1.5deg } 50% { translate: 0 -3px; rotate: 1.5deg } }
+@keyframes cta-ear { 0%, 100% { rotate: 0deg } 50% { rotate: 7deg } }
+@keyframes cta-blink { 0%, 92%, 100% { scale: 1 1 } 95% { scale: 1 0.1 } }
+@keyframes cta-tail { 0%, 100% { rotate: -16deg } 50% { rotate: 18deg } }
+@keyframes cta-duck { 0%, 100% { rotate: -5deg; translate: 0 0 } 50% { rotate: 6deg; translate: 0 -3px } }
+@keyframes cta-bubble {
+  0% { translate: 0 0; scale: 0.3; opacity: 0 }
+  12% { opacity: 1 }
+  50% { translate: calc(var(--bx, 10px) * -1) -110px }
+  84% { translate: var(--bx, 10px) -205px; scale: 1; opacity: 1 }
+  92%, 100% { translate: var(--bx, 10px) -212px; scale: 1.4; opacity: 0 }
+}
+@keyframes cta-drip { 0% { translate: 0 0; scale: 0.4; opacity: 0 } 20% { scale: 1; opacity: 1 } 70% { translate: 0 20px; opacity: 1 } 80%, 100% { translate: 0 24px; opacity: 0 } }
+@keyframes cta-drop { 0% { translate: 0 0; opacity: 0 } 15% { opacity: 1 } 100% { translate: var(--dx) var(--dy); opacity: 0 } }
+@keyframes cta-cat-tail { 0%, 100% { rotate: 0deg } 50% { rotate: -14deg } }
+@keyframes cta-float { 0%, 100% { translate: 0 0 } 50% { translate: 0 -14px } }
+@keyframes cta-foam { 0%, 100% { scale: 1 } 50% { scale: 1.025 } }
+@keyframes cta-target { 0%, 100% { translate: 0 0 } 50% { translate: 2px -5px } }
+.bath-scene :is(.cta-bob, .cta-ear-l, .cta-ear-r, .cta-blink, .cta-blink-cat, .cta-tail, .cta-duck, .cta-bub, .cta-drip, .cta-drop, .cta-cat-tail, .cta-cat-ear, .cta-foam, .cta-target, .cta-tongue) { transform-box: fill-box; }
+.cta-bob { transform-origin: 50% 100%; animation: cta-bob 3.2s ease-in-out infinite; }
+.cta-ear-l { transform-origin: 70% 8%; animation: cta-ear 3.2s ease-in-out infinite; }
+.cta-ear-r { transform-origin: 30% 8%; animation: cta-ear 3.2s ease-in-out infinite reverse; }
+.cta-blink { transform-origin: center; animation: cta-blink 4.8s infinite; }
+.cta-blink-cat { transform-origin: center; animation: cta-blink 6s infinite 1.2s; }
+.cta-tail { transform-origin: 100% 100%; animation: cta-tail 0.6s ease-in-out infinite; }
+.cta-duck { transform-origin: 50% 100%; animation: cta-duck 2.6s ease-in-out infinite; }
+.cta-bub { transform-origin: center; opacity: 0; animation: cta-bubble var(--bt, 5s) ease-in-out infinite var(--bd, 0s); }
+.cta-drip { transform-origin: center; animation: cta-drip 2.2s ease-in infinite; }
+.cta-drop { opacity: 0; animation: cta-drop 1.2s ease-out infinite var(--dd, 0s); }
+.cta-cat-tail { transform-origin: 0% 100%; animation: cta-cat-tail 3.4s ease-in-out infinite; }
+.cta-cat-ear { transform-origin: 50% 100%; animation: pet-ear 5s ease-in-out infinite 2s; }
+.cta-foam { transform-origin: 50% 100%; animation: cta-foam 4s ease-in-out infinite; }
+.cta-target { transform-origin: center; animation: cta-target 2.4s ease-in-out infinite; }
+.cta-tongue { transform-origin: top center; animation: pet-pant 0.9s ease-in-out infinite; }
+.cta-float { animation: cta-float var(--ft, 6s) ease-in-out infinite var(--fd, 0s); }
+/* Happy pup: when scrubbed, or while the Schedule button is hovered / focused */
+.cta-open-eyes, .cta-happy-eyes, .cta-blush { transition: opacity 0.2s ease; }
+.cta-brows { transition: translate 0.25s ease; }
+.cta-happy-eyes, .cta-blush { opacity: 0; }
+:is(.bath-scene.is-happy, [data-cta-panel]:has([data-cta]:hover, [data-cta] :focus-visible), .bath-scene:has([data-dog-btn]:hover)) .cta-open-eyes { opacity: 0; }
+:is(.bath-scene.is-happy, [data-cta-panel]:has([data-cta]:hover, [data-cta] :focus-visible), .bath-scene:has([data-dog-btn]:hover)) .cta-happy-eyes { opacity: 1; }
+:is(.bath-scene.is-happy, [data-cta-panel]:has([data-cta]:hover, [data-cta] :focus-visible)) .cta-blush { opacity: 0.55; }
+:is(.bath-scene.is-happy, [data-cta-panel]:has([data-cta]:hover, [data-cta] :focus-visible)) .cta-brows { translate: 0 -3px; }
+:is(.bath-scene.is-happy, [data-cta-panel]:has([data-cta]:hover, [data-cta] :focus-visible), .bath-scene:has([data-dog-btn]:hover)) .cta-tail { animation-duration: 0.26s; }
+@media (prefers-reduced-motion: reduce) {
+  .cta-bub { opacity: 0.85; }
+}

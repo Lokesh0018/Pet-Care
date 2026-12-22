@@ -4,9 +4,8 @@ import { useReducedMotion } from '@/hooks/useMediaQuery';
 import { cn } from '@/lib/cn';
 
 const HeroScene = lazy(() => import('./HeroScene'));
-const CtaScene = lazy(() => import('./CtaScene'));
 
-export type SceneName = 'hero' | 'cta';
+export type SceneName = 'hero';
 export interface SceneProps {
   active: boolean;
   reduced: boolean;
@@ -40,7 +39,7 @@ export function Canvas3D({ scene, className, progress }: { scene: SceneName; cla
     setCompact(window.innerWidth < 768 || (navigator.hardwareConcurrency ?? 8) <= 4);
   }, []);
 
-  const Scene = scene === 'hero' ? HeroScene : CtaScene;
+  const Scene = { hero: HeroScene }[scene];
   return (
     <div ref={host} className={cn('pointer-events-none absolute inset-0', className)} aria-hidden="true">
       {near && ok && (
