@@ -207,7 +207,7 @@
 @keyframes cta-float { 0%, 100% { translate: 0 0 } 50% { translate: 0 -14px } }
 @keyframes cta-foam { 0%, 100% { scale: 1 } 50% { scale: 1.025 } }
 @keyframes cta-target { 0%, 100% { translate: 0 0 } 50% { translate: 2px -5px } }
-.bath-scene :is(.cta-bob, .cta-ear-l, .cta-ear-r, .cta-blink, .cta-blink-cat, .cta-tail, .cta-duck, .cta-bub, .cta-drip, .cta-drop, .cta-cat-tail, .cta-cat-ear, .cta-foam, .cta-target, .cta-tongue) { transform-box: fill-box; }
+.bath-scene :is(.cta-bob, .cta-ear-l, .cta-ear-r, .cta-blink, .cta-blink-cat, .cta-tail, .cta-duck, .cta-bub, .cta-drip, .cta-drop, .cta-cat-tail, .cta-cat-ear, .cta-foam, .cta-target, .cta-tongue, .cta-suds, .cta-steam, .cta-wobble, .cta-ripple, .cta-drip-ring, .cta-twinkle, .cta-loofah, .cta-hat) { transform-box: fill-box; }
 .cta-bob { transform-origin: 50% 100%; animation: cta-bob 3.2s ease-in-out infinite; }
 .cta-ear-l { transform-origin: 70% 8%; animation: cta-ear 3.2s ease-in-out infinite; }
 .cta-ear-r { transform-origin: 30% 8%; animation: cta-ear 3.2s ease-in-out infinite reverse; }
@@ -233,6 +233,33 @@
 :is(.bath-scene.is-happy, [data-cta-panel]:has([data-cta]:hover, [data-cta] :focus-visible)) .cta-blush { opacity: 0.55; }
 :is(.bath-scene.is-happy, [data-cta-panel]:has([data-cta]:hover, [data-cta] :focus-visible)) .cta-brows { translate: 0 -3px; }
 :is(.bath-scene.is-happy, [data-cta-panel]:has([data-cta]:hover, [data-cta] :focus-visible), .bath-scene:has([data-dog-btn]:hover)) .cta-tail { animation-duration: 0.26s; }
+/* Richer bath details: suds, steam, wobbling bubbles, ripples, sparkles, sunbeam, tub shine */
+@keyframes cta-suds { 0%, 100% { translate: 0 0; scale: 1 } 50% { translate: 0 -1.6px; scale: 1.035 } }
+@keyframes cta-steam { 0% { translate: 0 12px; opacity: 0; scale: 0.8 1 } 30% { opacity: 0.5 } 100% { translate: 6px -48px; opacity: 0; scale: 1.3 1 } }
+@keyframes cta-wobble { 0%, 100% { scale: 1 1 } 25% { scale: 1.08 0.93 } 75% { scale: 0.94 1.07 } }
+@keyframes cta-ripple { 0% { scale: 0.5; opacity: 0 } 15% { opacity: 0.8 } 100% { scale: 1.5; opacity: 0 } }
+@keyframes cta-drip-ring { 0%, 66% { scale: 0.3; opacity: 0 } 72% { opacity: 0.9 } 100% { scale: 1.9; opacity: 0 } }
+@keyframes cta-twinkle { 0%, 70%, 100% { scale: 0; opacity: 0; rotate: 0deg } 80% { scale: 1; opacity: 1 } 90% { scale: 0.4; opacity: 0.6; rotate: 45deg } }
+@keyframes cta-mote { 0% { translate: 0 0; opacity: 0 } 25% { opacity: 0.9 } 100% { translate: -16px 50px; opacity: 0 } }
+@keyframes cta-beam { 0%, 100% { opacity: 0.7 } 50% { opacity: 1 } }
+@keyframes cta-shine { 0% { translate: 0 0 } 30%, 100% { translate: 520px 0 } }
+@keyframes cta-swing { 0%, 100% { rotate: -7deg } 50% { rotate: 7deg } }
+@keyframes cta-note { 0%, 100% { rotate: 3deg } 50% { rotate: 7deg } }
+@keyframes cta-hat { 0%, 100% { scale: 1 1 } 50% { scale: 1.05 0.95 } }
+@keyframes cta-drift { 0%, 100% { translate: 0 0 } 50% { translate: -12px 0 } }
+.cta-suds { transform-origin: 50% 100%; animation: cta-suds 2.6s ease-in-out infinite var(--sd, 0s); }
+.cta-steam { transform-origin: 50% 100%; opacity: 0; animation: cta-steam 4.4s ease-out infinite var(--st, 0s); }
+.cta-wobble { transform-origin: center; animation: cta-wobble 1.4s ease-in-out infinite var(--wd, 0s); }
+.cta-ripple { transform-origin: center; opacity: 0; animation: cta-ripple 2.6s ease-out infinite var(--rd, 0s); }
+.cta-drip-ring { transform-origin: center; opacity: 0; animation: cta-drip-ring 2.2s ease-out infinite; }
+.cta-twinkle { transform-origin: center; animation: cta-twinkle 5s ease-in-out infinite var(--tw, 0s); }
+.cta-mote { opacity: 0; animation: cta-mote 6s linear infinite var(--md, 0s); }
+.cta-beam { animation: cta-beam 5s ease-in-out infinite; }
+.cta-shine { animation: cta-shine 7s ease-in-out infinite 2s; }
+.cta-loofah { transform-origin: 50% 0%; animation: cta-swing 3.6s ease-in-out infinite; }
+.cta-note { rotate: 5deg; animation: cta-note 4s ease-in-out infinite; }
+.cta-hat { transform-origin: 50% 100%; animation: cta-hat 1.6s ease-in-out infinite; }
+.cta-duck-drift { animation: cta-drift 9s ease-in-out infinite; }
 @media (prefers-reduced-motion: reduce) {
   .cta-bub { opacity: 0.85; }
 }

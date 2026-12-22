@@ -1,14 +1,13 @@
-import { useEffect, useRef, useState, type CSSProperties } from 'react';
+import { useEffect, useId, useRef, useState, type CSSProperties } from 'react';
 import { gsap, ScrollTrigger } from '@/animations/gsapConfig';
 import { replay } from '@/animations/scrollAnimations';
 import { useGsap } from '@/hooks/useGsap';
 import { C } from '@/components/footer/FooterPets';
 import { cn } from '@/lib/cn';
 
-const DUCK = '#f2c34f';
-const DUCK_DEEP = '#dba33a';
-const FOAM_SHADE = '#eadcc6';
-const CAT_EYE = '#cdd67a';
+const FOAM_SHADE = '#e9dbc6';
+const ARCH = 'M72 446 V230 A208 208 0 0 1 488 230 V446 Z';
+const TUB = 'M150 290 H500 C 500 352 468 398 408 398 H242 C 182 398 150 352 150 290 Z';
 
 type Circle = [cx: number, cy: number, r: number];
 const BACK_FOAM: Circle[] = [[176, 268, 16], [200, 258, 20], [232, 252, 22], [262, 250, 18], [340, 248, 20], [372, 252, 24], [405, 256, 20], [438, 260, 22], [468, 266, 18], [490, 274, 12]];
@@ -19,30 +18,51 @@ const BUBBLES: [number, number, number, number, number, number][] = [
   [214, 246, 7, 10, 0, 5.2], [246, 240, 11, -14, 1.1, 6], [268, 244, 5, 8, 2.6, 4.6], [352, 238, 9, 12, 0.5, 5.6],
   [384, 242, 6, -10, 2, 4.8], [410, 244, 12, -16, 3.3, 6.4], [446, 246, 7, 12, 1.6, 5], [470, 250, 5, -8, 4, 4.4], [232, 250, 4, -6, 3.8, 4.2],
 ];
-const DROPS: [number, number, number][] = [[-16, -14, 0], [-22, -2, 0.4], [-8, -24, 0.8]];
+const TAIL_DROPS: [number, number, number][] = [[-16, -14, 0], [-22, -2, 0.4], [-8, -24, 0.8]];
+// Steam wisps: x, delay
+const STEAM: [number, number][] = [[226, 0], [342, 1.3], [418, 2.5], [262, 3.4], [388, 0.7]];
+// Sparkles: x, y, size, delay
+const SPARKLES: [number, number, number, number][] = [[204, 281, 1, 0], [452, 230, 0.8, 1.3], [232, 334, 1.2, 2.4], [117, 146, 0.7, 3.1], [324, 126, 0.9, 4], [494, 302, 0.8, 4.7]];
+// Dust motes drifting down the sunbeam: x, y, delay
+const MOTES: [number, number, number][] = [[372, 116, 0], [358, 140, 1.6], [346, 168, 3.1], [380, 128, 4.2], [364, 186, 2.3], [336, 150, 5]];
+const STAR = 'M0 -7 L 1.6 -1.6 L 7 0 L 1.6 1.6 L 0 7 L -1.6 1.6 L -7 0 L -1.6 -1.6 Z';
 
-function Foam({ circles }: { circles: Circle[] }) {
+function Foam({ circles, fill, depth = 0 }: { circles: Circle[]; fill: string; depth?: number }) {
   return (
     <>
-      <g fill={FOAM_SHADE}>{circles.map(([x, y, r]) => <circle key={`s${x}`} cx={x} cy={y + 3} r={r} />)}</g>
-      <g fill="#fff">{circles.map(([x, y, r]) => <circle key={x} cx={x} cy={y} r={r} />)}</g>
+      {circles.map(([x, y, r], i) => (
+        <g key={x} data-suds>
+          <g className="cta-suds" style={{ '--sd': `${-((i * 0.53 + depth) % 2.6)}s` } as CSSProperties}>
+            <circle cx={x} cy={y + 3} r={r} fill={FOAM_SHADE} />
+            <circle cx={x} cy={y} r={r} fill={fill} />
+          </g>
+        </g>
+      ))}
     </>
   );
 }
 
-function Bubble({ cx, cy, r }: { cx: number; cy: number; r: number }) {
+function Bubble({ cx, cy, r, fill }: { cx: number; cy: number; r: number; fill: string }) {
   return (
     <>
-      <circle cx={cx} cy={cy} r={r} fill="#fff" fillOpacity="0.28" stroke="#fff" strokeWidth="1.6" />
-      <circle cx={cx - r * 0.35} cy={cy - r * 0.35} r={Math.max(1.2, r * 0.22)} fill="#fff" opacity="0.9" />
+      <circle cx={cx} cy={cy} r={r} fill={fill} stroke="#fff" strokeOpacity="0.9" strokeWidth={r > 6 ? 1.4 : 1.1} />
+      <path
+        d={`M${cx - r * 0.62} ${cy - r * 0.08} A ${r * 0.64} ${r * 0.64} 0 0 1 ${cx - r * 0.08} ${cy - r * 0.62}`}
+        stroke="#fff"
+        strokeWidth={Math.max(1.2, r * 0.17)}
+        strokeLinecap="round"
+        fill="none"
+      />
+      <circle cx={cx + r * 0.4} cy={cy + r * 0.4} r={Math.max(0.8, r * 0.1)} fill="#fff" opacity="0.75" />
     </>
   );
 }
 
 /**
- * Illustrated bath-time scene for the booking CTA: a pup in a foamy clawfoot tub, rising bubbles,
- * a bobbing rubber duck and a tuxedo cat on a towel stack who swats at a bubble now and then.
- * The pup shakes when the Schedule button is hovered or focused, and can be "scrubbed" with a click.
+ * Illustrated bath-time scene for the booking CTA: a pup in a foamy clawfoot tub under a sunlit window, rising
+ * soap bubbles, steam, a squeaky rubber duck and a tuxedo cat on a towel stack who stalks and swats a bubble.
+ * The pup sneezes when a bubble lands on its nose, shakes off the foam when the Schedule button is hovered or
+ * focused, and gets a sponge scrub when clicked. On desktop its eyes follow the pointer and the layers shift for depth.
  */
 export function BathScene({ className }: { className?: string }) {
   const root = useRef<HTMLDivElement>(null);
@@ -51,35 +71,61 @@ export function BathScene({ className }: { className?: string }) {
   const liveTimer = useRef(0);
   useEffect(() => () => window.clearTimeout(liveTimer.current), []);
 
+  const uid = 'bs' + useId().replace(/[^a-zA-Z0-9_-]/g, '');
+  const id = (n: string) => `${uid}-${n}`;
+  const url = (n: string) => `url(#${id(n)})`;
+
   useGsap(root, (c, el) => {
     let happyTimer = 0;
     const happy = () => {
       el.classList.add('is-happy');
       window.clearTimeout(happyTimer);
-      happyTimer = window.setTimeout(() => el.classList.remove('is-happy'), 1800);
+      happyTimer = window.setTimeout(() => el.classList.remove('is-happy'), 2000);
     };
     scrub.current = happy;
     if (c.reduced) return () => window.clearTimeout(happyTimer);
-
-    // Entrance (replays on every pass, like the rest of the page)
-    gsap
-      .timeline({ scrollTrigger: replay(el, 'top 85%'), defaults: { ease: 'expo.out' } })
-      .from('[data-s="wall"]', { scale: 0.85, autoAlpha: 0, transformOrigin: '50% 100%', duration: 1 })
-      .from('[data-s="shelf"] > *', { y: -30, autoAlpha: 0, stagger: 0.07, duration: 0.6, ease: 'back.out(2)' }, 0.25)
-      .from('[data-s="tub"]', { y: 70, autoAlpha: 0, duration: 1 }, 0.15)
-      .from('[data-s="dog"]', { y: 95, duration: 1.1, ease: 'back.out(1.4)' }, 0.55)
-      .from('[data-s="paw"]', { scale: 0, transformOrigin: '50% 100%', duration: 0.5, ease: 'back.out(2.4)' }, 1.15)
-      .from('[data-s="duck"]', { y: -140, rotation: -40, autoAlpha: 0, duration: 0.9, ease: 'bounce.out' }, 0.9)
-      .from('[data-s="cat"]', { x: -70, y: -30, autoAlpha: 0, duration: 0.8, ease: 'back.out(1.6)' }, 0.8)
-      .from('[data-s="note"]', { scale: 0, rotation: -12, autoAlpha: 0, duration: 0.7, ease: 'back.out(2)' }, 1.3);
 
     const q = gsap.utils.selector(el);
     const shaker = q('[data-dog-shake]');
     const splash = q('[data-splash] circle');
     const burstBubbles = q('[data-burst] g');
-
-    // The pup shakes off the foam: quick head wiggle, droplets fly
+    const dogPupils = q('[data-dog-pupil]');
+    const bottles = q('[data-bottle]');
     let busy = false;
+    let lookLock = false;
+
+    const fling = (fromY: number, angles: [number, number], dist: [number, number]) =>
+      gsap.fromTo(
+        splash,
+        { x: 0, y: fromY, scale: 1, opacity: 1 },
+        {
+          x: (i: number) => Math.cos(((angles[0] + (i * (angles[1] - angles[0])) / 7) * Math.PI) / 180) * gsap.utils.random(dist[0], dist[1]),
+          y: (i: number) => fromY + Math.sin(((angles[0] + (i * (angles[1] - angles[0])) / 7) * Math.PI) / 180) * gsap.utils.random(dist[0] * 0.8, dist[1] * 0.8) + 24,
+          scale: 0.4,
+          opacity: 0,
+          duration: 0.75,
+          ease: 'power2.out',
+          stagger: 0.02,
+        },
+      );
+
+    // Entrance (replays on every pass, like the rest of the page)
+    const intro = gsap.timeline({ scrollTrigger: replay(el, 'top 85%'), defaults: { ease: 'expo.out' } });
+    intro
+      .from(q('[data-s="wall"]'), { scale: 0.85, autoAlpha: 0, transformOrigin: '50% 100%', duration: 1 })
+      .from(q('[data-s="window"]'), { scale: 0, autoAlpha: 0, transformOrigin: '50% 50%', duration: 0.7, ease: 'back.out(2)' }, 0.3)
+      .from(q('[data-s="beam"]'), { autoAlpha: 0, duration: 1.4, ease: 'power1.out' }, 0.55)
+      .from(q('[data-s="shelf"] > *'), { y: -30, autoAlpha: 0, stagger: 0.07, duration: 0.6, ease: 'back.out(2)' }, 0.25)
+      .from(q('[data-s="tub"]'), { y: 70, autoAlpha: 0, duration: 1 }, 0.15)
+      .from(q('[data-suds]'), { scale: 0, transformOrigin: '50% 50%', duration: 0.5, ease: 'back.out(2.5)', stagger: { each: 0.02, from: 'center' } }, 0.5)
+      .from(q('[data-s="dog"]'), { y: 95, duration: 1.1, ease: 'back.out(1.4)' }, 0.8)
+      .call(() => { if (!intro.reversed()) fling(0, [-165, -15], [55, 85]); }, [], 1.05)
+      .from(q('[data-s="paw"] > g'), { scale: 0, transformOrigin: '50% 100%', duration: 0.5, ease: 'back.out(2.4)', stagger: 0.12 }, 1.35)
+      .from(q('[data-s="duck"]'), { y: -140, rotation: -40, autoAlpha: 0, duration: 0.9, ease: 'bounce.out' }, 1)
+      .from(q('[data-s="cat"]'), { x: -70, y: -30, autoAlpha: 0, duration: 0.8, ease: 'back.out(1.6)' }, 0.9)
+      .from(q('[data-s="note"]'), { scale: 0, rotation: -12, autoAlpha: 0, duration: 0.7, ease: 'back.out(2)' }, 1.5);
+
+    // The pup shakes off the foam: quick head wiggle, droplets fly, the shelf bottles wobble
     const shake = () => {
       if (busy) return;
       busy = true;
@@ -88,21 +134,32 @@ export function BathScene({ className }: { className?: string }) {
         .to(shaker, { rotation: -9, svgOrigin: '300 246', duration: 0.07, ease: 'sine.inOut' })
         .to(shaker, { rotation: 9, svgOrigin: '300 246', duration: 0.08, ease: 'sine.inOut', yoyo: true, repeat: 5 })
         .to(shaker, { rotation: 0, svgOrigin: '300 246', duration: 0.3, ease: 'back.out(2)' })
-        .fromTo(
-          splash,
-          { x: 0, y: 0, scale: 1, opacity: 1 },
-          {
-            x: (i: number) => Math.cos(((-165 + i * 21) * Math.PI) / 180) * gsap.utils.random(55, 85),
-            y: (i: number) => Math.sin(((-165 + i * 21) * Math.PI) / 180) * gsap.utils.random(45, 70) + 26,
-            scale: 0.5,
-            opacity: 0,
-            duration: 0.75,
-            ease: 'power2.out',
-            stagger: 0.02,
-          },
-          0.08,
-        );
+        .add(() => { fling(0, [-165, -15], [55, 85]); }, 0.08)
+        .to(bottles, { rotation: (i: number) => (i % 2 ? 7 : -7), transformOrigin: '50% 100%', duration: 0.09, ease: 'sine.inOut', yoyo: true, repeat: 5, stagger: 0.05 }, 0.2)
+        .to(bottles, { rotation: 0, duration: 0.2 });
     };
+
+    // A drifting bubble lands on the pup's nose: it goes cross-eyed, wiggles its nose and sneezes
+    const noseBub = q('[data-nose-bub]');
+    const sneeze = () => {
+      if (busy) return;
+      busy = true;
+      lookLock = true;
+      gsap
+        .timeline({ onComplete: () => { busy = false; lookLock = false; } })
+        .set(noseBub, { autoAlpha: 1, x: 30, y: -100, scale: 0.6, transformOrigin: '50% 50%' })
+        .to(noseBub, { keyframes: { x: [30, 6, 20, 0], y: [-100, -66, -30, 0], scale: [0.6, 0.8, 0.95, 1] }, duration: 2.2, ease: 'sine.inOut' })
+        .to(dogPupils, { x: (i: number) => (i ? -2.4 : 2.4), y: 1.8, duration: 0.5, ease: 'power2.inOut' }, '-=0.9')
+        .to(q('[data-dog-nose]'), { scaleX: 1.16, scaleY: 0.84, transformOrigin: '50% 50%', duration: 0.09, ease: 'sine.inOut', yoyo: true, repeat: 5 }, '+=0.2')
+        .to(shaker, { rotation: -5, y: -5, svgOrigin: '300 246', duration: 0.4, ease: 'power2.out' })
+        .to(shaker, { rotation: 4, y: 4, svgOrigin: '300 246', duration: 0.07, ease: 'power4.in' })
+        .to(noseBub, { scale: 1.8, autoAlpha: 0, duration: 0.16, ease: 'power2.out' }, '<0.03')
+        .fromTo(q('[data-nose-pop]'), { autoAlpha: 1, scale: 0.5 }, { autoAlpha: 0, scale: 1.5, svgOrigin: '300 200', duration: 0.4 }, '<')
+        .add(() => { fling(14, [20, 160], [30, 55]); }, '<')
+        .to(dogPupils, { x: 0, y: 0, duration: 0.3 }, '<0.1')
+        .to(shaker, { rotation: 0, y: 0, svgOrigin: '300 246', duration: 0.7, ease: 'elastic.out(1, 0.5)' });
+    };
+
     const burst = () =>
       gsap.fromTo(
         burstBubbles,
@@ -118,25 +175,59 @@ export function BathScene({ className }: { className?: string }) {
           transformOrigin: '50% 50%',
         },
       );
+
+    // Click: a sponge scrubs the pup's head, the foam hat puffs up, bubbles fly, then a happy shake
+    const sponge = q('[data-sponge]');
+    const hat = q('[data-hat]');
+    let scrubbing = false;
     scrub.current = () => {
       happy();
-      shake();
-      burst();
+      if (scrubbing) return;
+      scrubbing = true;
+      gsap
+        .timeline({ onComplete: () => { scrubbing = false; } })
+        .fromTo(sponge, { autoAlpha: 0, x: 0, y: -26, rotation: -12, svgOrigin: '302 130' }, { autoAlpha: 1, y: 0, rotation: 0, svgOrigin: '302 130', duration: 0.25, ease: 'back.out(2)' })
+        .to(sponge, { keyframes: { x: [0, -16, 16, -16, 16, -10, 0], rotation: [0, -8, 8, -8, 8, -4, 0] }, svgOrigin: '302 130', duration: 0.85, ease: 'none' })
+        .to(hat, { scale: 1.3, svgOrigin: '300 162', duration: 0.6, ease: 'back.out(2)' }, '<')
+        .add(burst, '<0.3')
+        .to(sponge, { autoAlpha: 0, y: -34, rotation: 14, svgOrigin: '302 130', duration: 0.3, ease: 'power2.in' })
+        .add(shake)
+        .to(hat, { scale: 1, svgOrigin: '300 162', duration: 0.9, ease: 'elastic.out(1, 0.4)' }, '<0.2');
     };
 
-    // The cat eyes up a drifting bubble and swats it
+    // Ambient loops (only while the panel is on screen)
+    const catPupils = q('[data-cat-pupil]');
+    const catSlits = q('[data-cat-slit]');
     const loops = [
+      // The cat locks on to a bubble, wiggles, swats it (bell jingling) and slow-blinks, satisfied
       gsap
-        .timeline({ repeat: -1, repeatDelay: 4, delay: 3, paused: true })
-        .to(q('[data-cat-head]'), { rotation: 10, svgOrigin: '86 280', duration: 0.5, ease: 'power2.inOut' })
-        .to(q('[data-swat]'), { rotation: -144, svgOrigin: '100 304', duration: 0.2, ease: 'power3.out' }, '+=0.35')
+        .timeline({ repeat: -1, repeatDelay: 3.5, delay: 3, paused: true })
+        .to(catPupils, { x: 2.6, y: -1.6, duration: 0.4, ease: 'power2.out' })
+        .to(catSlits, { scaleX: 2, transformOrigin: '50% 50%', duration: 0.4, ease: 'power2.out' }, '<')
+        .to(q('[data-cat-head]'), { rotation: 10, svgOrigin: '86 280', duration: 0.5, ease: 'power2.inOut' }, '<')
+        .to(q('[data-cat-body]'), { scaleY: 0.96, scaleX: 1.02, transformOrigin: '50% 100%', duration: 0.16, ease: 'sine.inOut', yoyo: true, repeat: 3 }, '+=0.1')
+        .to(q('[data-swat]'), { rotation: -144, svgOrigin: '100 304', duration: 0.2, ease: 'power3.out' })
+        .to(q('[data-bell]'), { rotation: 28, transformOrigin: '50% 0%', duration: 0.07, ease: 'sine.inOut', yoyo: true, repeat: 5 }, '<')
         .to(q('[data-target]'), { scale: 1.6, opacity: 0, transformOrigin: '50% 50%', duration: 0.18, ease: 'power2.out' }, '<0.12')
         .fromTo(q('[data-pop]'), { opacity: 1, scale: 0.5, svgOrigin: '130 262' }, { opacity: 0, scale: 1.3, svgOrigin: '130 262', duration: 0.4 }, '<')
         .to(q('[data-swat]'), { rotation: 0, svgOrigin: '100 304', duration: 0.45, ease: 'back.out(1.6)' }, '+=0.05')
         .to(q('[data-cat-head]'), { rotation: 0, svgOrigin: '86 280', duration: 0.6, ease: 'power2.inOut' }, '<')
-        .set(q('[data-target]'), { scale: 0, opacity: 1 }, '+=0.6')
+        .to(catPupils, { x: 0, y: 0, duration: 0.5 }, '<')
+        .to(catSlits, { scaleX: 1, duration: 0.6 }, '<')
+        .to(q('[data-cat-eyes]'), { scaleY: 0.1, transformOrigin: '50% 60%', duration: 0.45, ease: 'sine.inOut', yoyo: true, repeat: 1, repeatDelay: 0.4 }, '+=0.2')
+        .set(q('[data-target]'), { scale: 0, opacity: 1 }, '+=0.4')
         .to(q('[data-target]'), { scale: 1, duration: 0.8, ease: 'back.out(2)' }),
-      gsap.timeline({ repeat: -1, repeatDelay: 7.5, delay: 5, paused: true }).add(() => shake()),
+      // The pup alternates a sneeze and a shake
+      gsap
+        .timeline({ repeat: -1, repeatDelay: 3, delay: 4, paused: true })
+        .add(() => sneeze())
+        .add(() => shake(), '+=8'),
+      // The duck squeaks now and then
+      gsap
+        .timeline({ repeat: -1, repeatDelay: 7, delay: 6.5, paused: true })
+        .to(q('[data-duck-sq]'), { scaleY: 0.8, scaleX: 1.14, transformOrigin: '50% 100%', duration: 0.11, ease: 'power2.in', yoyo: true, repeat: 3 })
+        .fromTo(q('[data-squeak] path'), { autoAlpha: 0, x: -4, scale: 0.5, transformOrigin: '0% 50%' }, { autoAlpha: 1, x: 2, scale: 1, duration: 0.25, stagger: 0.05 }, '<')
+        .to(q('[data-squeak] path'), { autoAlpha: 0, x: 9, duration: 0.4 }, '+=0.3'),
     ];
 
     // Loops (CSS and GSAP) only run while the panel is on screen
@@ -157,8 +248,46 @@ export function BathScene({ className }: { className?: string }) {
     const cta = panel.querySelector('[data-cta]');
     cta?.addEventListener('pointerenter', shake);
     cta?.addEventListener('focusin', shake);
+
+    // Desktop: the pup's eyes follow the pointer and the scene's layers shift for depth
+    let raf = 0;
+    let px = 0;
+    let py = 0;
+    const svg = el.querySelector('svg')!;
+    const eyes = dogPupils.map((p) => ({ x: gsap.quickTo(p, 'x', { duration: 0.35, ease: 'power3' }), y: gsap.quickTo(p, 'y', { duration: 0.35, ease: 'power3' }) }));
+    const layers = q('[data-depth]').map((l) => ({
+      f: Number(l.getAttribute('data-depth')),
+      x: gsap.quickTo(l, 'x', { duration: 1, ease: 'power3' }),
+      y: gsap.quickTo(l, 'y', { duration: 1, ease: 'power3' }),
+    }));
+    const update = () => {
+      raf = 0;
+      const b = svg.getBoundingClientRect();
+      const nx = gsap.utils.clamp(-1, 1, (px - (b.left + b.width / 2)) / (window.innerWidth / 2));
+      const ny = gsap.utils.clamp(-1, 1, (py - (b.top + b.height / 2)) / (window.innerHeight / 2));
+      layers.forEach((l) => { l.x(-nx * l.f * 12); l.y(-ny * l.f * 7); });
+      if (lookLock) return;
+      dogPupils.forEach((p, i) => {
+        const r = p.getBoundingClientRect();
+        const dx = px - (r.left + r.width / 2);
+        const dy = py - (r.top + r.height / 2);
+        const d = Math.hypot(dx, dy) || 1;
+        const k = Math.min(d / 160, 1) * 2.4;
+        eyes[i].x((dx / d) * k);
+        eyes[i].y((dy / d) * k);
+      });
+    };
+    const onMove = (e: PointerEvent) => {
+      px = e.clientX;
+      py = e.clientY;
+      if (vis.isActive && !raf) raf = requestAnimationFrame(update);
+    };
+    if (c.finePointer) window.addEventListener('pointermove', onMove, { passive: true });
+
     return () => {
       window.clearTimeout(happyTimer);
+      cancelAnimationFrame(raf);
+      window.removeEventListener('pointermove', onMove);
       cta?.removeEventListener('pointerenter', shake);
       cta?.removeEventListener('focusin', shake);
       panel.classList.remove('scene-paused');
@@ -175,221 +304,445 @@ export function BathScene({ className }: { className?: string }) {
   return (
     <div ref={root} className={cn('bath-scene', className)}>
       <div className="relative">
-        <svg viewBox="0 0 560 448" className="block h-auto w-full" aria-hidden="true" focusable="false">
+        <svg viewBox="0 0 560 448" className="block h-auto w-full overflow-visible" aria-hidden="true" focusable="false">
           <defs>
-            <clipPath id="cta-arch-clip">
-              <path d="M72 446 V230 A208 208 0 0 1 488 230 V446 Z" />
-            </clipPath>
+            <clipPath id={id('arch')}><path d={ARCH} /></clipPath>
+            <clipPath id={id('tub')}><path d={TUB} /></clipPath>
+            <linearGradient id={id('wall')} x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stopColor={C.cream} stopOpacity="0.42" />
+              <stop offset="1" stopColor={C.cream} stopOpacity="0.2" />
+            </linearGradient>
+            <radialGradient id={id('glass')} cx="0.4" cy="0.35" r="0.75">
+              <stop offset="0" stopColor="#fffcf2" />
+              <stop offset="1" stopColor="#ffdf9c" />
+            </radialGradient>
+            <linearGradient id={id('beam')} x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stopColor="#fff" stopOpacity="0.5" />
+              <stop offset="1" stopColor="#fff" stopOpacity="0" />
+            </linearGradient>
+            <radialGradient id={id('foam')} cx="0.4" cy="0.32" r="0.72">
+              <stop offset="0" stopColor="#fff" />
+              <stop offset="0.6" stopColor="#fffdf9" />
+              <stop offset="1" stopColor="#efe4d4" />
+            </radialGradient>
+            <radialGradient id={id('bub')} cx="0.5" cy="0.5" r="0.5">
+              <stop offset="0" stopColor="#fff" stopOpacity="0.04" />
+              <stop offset="0.62" stopColor="#fff" stopOpacity="0.12" />
+              <stop offset="0.8" stopColor="#bfe3ff" stopOpacity="0.38" />
+              <stop offset="0.91" stopColor="#ffc9dc" stopOpacity="0.5" />
+              <stop offset="1" stopColor="#fff" stopOpacity="0.85" />
+            </radialGradient>
+            <linearGradient id={id('tubBody')} x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0" stopColor="#eadcc6" />
+              <stop offset="0.22" stopColor="#fffdf8" />
+              <stop offset="0.6" stopColor="#fff9f0" />
+              <stop offset="1" stopColor="#e3d1b6" />
+            </linearGradient>
+            <linearGradient id={id('rim')} x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stopColor="#fff" />
+              <stop offset="1" stopColor="#f1e5d3" />
+            </linearGradient>
+            <linearGradient id={id('shine')} x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0" stopColor="#fff" stopOpacity="0" />
+              <stop offset="0.5" stopColor="#fff" stopOpacity="0.85" />
+              <stop offset="1" stopColor="#fff" stopOpacity="0" />
+            </linearGradient>
+            <radialGradient id={id('head')} cx="0.38" cy="0.3" r="0.8">
+              <stop offset="0" stopColor="#c99459" />
+              <stop offset="0.55" stopColor={C.toffee} />
+              <stop offset="1" stopColor="#71482a" />
+            </radialGradient>
+            <linearGradient id={id('ear')} x1="0" y1="0" x2="0.3" y2="1">
+              <stop offset="0" stopColor="#7c5231" />
+              <stop offset="1" stopColor="#4a2f19" />
+            </linearGradient>
+            <radialGradient id={id('muz')} cx="0.5" cy="0.28" r="0.8">
+              <stop offset="0" stopColor="#fff6e4" />
+              <stop offset="0.55" stopColor={C.wheat} />
+              <stop offset="1" stopColor="#d6b27c" />
+            </radialGradient>
+            <radialGradient id={id('iris')} cx="0.4" cy="0.35" r="0.7">
+              <stop offset="0" stopColor="#a87645" />
+              <stop offset="1" stopColor="#3f2614" />
+            </radialGradient>
+            <radialGradient id={id('nose')} cx="0.38" cy="0.3" r="0.8">
+              <stop offset="0" stopColor="#5d3d25" />
+              <stop offset="1" stopColor="#1f140c" />
+            </radialGradient>
+            <radialGradient id={id('cat')} cx="0.36" cy="0.28" r="0.85">
+              <stop offset="0" stopColor="#4d3727" />
+              <stop offset="0.6" stopColor={C.espresso} />
+              <stop offset="1" stopColor="#1c120a" />
+            </radialGradient>
+            <radialGradient id={id('catIris')} cx="0.45" cy="0.4" r="0.65">
+              <stop offset="0" stopColor="#eef3b0" />
+              <stop offset="0.55" stopColor="#cdd67a" />
+              <stop offset="1" stopColor="#8f9a3e" />
+            </radialGradient>
+            <radialGradient id={id('duck')} cx="0.35" cy="0.3" r="0.8">
+              <stop offset="0" stopColor="#ffe8a0" />
+              <stop offset="0.55" stopColor="#f2c34f" />
+              <stop offset="1" stopColor="#d99a2b" />
+            </radialGradient>
+            <linearGradient id={id('bottle')} x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0" stopColor="#fff" stopOpacity="0.35" />
+              <stop offset="0.35" stopColor="#fff" stopOpacity="0" />
+              <stop offset="1" stopColor="#000" stopOpacity="0.12" />
+            </linearGradient>
           </defs>
 
-          {/* Tiled bathroom wall in an arch */}
-          <g data-s="wall">
-            <path d="M72 446 V230 A208 208 0 0 1 488 230 V446 Z" fill={C.cream} fillOpacity="0.3" />
-            <g clipPath="url(#cta-arch-clip)" stroke={C.cream} strokeOpacity="0.4" strokeWidth="1.5">
-              {Array.from({ length: 11 }, (_, i) => <path key={`r${i}`} d={`M72 ${60 + i * 38} H488`} />)}
-              {Array.from({ length: 11 }, (_, i) => <path key={`c${i}`} d={`M${98 + i * 38} 0 V446`} />)}
-            </g>
-            <path d="M72 446 V230 A208 208 0 0 1 488 230 V446" fill="none" stroke={C.cream} strokeOpacity="0.6" strokeWidth="4" />
-          </g>
-
-          {/* Shelf with grooming bottles */}
-          <g data-s="shelf">
-            <rect x="96" y="176" width="110" height="8" rx="4" fill={C.walnut} />
-            <g>
-              <rect x="106" y="138" width="22" height="38" rx="7" fill={C.coral} />
-              <rect x="111" y="128" width="12" height="11" rx="3" fill={C.walnut} />
-              <rect x="110" y="151" width="14" height="12" rx="3" fill={C.cream} opacity="0.85" />
-            </g>
-            <g>
-              <rect x="138" y="146" width="22" height="30" rx="6" fill={C.cream} />
-              <rect x="145" y="137" width="8" height="10" rx="2" fill={C.walnut} />
-              <path d="M149 137 V131 H161" stroke={C.walnut} strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" fill="none" />
-              <circle cx="149" cy="162" r="4.5" fill={C.honey} />
-            </g>
-            <g>
-              <rect x="170" y="154" width="28" height="22" rx="6" fill={C.wheat} />
-              <rect x="168" y="148" width="32" height="8" rx="3" fill={C.toffee} />
-            </g>
-          </g>
-
-          {/* Floor shadow + bath mat */}
-          <ellipse cx="322" cy="436" rx="192" ry="11" fill={C.espresso} opacity="0.16" />
-          <rect x="178" y="426" width="292" height="16" rx="8" fill={C.coral} />
-          <path d="M210 426 V442 M250 426 V442 M290 426 V442 M330 426 V442 M370 426 V442 M410 426 V442 M450 426 V442" stroke={C.cream} strokeOpacity="0.5" strokeWidth="6" />
-
-          {/* Tuxedo cat on a stack of towels */}
-          <g data-s="cat">
-            <rect x="26" y="404" width="116" height="34" rx="11" fill={C.coral} />
-            <rect x="26" y="417" width="116" height="6" fill={C.cream} opacity="0.6" />
-            <rect x="34" y="376" width="100" height="30" rx="10" fill={C.cream} />
-            <rect x="34" y="388" width="100" height="5" fill={C.wheatDeep} opacity="0.8" />
-            <rect x="40" y="352" width="88" height="26" rx="9" fill={C.wheat} />
-            <rect x="40" y="362" width="88" height="5" fill={C.coral} opacity="0.7" />
-            <path className="cta-cat-tail" d="M110 352 C 138 346 150 320 140 302 C 134 292 124 296 128 304" stroke={C.espresso} strokeWidth="10" strokeLinecap="round" fill="none" />
-            <path d="M54 356 C 50 316 62 288 86 282 C 110 288 122 316 118 356 Z" fill={C.espresso} />
-            <ellipse cx="62" cy="354" rx="11" ry="5.5" fill={C.espresso} />
-            <ellipse cx="110" cy="354" rx="11" ry="5.5" fill={C.espresso} />
-            <rect x="70" y="314" width="13" height="40" rx="6.5" fill={C.espresso} />
-            <ellipse cx="76.5" cy="353" rx="8" ry="5" fill={C.cream} />
-            <g data-swat>
-              <rect x="94" y="304" width="12" height="46" rx="6" fill={C.espresso} />
-              <ellipse cx="100" cy="350" rx="8" ry="5" fill={C.cream} />
-              <g fill={C.coral}>
-                <circle cx="97" cy="351" r="1.3" />
-                <circle cx="100" cy="352.4" r="1.3" />
-                <circle cx="103" cy="351" r="1.3" />
+          {/* ---------- back: wall, window, sunbeam ---------- */}
+          <g data-depth="0.15">
+            <g data-s="wall">
+              <path d={ARCH} fill={url('wall')} />
+              <g clipPath={url('arch')}>
+                <g stroke={C.cream} strokeOpacity="0.4" strokeWidth="1.5">
+                  {Array.from({ length: 11 }, (_, i) => <path key={`r${i}`} d={`M72 ${60 + i * 38} H488`} />)}
+                  {Array.from({ length: 11 }, (_, i) => <path key={`c${i}`} d={`M${98 + i * 38} 0 V446`} />)}
+                </g>
+                <g stroke="#fff" strokeOpacity="0.35" strokeWidth="2" strokeLinecap="round">
+                  <path d="M104 72 l 10 -8 M218 110 l 10 -8 M408 186 l 10 -8 M142 224 l 10 -8 M446 72 l 8 -6" />
+                </g>
+                <ellipse cx="322" cy="404" rx="210" ry="46" fill={C.espresso} opacity="0.08" />
               </g>
+              <path d="M72 446 V230 A208 208 0 0 1 488 230 V446" fill="none" stroke={C.cream} strokeOpacity="0.6" strokeWidth="4" />
             </g>
-            <path d="M68 334 C 66 312 76 297 86 293 C 96 297 106 312 104 334 C 97 341 75 341 68 334 Z" fill={C.cream} />
-            <path d="M78 312 Q 86 318 94 312 M80 324 Q 86 329 92 324" stroke={C.wheatDeep} strokeWidth="1.6" strokeLinecap="round" fill="none" />
-            <g data-cat-head>
-              <path d="M62 248 L 60 208 L 84 228 Z" fill={C.espresso} strokeLinejoin="round" />
-              <path d="M66 240 L 65 216 L 80 229 Z" fill={C.coral} opacity="0.8" />
-              <g className="cta-cat-ear">
-                <path d="M110 248 L 112 208 L 88 228 Z" fill={C.espresso} strokeLinejoin="round" />
-                <path d="M106 240 L 107 216 L 92 229 Z" fill={C.coral} opacity="0.8" />
-              </g>
-              <ellipse cx="86" cy="256" rx="32" ry="28" fill={C.espresso} />
-              <path d="M86 240 C 78 252 71 264 73 274 C 78 283 94 283 99 274 C 101 264 94 252 86 240 Z" fill={C.cream} />
-              <g className="cta-blink-cat">
-                <ellipse cx="73" cy="256" rx="6.5" ry="7" fill={CAT_EYE} />
-                <ellipse cx="99" cy="256" rx="6.5" ry="7" fill={CAT_EYE} />
-                <ellipse cx="74.8" cy="254" rx="2.4" ry="5.4" fill={C.espresso} />
-                <ellipse cx="100.8" cy="254" rx="2.4" ry="5.4" fill={C.espresso} />
-                <circle cx="76.4" cy="251.4" r="1.3" fill={C.cream} />
-                <circle cx="102.4" cy="251.4" r="1.3" fill={C.cream} />
-              </g>
-              <path d="M82.5 268 L 89.5 268 L 86 272 Z" fill={C.coral} strokeLinejoin="round" />
-              <path d="M86 272 Q 82 277 78 274 M86 272 Q 90 277 94 274" stroke={C.espresso} strokeWidth="1.6" strokeLinecap="round" fill="none" />
-              <path d="M72 270 L 46 264 M72 274 L 46 280 M100 270 L 120 264 M100 274 L 120 280" stroke="#fff" strokeOpacity="0.75" strokeWidth="1.2" strokeLinecap="round" />
+            <g data-s="beam" clipPath={url('arch')}>
+              <path className="cta-beam" d="M356 104 L 392 98 L 356 300 L 232 300 Z" fill={url('beam')} />
+              {MOTES.map(([x, y, d]) => (
+                <circle key={`${x}-${y}`} className="cta-mote" cx={x} cy={y} r="1.6" fill="#fff" style={{ '--md': `${d}s` } as CSSProperties} />
+              ))}
             </g>
-            <g data-target>
-              <g className="cta-target">
-                <Bubble cx={130} cy={262} r={10} />
-              </g>
-            </g>
-            <g data-pop opacity="0" stroke="#fff" strokeWidth="2" strokeLinecap="round">
-              <path d="M130 246 V240 M142 250 L147 245 M146 262 H152 M142 274 L147 279 M118 250 L113 245 M114 262 H108" />
+            <g data-s="window">
+              <circle cx="372" cy="88" r="27" fill={C.walnut} />
+              <circle cx="372" cy="88" r="22" fill={url('glass')} />
+              <path d="M372 66 V110 M350 88 H394" stroke={C.walnut} strokeWidth="3.5" />
+              <path d="M357 77 Q 363 70 371 69" stroke="#fff" strokeWidth="3" strokeLinecap="round" opacity="0.85" fill="none" />
             </g>
           </g>
 
-          {/* Tub, foam, pup and duck */}
-          <g data-s="tub">
-            <ellipse cx="325" cy="284" rx="176" ry="14" fill="#efe2cf" />
-            <g className="cta-foam"><Foam circles={BACK_FOAM} /></g>
-            <g className="cta-tail">
-              <path d="M206 262 C 200 244 188 232 186 214 C 185 204 196 200 199 210 C 202 226 214 240 222 258 Z" fill={C.toffee} />
-              <path d="M186 214 C 185 204 196 200 199 210 C 196 212 190 214 186 214 Z" fill={C.wheat} />
+          {/* ---------- shelf with grooming bottles and a swinging loofah ---------- */}
+          <g data-depth="0.3">
+            <g data-s="shelf">
+              <rect x="96" y="176" width="110" height="8" rx="4" fill={C.walnut} />
+              <g data-bottle>
+                <rect x="106" y="138" width="22" height="38" rx="7" fill={C.coral} />
+                <rect x="106" y="138" width="22" height="38" rx="7" fill={url('bottle')} />
+                <rect x="111" y="128" width="12" height="11" rx="3" fill={C.walnut} />
+                <rect x="110" y="151" width="14" height="12" rx="3" fill={C.cream} opacity="0.85" />
+                <path d="M113 156 H121 M113 159 H119" stroke={C.coral} strokeWidth="1.2" strokeLinecap="round" />
+              </g>
+              <g data-bottle>
+                <rect x="138" y="146" width="22" height="30" rx="6" fill={C.cream} />
+                <rect x="138" y="146" width="22" height="30" rx="6" fill={url('bottle')} />
+                <rect x="145" y="137" width="8" height="10" rx="2" fill={C.walnut} />
+                <path d="M149 137 V131 H161" stroke={C.walnut} strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" fill="none" />
+                <circle cx="149" cy="162" r="4.5" fill={C.honey} />
+              </g>
+              <g data-bottle>
+                <rect x="170" y="154" width="28" height="22" rx="6" fill={C.wheat} />
+                <rect x="170" y="154" width="28" height="22" rx="6" fill={url('bottle')} />
+                <rect x="168" y="148" width="32" height="8" rx="3" fill={C.toffee} />
+              </g>
+              <g className="cta-loofah">
+                <path d="M152 184 V 198" stroke={C.walnut} strokeWidth="1.6" />
+                <g fill={C.coral}>
+                  <circle cx="152" cy="208" r="10" />
+                  <circle cx="145" cy="204" r="6" />
+                  <circle cx="159" cy="205" r="6" />
+                  <circle cx="152" cy="215" r="6" />
+                </g>
+                <path d="M146 206 Q 152 200 158 206 M147 212 Q 152 208 157 212" stroke="#f7b3a3" strokeWidth="1.4" fill="none" strokeLinecap="round" />
+              </g>
             </g>
-            <g fill="#fff">
-              {DROPS.map(([dx, dy, d]) => (
-                <circle key={d} className="cta-drop" cx="191" cy="204" r="2.6" style={{ '--dx': `${dx}px`, '--dy': `${dy}px`, '--dd': `${d}s` } as CSSProperties} />
+          </g>
+
+          {/* ---------- floor, tub, foam, pup, duck ---------- */}
+          <g data-depth="0.5">
+            <ellipse cx="322" cy="436" rx="192" ry="11" fill={C.espresso} opacity="0.16" />
+            <rect x="178" y="426" width="292" height="16" rx="8" fill={C.coral} />
+            <path d="M210 426 V442 M250 426 V442 M290 426 V442 M330 426 V442 M370 426 V442 M410 426 V442 M450 426 V442" stroke={C.cream} strokeOpacity="0.5" strokeWidth="6" />
+
+            <g data-s="tub">
+              <ellipse cx="325" cy="284" rx="176" ry="14" fill="#efe2cf" />
+              <Foam fill={url('foam')} circles={BACK_FOAM} />
+
+              {/* steam rising off the bath */}
+              <g stroke="#fff" strokeWidth="5" strokeLinecap="round" fill="none">
+                {STEAM.map(([x, d]) => (
+                  <path key={x} className="cta-steam" d={`M${x} 246 C ${x - 10} 232 ${x + 10} 220 ${x} 206 C ${x - 8} 194 ${x + 6} 186 ${x} 176`} style={{ '--st': `${d}s` } as CSSProperties} />
+                ))}
+              </g>
+
+              <g className="cta-tail">
+                <path d="M206 262 C 200 244 188 232 186 214 C 185 204 196 200 199 210 C 202 226 214 240 222 258 Z" fill={C.toffee} />
+                <path d="M186 214 C 185 204 196 200 199 210 C 196 212 190 214 186 214 Z" fill={C.wheat} />
+              </g>
+              <g fill="#fff">
+                {TAIL_DROPS.map(([dx, dy, d]) => (
+                  <circle key={d} className="cta-drop" cx="191" cy="204" r="2.6" style={{ '--dx': `${dx}px`, '--dy': `${dy}px`, '--dd': `${d}s` } as CSSProperties} />
+                ))}
+              </g>
+
+              <g data-s="dog">
+                <g data-dog-shake>
+                  <g className="cta-bob">
+                    <g className="cta-ear-l">
+                      <path d="M258 166 C 232 162 222 192 228 224 C 231 238 248 238 252 224 C 258 204 266 182 258 166 Z" fill={url('ear')} />
+                      <path d="M248 178 C 238 192 236 210 238 226" stroke="#8b5d36" strokeWidth="2.6" strokeLinecap="round" opacity="0.6" fill="none" />
+                    </g>
+                    <g className="cta-ear-r">
+                      <path d="M342 166 C 368 162 378 192 372 224 C 369 238 352 238 348 224 C 342 204 334 182 342 166 Z" fill={url('ear')} />
+                      <path d="M352 178 C 362 192 364 210 362 226" stroke="#8b5d36" strokeWidth="2.6" strokeLinecap="round" opacity="0.6" fill="none" />
+                    </g>
+                    <ellipse cx="300" cy="196" rx="52" ry="47" fill={url('head')} />
+                    <ellipse cx="279" cy="170" rx="16" ry="7" fill={C.cream} opacity="0.16" transform="rotate(-24 279 170)" />
+                    <path d="M300 150 C 292 166 291 186 295 202 L 305 202 C 309 186 308 166 300 150 Z" fill={C.wheat} opacity="0.92" />
+                    {/* wet fur: drops on the cheeks */}
+                    <path d="M256 208 C 259 214 259 218 256 220 C 253 218 253 214 256 208 Z M345 200 C 348 206 348 210 345 212 C 342 210 342 206 345 200 Z" fill="#fff" opacity="0.85" />
+                    <g data-hat>
+                      <g className="cta-hat">
+                        {HAT.map(([x, y, r]) => <circle key={`s${x}`} cx={x} cy={y + 3} r={r} fill={FOAM_SHADE} />)}
+                        {HAT.map(([x, y, r]) => <circle key={x} cx={x} cy={y} r={r} fill={url('foam')} />)}
+                        <circle cx="290" cy="126" r="4" fill="none" stroke="#fff" strokeWidth="1.2" />
+                        <circle cx="322" cy="134" r="2.6" fill="none" stroke="#fff" strokeWidth="1" />
+                      </g>
+                    </g>
+                    <path className="cta-brows" d="M270 180 Q 279 174 288 180 M312 180 Q 321 174 330 180" stroke={C.walnut} strokeWidth="3.2" strokeLinecap="round" fill="none" />
+                    <g className="cta-open-eyes">
+                      <g className="cta-blink">
+                        {[279, 321].map((x) => (
+                          <g key={x}>
+                            <ellipse cx={x} cy="193" rx="9" ry="9.5" fill={C.cream} />
+                            <g data-dog-pupil>
+                              <circle cx={x} cy="194" r="6.2" fill={url('iris')} />
+                              <circle cx={x} cy="194" r="3.7" fill={C.espresso} />
+                              <circle cx={x + 2.4} cy="191.4" r="1.9" fill={C.cream} />
+                              <circle cx={x - 2.2} cy="196.6" r="0.9" fill={C.cream} opacity="0.8" />
+                            </g>
+                            <path d={`M${x - 9} 191 Q ${x} 181 ${x + 9} 191`} stroke="#5a3a22" strokeWidth="2" strokeLinecap="round" opacity="0.5" fill="none" />
+                          </g>
+                        ))}
+                      </g>
+                    </g>
+                    <path className="cta-happy-eyes" d="M271 196 Q 279 186 287 196 M313 196 Q 321 186 329 196" stroke={C.espresso} strokeWidth="3.2" strokeLinecap="round" fill="none" />
+                    <ellipse cx="300" cy="219" rx="29" ry="20" fill={url('muz')} />
+                    <g fill="#b98e5c">
+                      <circle cx="283" cy="217" r="1.2" /><circle cx="287" cy="222" r="1.2" /><circle cx="317" cy="217" r="1.2" /><circle cx="313" cy="222" r="1.2" />
+                    </g>
+                    <g className="cta-blush" fill={C.coral}>
+                      <ellipse cx="262" cy="211" rx="8" ry="5" />
+                      <ellipse cx="338" cy="211" rx="8" ry="5" />
+                    </g>
+                    <g className="cta-tongue">
+                      <path d="M294 226 Q 294 240 300 240 Q 306 240 306 226 Z" fill={C.coral} />
+                      <path d="M300 229 V236" stroke="#d0705a" strokeWidth="1.4" strokeLinecap="round" />
+                    </g>
+                    <g data-dog-nose>
+                      <path d="M291 208 Q 300 202 309 208 Q 307 217 300 218 Q 293 217 291 208 Z" fill={url('nose')} />
+                      <ellipse cx="296" cy="207.5" rx="2.8" ry="1.4" fill={C.cream} opacity="0.5" />
+                      <ellipse cx="296.5" cy="213" rx="1.8" ry="1.1" fill="#120b06" />
+                      <ellipse cx="303.5" cy="213" rx="1.8" ry="1.1" fill="#120b06" />
+                    </g>
+                    <path d="M300 218 V223 M300 223 Q 293 230 287 225 M300 223 Q 307 230 313 225" stroke={C.espresso} strokeWidth="2.4" strokeLinecap="round" fill="none" />
+                    {/* the bubble that makes it sneeze */}
+                    <g data-nose-bub opacity="0"><Bubble cx={300} cy={199} r={7} fill={url('bub')} /></g>
+                    <g data-nose-pop opacity="0" stroke="#fff" strokeWidth="2" strokeLinecap="round">
+                      <path d="M300 186 V181 M310 190 L 314 186 M290 190 L 286 186 M313 200 H318 M287 200 H282" />
+                    </g>
+                  </g>
+                </g>
+              </g>
+
+              <Foam fill={url('foam')} circles={FRONT_FOAM} depth={1.3} />
+              {/* tiny bubbles caught in the suds */}
+              <g fill="none" stroke="#e2d3bd" strokeWidth="1.2">
+                <circle cx="206" cy="280" r="2.6" /><circle cx="270" cy="276" r="2" /><circle cx="348" cy="276" r="2.8" /><circle cx="414" cy="282" r="2.2" /><circle cx="470" cy="286" r="1.8" />
+              </g>
+
+              {/* water rings around the duck, and where the tap drips */}
+              <g fill="none" stroke="#fff" strokeWidth="1.6">
+                <ellipse className="cta-ripple" cx="440" cy="271" rx="26" ry="4.5" />
+                <ellipse className="cta-ripple" cx="440" cy="271" rx="26" ry="4.5" style={{ '--rd': '1.3s' } as CSSProperties} />
+                <ellipse className="cta-drip-ring" cx="460" cy="254" rx="9" ry="2.4" />
+              </g>
+
+              <g data-s="duck">
+                <g className="cta-duck-drift">
+                  <g data-duck-sq>
+                    <g className="cta-duck">
+                      <path d="M418 254 L 411 247 L 421 250 Z" fill="#d99a2b" />
+                      <ellipse cx="440" cy="259" rx="22" ry="13" fill={url('duck')} />
+                      <circle cx="452" cy="241" r="11" fill={url('duck')} />
+                      <path d="M461 239 L 473 242 L 461 246 Z" fill={C.coral} strokeLinejoin="round" />
+                      <path d="M461 243 L 470 243.5" stroke="#d66f58" strokeWidth="1" strokeLinecap="round" />
+                      <circle cx="455" cy="238" r="2" fill={C.espresso} />
+                      <circle cx="455.7" cy="237.3" r="0.7" fill="#fff" />
+                      <path d="M427 255 C 433 250 444 252 447 259 C 440 263 432 262 427 255 Z" fill="#d99a2b" />
+                      <ellipse cx="446" cy="235" rx="3.6" ry="2" fill="#fff" opacity="0.55" transform="rotate(-30 446 235)" />
+                    </g>
+                  </g>
+                  <g data-squeak stroke="#fff" strokeWidth="2.2" strokeLinecap="round">
+                    <path d="M478 232 l 7 -5" opacity="0" />
+                    <path d="M480 241 l 8 0" opacity="0" />
+                    <path d="M478 250 l 7 5" opacity="0" />
+                  </g>
+                </g>
+              </g>
+
+              {/* clawfoot tub */}
+              <path d="M188 392 C 190 410 184 420 176 428 H214 C 208 420 206 408 210 392 Z" fill={C.walnut} />
+              <path d="M440 392 C 444 408 442 420 434 428 H472 C 466 420 462 408 462 392 Z" fill={C.walnut} />
+              <path d="M196 398 C 198 410 194 418 190 424 M450 398 C 452 410 450 418 446 424" stroke="#8a5e38" strokeWidth="2" strokeLinecap="round" fill="none" />
+              <path d={TUB} fill={url('tubBody')} />
+              <path d="M160 300 C 168 350 200 388 246 390 H404 C 450 388 484 352 490 300 C 470 340 440 366 400 368 H250 C 210 366 178 340 160 300 Z" fill={C.wheatDeep} opacity="0.3" />
+              <g clipPath={url('tub')}>
+                <rect className="cta-shine" x="70" y="280" width="46" height="130" fill={url('shine')} transform="skewX(-18)" opacity="0.7" />
+              </g>
+              <path d="M182 308 C 188 332 202 350 222 360" stroke="#fff" strokeOpacity="0.85" strokeWidth="6" strokeLinecap="round" fill="none" />
+              <rect x="138" y="276" width="374" height="20" rx="10" fill={url('rim')} />
+              <rect x="150" y="278" width="350" height="3" rx="1.5" fill="#fff" opacity="0.9" />
+              <rect x="146" y="292" width="358" height="5" rx="2.5" fill={C.wheatDeep} opacity="0.6" />
+              <path d="M492 278 V238 C 492 220 476 214 462 222" stroke={C.walnut} strokeWidth="9" strokeLinecap="round" fill="none" />
+              <path d="M489 270 V240 C 489 228 480 224 472 226" stroke="#a4744a" strokeWidth="2" strokeLinecap="round" fill="none" />
+              <circle cx="504" cy="252" r="6" fill={C.walnut} />
+              <circle cx="502.5" cy="250.5" r="1.8" fill="#a4744a" />
+              <circle className="cta-drip" cx="460" cy="232" r="3" fill="#fff" />
+            </g>
+
+            {/* pup's paws on the rim, in front of everything */}
+            <g data-s="paw">
+              {[266, 334].map((x) => (
+                <g key={x}>
+                  <path d={`M${x - 16} 284 C ${x - 17} 270 ${x - 9} 264 ${x} 264 C ${x + 9} 264 ${x + 17} 270 ${x + 16} 284 Z`} fill={C.toffee} />
+                  <path d={`M${x - 12} 270 Q ${x} 265 ${x + 12} 270`} stroke="#c99459" strokeWidth="2" strokeLinecap="round" fill="none" opacity="0.8" />
+                  <path d={`M${x - 5.5} 274 V283 M${x + 5.5} 274 V283`} stroke={C.walnut} strokeWidth="2.2" strokeLinecap="round" />
+                  <circle cx={x - 8} cy={266} r={5.5} fill={url('foam')} />
+                  <circle cx={x + 7} cy={263} r={4} fill={url('foam')} />
+                </g>
               ))}
             </g>
 
-            <g data-s="dog">
-              <g data-dog-shake>
-                <g className="cta-bob">
-                  <g className="cta-ear-l"><path d="M258 166 C 232 162 222 192 228 224 C 231 238 248 238 252 224 C 258 204 266 182 258 166 Z" fill={C.walnut} /></g>
-                  <g className="cta-ear-r"><path d="M342 166 C 368 162 378 192 372 224 C 369 238 352 238 348 224 C 342 204 334 182 342 166 Z" fill={C.walnut} /></g>
-                  <ellipse cx="300" cy="196" rx="52" ry="47" fill={C.toffee} />
-                  <ellipse cx="280" cy="172" rx="15" ry="7" fill={C.cream} opacity="0.14" transform="rotate(-24 280 172)" />
-                  <path d="M300 150 C 292 166 291 186 295 202 L 305 202 C 309 186 308 166 300 150 Z" fill={C.wheat} opacity="0.92" />
-                  <g fill={FOAM_SHADE}>{HAT.map(([x, y, r]) => <circle key={x} cx={x} cy={y + 3} r={r} />)}</g>
-                  <g fill="#fff">{HAT.map(([x, y, r]) => <circle key={x} cx={x} cy={y} r={r} />)}</g>
-                  <path className="cta-brows" d="M270 180 Q 279 174 288 180 M312 180 Q 321 174 330 180" stroke={C.walnut} strokeWidth="3.2" strokeLinecap="round" fill="none" />
-                  <g className="cta-open-eyes">
-                    <g className="cta-blink">
-                      <circle cx="279" cy="193" r="8.5" fill={C.cream} />
-                      <circle cx="321" cy="193" r="8.5" fill={C.cream} />
-                      <circle cx="279" cy="192" r="5.8" fill={C.walnut} />
-                      <circle cx="321" cy="192" r="5.8" fill={C.walnut} />
-                      <circle cx="279" cy="192" r="3.8" fill={C.espresso} />
-                      <circle cx="321" cy="192" r="3.8" fill={C.espresso} />
-                      <circle cx="281.3" cy="189.6" r="1.8" fill={C.cream} />
-                      <circle cx="323.3" cy="189.6" r="1.8" fill={C.cream} />
+            {/* sponge for the click-to-scrub */}
+            <g data-sponge opacity="0">
+              <rect x="282" y="118" width="40" height="24" rx="9" fill={C.honey} />
+              <rect x="282" y="118" width="40" height="9" rx="4.5" fill="#f3c47c" />
+              <g fill="#c4863a" opacity="0.6">
+                <circle cx="292" cy="133" r="1.6" /><circle cx="304" cy="136" r="1.3" /><circle cx="313" cy="131" r="1.5" /><circle cx="298" cy="129" r="1" />
+              </g>
+            </g>
+
+            {/* shake droplets and scrub bubbles (GSAP) */}
+            <g data-splash fill="#fff">
+              {Array.from({ length: 8 }, (_, i) => <circle key={i} cx="300" cy="196" r={3 + (i % 3) * 0.8} opacity="0" />)}
+            </g>
+            <g data-burst>
+              {Array.from({ length: 8 }, (_, i) => (
+                <g key={i} opacity="0"><Bubble cx={300} cy={150} r={6 + (i % 4) * 1.6} fill={url('bub')} /></g>
+              ))}
+            </g>
+          </g>
+
+          {/* ---------- tuxedo cat on a stack of towels ---------- */}
+          <g data-depth="0.65">
+            <g data-s="cat">
+              <rect x="26" y="404" width="116" height="34" rx="11" fill={C.coral} />
+              <rect x="26" y="417" width="116" height="6" fill={C.cream} opacity="0.6" />
+              <path d="M134 408 V434 M138 410 V432" stroke="#f7b3a3" strokeWidth="1.6" strokeLinecap="round" />
+              <rect x="34" y="376" width="100" height="30" rx="10" fill={C.cream} />
+              <rect x="34" y="388" width="100" height="5" fill={C.wheatDeep} opacity="0.8" />
+              <path d="M126 380 V402 M130 382 V400" stroke={C.wheatDeep} strokeWidth="1.6" strokeLinecap="round" />
+              <rect x="40" y="352" width="88" height="26" rx="9" fill={C.wheat} />
+              <rect x="40" y="362" width="88" height="5" fill={C.coral} opacity="0.7" />
+              <rect x="40" y="352" width="88" height="6" rx="3" fill="#fff" opacity="0.35" />
+              <g data-cat-body>
+                <g className="cta-cat-tail">
+                  <path d="M110 352 C 138 346 150 320 140 302 C 134 292 124 296 128 304" stroke={C.espresso} strokeWidth="10" strokeLinecap="round" fill="none" />
+                  <path d="M131 297 C 128 298 126 301 128 304" stroke={C.cream} strokeWidth="10" strokeLinecap="round" fill="none" />
+                </g>
+                <path d="M54 356 C 50 316 62 288 86 282 C 110 288 122 316 118 356 Z" fill={url('cat')} />
+                <ellipse cx="62" cy="354" rx="11" ry="5.5" fill={C.espresso} />
+                <ellipse cx="110" cy="354" rx="11" ry="5.5" fill={C.espresso} />
+                <rect x="70" y="314" width="13" height="40" rx="6.5" fill={C.espresso} />
+                <ellipse cx="76.5" cy="353" rx="8" ry="5" fill={C.cream} />
+                <g data-swat>
+                  <rect x="94" y="304" width="12" height="46" rx="6" fill={C.espresso} />
+                  <ellipse cx="100" cy="350" rx="8" ry="5" fill={C.cream} />
+                  <g fill={C.coral}>
+                    <circle cx="97" cy="351" r="1.3" />
+                    <circle cx="100" cy="352.4" r="1.3" />
+                    <circle cx="103" cy="351" r="1.3" />
+                  </g>
+                </g>
+                <path d="M68 334 C 66 312 76 297 86 293 C 96 297 106 312 104 334 C 97 341 75 341 68 334 Z" fill={C.cream} />
+                <path d="M78 312 Q 86 318 94 312 M80 324 Q 86 329 92 324" stroke={C.wheatDeep} strokeWidth="1.6" strokeLinecap="round" fill="none" />
+                <path d="M66 286 Q 86 296 106 286" stroke={C.coral} strokeWidth="4.5" strokeLinecap="round" fill="none" />
+                <g data-bell>
+                  <circle cx="86" cy="296" r="4.2" fill={C.honey} stroke="#b9802f" strokeWidth="1" />
+                  <path d="M83.4 297 H 88.6" stroke="#9c6a26" strokeWidth="1" strokeLinecap="round" />
+                  <circle cx="84.8" cy="294.6" r="1" fill="#fff" opacity="0.7" />
+                </g>
+                <g data-cat-head>
+                  <path d="M62 248 L 60 208 L 84 228 Z" fill={C.espresso} strokeLinejoin="round" />
+                  <path d="M66 240 L 65 216 L 80 229 Z" fill={C.coral} opacity="0.8" />
+                  <path d="M66 232 L 70 226 M67 238 L 72 233" stroke={C.cream} strokeWidth="1.2" strokeLinecap="round" opacity="0.6" />
+                  <g className="cta-cat-ear">
+                    <path d="M110 248 L 112 208 L 88 228 Z" fill={C.espresso} strokeLinejoin="round" />
+                    <path d="M106 240 L 107 216 L 92 229 Z" fill={C.coral} opacity="0.8" />
+                    <path d="M106 232 L 102 226 M105 238 L 100 233" stroke={C.cream} strokeWidth="1.2" strokeLinecap="round" opacity="0.6" />
+                  </g>
+                  <ellipse cx="86" cy="256" rx="32" ry="28" fill={url('cat')} />
+                  <path d="M86 240 C 78 252 71 264 73 274 C 78 283 94 283 99 274 C 101 264 94 252 86 240 Z" fill={C.cream} />
+                  <g data-cat-eyes>
+                    <g className="cta-blink-cat">
+                      {[73, 99].map((x) => (
+                        <g key={x}>
+                          <ellipse cx={x} cy="256" rx="6.8" ry="7.2" fill={url('catIris')} stroke="#120b06" strokeWidth="1" />
+                          <g data-cat-pupil>
+                            <ellipse data-cat-slit cx={x + 1.6} cy="254.5" rx="2.2" ry="5.4" fill="#120b06" />
+                            <circle cx={x + 3.2} cy="252" r="1.3" fill={C.cream} />
+                          </g>
+                        </g>
+                      ))}
                     </g>
                   </g>
-                  <path className="cta-happy-eyes" d="M271 196 Q 279 186 287 196 M313 196 Q 321 186 329 196" stroke={C.espresso} strokeWidth="3.2" strokeLinecap="round" fill="none" />
-                  <ellipse cx="300" cy="219" rx="29" ry="20" fill={C.wheat} />
-                  <g fill="#b98e5c">
-                    <circle cx="283" cy="217" r="1.2" /><circle cx="287" cy="222" r="1.2" /><circle cx="317" cy="217" r="1.2" /><circle cx="313" cy="222" r="1.2" />
-                  </g>
-                  <g className="cta-blush" fill={C.coral}>
-                    <ellipse cx="262" cy="211" rx="8" ry="5" />
-                    <ellipse cx="338" cy="211" rx="8" ry="5" />
-                  </g>
-                  <g className="cta-tongue">
-                    <path d="M294 226 Q 294 240 300 240 Q 306 240 306 226 Z" fill={C.coral} />
-                    <path d="M300 229 V236" stroke="#d0705a" strokeWidth="1.4" strokeLinecap="round" />
-                  </g>
-                  <path d="M291 208 Q 300 202 309 208 Q 307 217 300 218 Q 293 217 291 208 Z" fill={C.espresso} />
-                  <ellipse cx="296" cy="207.5" rx="2.8" ry="1.4" fill={C.cream} opacity="0.45" />
-                  <path d="M300 218 V223 M300 223 Q 293 230 287 225 M300 223 Q 307 230 313 225" stroke={C.espresso} strokeWidth="2.4" strokeLinecap="round" fill="none" />
+                  <path d="M82.5 268 L 89.5 268 L 86 272 Z" fill={C.coral} strokeLinejoin="round" />
+                  <path d="M86 272 Q 82 277 78 274 M86 272 Q 90 277 94 274" stroke={C.espresso} strokeWidth="1.6" strokeLinecap="round" fill="none" />
+                  <path d="M72 270 L 46 264 M72 274 L 46 280 M100 270 L 120 264 M100 274 L 120 280" stroke="#fff" strokeOpacity="0.8" strokeWidth="1.2" strokeLinecap="round" />
                 </g>
               </g>
-            </g>
-
-            <g className="cta-foam" style={{ animationDelay: '-2s' }}><Foam circles={FRONT_FOAM} /></g>
-
-            <g data-s="duck">
-              <g className="cta-duck">
-                <path d="M418 254 L 411 247 L 421 250 Z" fill={DUCK_DEEP} />
-                <ellipse cx="440" cy="259" rx="22" ry="13" fill={DUCK} />
-                <circle cx="452" cy="241" r="11" fill={DUCK} />
-                <path d="M461 239 L 473 242 L 461 246 Z" fill={C.coral} strokeLinejoin="round" />
-                <circle cx="455" cy="238" r="1.9" fill={C.espresso} />
-                <path d="M427 255 C 433 250 444 252 447 259 C 440 263 432 262 427 255 Z" fill={DUCK_DEEP} />
+              <g data-target>
+                <g className="cta-target">
+                  <Bubble cx={130} cy={262} r={10} fill={url('bub')} />
+                </g>
+              </g>
+              <g data-pop opacity="0" stroke="#fff" strokeWidth="2" strokeLinecap="round">
+                <path d="M130 246 V240 M142 250 L147 245 M146 262 H152 M142 274 L147 279 M118 250 L113 245 M114 262 H108" />
               </g>
             </g>
-
-            {/* Clawfoot tub */}
-            <path d="M188 392 C 190 410 184 420 176 428 H214 C 208 420 206 408 210 392 Z" fill={C.walnut} />
-            <path d="M440 392 C 444 408 442 420 434 428 H472 C 466 420 462 408 462 392 Z" fill={C.walnut} />
-            <path d="M150 290 H500 C 500 352 468 398 408 398 H242 C 182 398 150 352 150 290 Z" fill={C.cream} />
-            <path d="M160 300 C 168 350 200 388 246 390 H404 C 450 388 484 352 490 300 C 470 340 440 366 400 368 H250 C 210 366 178 340 160 300 Z" fill={C.wheatDeep} opacity="0.35" />
-            <path d="M182 308 C 188 332 202 350 222 360" stroke="#fff" strokeOpacity="0.8" strokeWidth="6" strokeLinecap="round" fill="none" />
-            <rect x="138" y="276" width="374" height="20" rx="10" fill="#fffaf3" />
-            <rect x="146" y="292" width="358" height="5" rx="2.5" fill={C.wheatDeep} opacity="0.6" />
-            <path d="M492 278 V238 C 492 220 476 214 462 222" stroke={C.walnut} strokeWidth="9" strokeLinecap="round" fill="none" />
-            <circle cx="504" cy="252" r="6" fill={C.walnut} />
-            <circle className="cta-drip" cx="460" cy="232" r="3" fill="#fff" />
           </g>
 
-          {/* Pup's paw on the rim, in front of everything */}
-          <g data-s="paw">
-            {[266, 334].map((x) => (
-              <g key={x}>
-                <path d={`M${x - 16} 284 C ${x - 17} 270 ${x - 9} 264 ${x} 264 C ${x + 9} 264 ${x + 17} 270 ${x + 16} 284 Z`} fill={C.toffee} />
-                <path d={`M${x - 5.5} 274 V283 M${x + 5.5} 274 V283`} stroke={C.walnut} strokeWidth="2.2" strokeLinecap="round" />
-                <circle cx={x - 8} cy={266} r={5.5} fill="#fff" />
-                <circle cx={x + 7} cy={263} r={4} fill="#fff" />
+          {/* ---------- front: rising bubbles and sparkles ---------- */}
+          <g data-depth="1">
+            {BUBBLES.map(([x, y, r, dx, d, t]) => (
+              <g key={`${x}-${y}`} className="cta-bub" style={{ '--bx': `${dx}px`, '--bd': `${d}s`, '--bt': `${t}s` } as CSSProperties}>
+                <g className="cta-wobble" style={{ '--wd': `${-d}s` } as CSSProperties}>
+                  <Bubble cx={x} cy={y} r={r} fill={url('bub')} />
+                </g>
+              </g>
+            ))}
+            {SPARKLES.map(([x, y, s, d]) => (
+              <g key={`${x}-${y}`} transform={`translate(${x} ${y}) scale(${s})`}>
+                <path className="cta-twinkle" d={STAR} fill="#fff" style={{ '--tw': `${d}s` } as CSSProperties} />
               </g>
             ))}
           </g>
-
-          {/* Shake droplets and scrub bubbles (GSAP) */}
-          <g data-splash fill="#fff">
-            {Array.from({ length: 8 }, (_, i) => <circle key={i} cx="300" cy="196" r={3 + (i % 3) * 0.8} opacity="0" />)}
-          </g>
-          <g data-burst>
-            {Array.from({ length: 8 }, (_, i) => (
-              <g key={i} opacity="0"><Bubble cx={300} cy={150} r={6 + (i % 4) * 1.6} /></g>
-            ))}
-          </g>
-
-          {/* Bubbles drifting up from the foam */}
-          {BUBBLES.map(([x, y, r, dx, d, t]) => (
-            <g key={`${x}-${y}`} className="cta-bub" style={{ '--bx': `${dx}px`, '--bd': `${d}s`, '--bt': `${t}s` } as CSSProperties}>
-              <Bubble cx={x} cy={y} r={r} />
-            </g>
-          ))}
         </svg>
 
         {/* Hand-written note */}
         <p
           data-s="note"
-          className="hand pointer-events-none absolute right-[2%] top-[3%] rotate-[5deg] rounded-2xl bg-cream px-3.5 py-1.5 text-lg leading-tight text-espresso shadow-[var(--shadow-lift)] sm:text-xl md:top-[6%]"
+          className="cta-note hand pointer-events-none absolute right-[2%] top-[3%] rounded-2xl bg-cream px-3.5 py-1.5 text-lg leading-tight text-espresso shadow-[var(--shadow-lift)] sm:text-xl md:top-[6%]"
           aria-hidden="true"
         >
           Bubble bath, anyone?
