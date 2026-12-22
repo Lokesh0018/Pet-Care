@@ -25,6 +25,12 @@ const STEAM: [number, number][] = [[226, 0], [342, 1.3], [418, 2.5], [262, 3.4],
 const SPARKLES: [number, number, number, number][] = [[204, 281, 1, 0], [452, 230, 0.8, 1.3], [232, 334, 1.2, 2.4], [117, 146, 0.7, 3.1], [324, 126, 0.9, 4], [494, 302, 0.8, 4.7]];
 // Dust motes drifting down the sunbeam: x, y, delay
 const MOTES: [number, number, number][] = [[372, 116, 0], [358, 140, 1.6], [346, 168, 3.1], [380, 128, 4.2], [364, 186, 2.3], [336, 150, 5]];
+/** Pup's head: round crown, wet fur clumped into tufts at the cheeks */
+const DOG_HEAD =
+  'M300 149 C 331 149 353 170 352 196 C 352 206 351 212 349 216 Q 355 219 357 224 Q 351 224 347 223 Q 352 228 351 233 Q 344 232 338 232 C 330 240 316 244 300 244 C 284 244 270 240 262 232 Q 256 232 249 233 Q 248 228 253 223 Q 249 224 243 224 Q 245 219 251 216 C 249 212 248 206 248 196 C 247 170 269 149 300 149 Z';
+/** Cat's head: rounded, with fluffy cheek tufts */
+const CAT_HEAD =
+  'M86 228 C 104 228 118 240 118 256 C 118 262 116 266 114 270 Q 121 271 124 276 Q 117 277 112 277 Q 116 281 115 285 Q 108 283 104 281 C 98 284 92 285 86 285 C 80 285 74 284 68 281 Q 64 283 57 285 Q 56 281 60 277 Q 55 277 48 276 Q 51 271 58 270 C 56 266 54 262 54 256 C 54 240 68 228 86 228 Z';
 const STAR = 'M0 -7 L 1.6 -1.6 L 7 0 L 1.6 1.6 L 0 7 L -1.6 1.6 L -7 0 L -1.6 -1.6 Z';
 
 function Foam({ circles, fill, depth = 0 }: { circles: Circle[]; fill: string; depth?: number }) {
@@ -222,6 +228,24 @@ export function BathScene({ className }: { className?: string }) {
         .timeline({ repeat: -1, repeatDelay: 3, delay: 4, paused: true })
         .add(() => sneeze())
         .add(() => shake(), '+=8'),
+      // A drip forms at each ear tip and falls
+      ...q('[data-ear-drip]').map((d, i) =>
+        gsap
+          .timeline({ repeat: -1, repeatDelay: 1.4 + i * 0.9, delay: 1 + i * 1.6, paused: true })
+          .fromTo(d, { scale: 0, y: 0, autoAlpha: 1, transformOrigin: '50% 0%' }, { scale: 1, duration: 0.9, ease: 'sine.out' })
+          .to(d, { y: 36, scaleY: 1.3, autoAlpha: 0, duration: 0.5, ease: 'power2.in' }, '+=0.35'),
+      ),
+      // The pup sniffs the steam
+      gsap
+        .timeline({ repeat: -1, repeatDelay: 4.2, delay: 2.2, paused: true })
+        .to(q('[data-sniff]'), { scaleX: 1.08, scaleY: 0.93, transformOrigin: '50% 60%', duration: 0.09, ease: 'sine.inOut', yoyo: true, repeat: 5 }),
+      // The cat's whiskers twitch
+      gsap
+        .timeline({ repeat: -1, repeatDelay: 3.6, delay: 1.4, paused: true })
+        .to(q('[data-whisker="l"]'), { rotation: 7, svgOrigin: '73 272', duration: 0.08, ease: 'sine.inOut', yoyo: true, repeat: 3 })
+        .to(q('[data-whisker="r"]'), { rotation: -7, svgOrigin: '99 272', duration: 0.08, ease: 'sine.inOut', yoyo: true, repeat: 3 }, '<0.04'),
+      // The cat breathes
+      gsap.to(q('[data-breathe]'), { scaleY: 1.03, scaleX: 1.012, transformOrigin: '50% 100%', duration: 1.8, ease: 'sine.inOut', yoyo: true, repeat: -1, paused: true }),
       // The duck squeaks now and then
       gsap
         .timeline({ repeat: -1, repeatDelay: 7, delay: 6.5, paused: true })
@@ -308,6 +332,7 @@ export function BathScene({ className }: { className?: string }) {
           <defs>
             <clipPath id={id('arch')}><path d={ARCH} /></clipPath>
             <clipPath id={id('tub')}><path d={TUB} /></clipPath>
+            <clipPath id={id('dogHead')}><path d={DOG_HEAD} /></clipPath>
             <linearGradient id={id('wall')} x1="0" y1="0" x2="0" y2="1">
               <stop offset="0" stopColor={C.cream} stopOpacity="0.42" />
               <stop offset="1" stopColor={C.cream} stopOpacity="0.2" />
@@ -476,7 +501,12 @@ export function BathScene({ className }: { className?: string }) {
 
               <g className="cta-tail">
                 <path d="M206 262 C 200 244 188 232 186 214 C 185 204 196 200 199 210 C 202 226 214 240 222 258 Z" fill={C.toffee} />
+                {/* feathered fur along the outside of the tail */}
+                <path d="M199 249 Q 191 250 188.5 245.5 Q 193 245.5 196 241.5 Z M192.5 237 Q 184.5 237.5 182.5 232 Q 187 232.5 189.5 229 Z M188.5 225 Q 181 225 179.5 219.5 Q 184 220.5 186.5 217 Z" fill={C.toffee} />
+                <path d="M203 250 C 197 240 191 230 190 218" stroke="#c99459" strokeWidth="1.6" strokeLinecap="round" opacity="0.6" fill="none" />
                 <path d="M186 214 C 185 204 196 200 199 210 C 196 212 190 214 186 214 Z" fill={C.wheat} />
+                <circle cx="190" cy="206" r="4.4" fill={url('foam')} />
+                <circle cx="196.5" cy="203" r="3" fill={url('foam')} />
               </g>
               <g fill="#fff">
                 {TAIL_DROPS.map(([dx, dy, d]) => (
@@ -487,17 +517,36 @@ export function BathScene({ className }: { className?: string }) {
               <g data-s="dog">
                 <g data-dog-shake>
                   <g className="cta-bob">
+                    {/* shoulders, mostly under the suds */}
+                    <path d="M234 292 C 232 252 256 232 300 232 C 344 232 368 252 366 292 Z" fill={url('head')} />
+                    {/* floppy ears: clumped wet tips, darker inner flap, a rim of light, a drip forming at the tip */}
                     <g className="cta-ear-l">
-                      <path d="M258 166 C 232 162 222 192 228 224 C 231 238 248 238 252 224 C 258 204 266 182 258 166 Z" fill={url('ear')} />
+                      <path d="M258 166 C 232 162 222 192 228 224 C 228 232 231 239 236 236 C 239 242 245 241 246 235 C 250 236 253 230 252 224 C 258 204 266 182 258 166 Z" fill={url('ear')} />
+                      <path d="M252 178 C 241 192 238 210 240 228 C 244 230 247 226 248 220 C 251 204 255 190 252 178 Z" fill="#3a2414" opacity="0.35" />
                       <path d="M248 178 C 238 192 236 210 238 226" stroke="#8b5d36" strokeWidth="2.6" strokeLinecap="round" opacity="0.6" fill="none" />
+                      <path d="M246 168 C 234 176 229 196 230 214" stroke={C.cream} strokeWidth="2" strokeLinecap="round" opacity="0.22" fill="none" />
+                      <circle data-ear-drip cx="236" cy="240" r="2.4" fill="#fff" opacity="0" />
                     </g>
                     <g className="cta-ear-r">
-                      <path d="M342 166 C 368 162 378 192 372 224 C 369 238 352 238 348 224 C 342 204 334 182 342 166 Z" fill={url('ear')} />
+                      <path d="M342 166 C 368 162 378 192 372 224 C 372 232 369 239 364 236 C 361 242 355 241 354 235 C 350 236 347 230 348 224 C 342 204 334 182 342 166 Z" fill={url('ear')} />
+                      <path d="M348 178 C 359 192 362 210 360 228 C 356 230 353 226 352 220 C 349 204 345 190 348 178 Z" fill="#3a2414" opacity="0.35" />
                       <path d="M352 178 C 362 192 364 210 362 226" stroke="#8b5d36" strokeWidth="2.6" strokeLinecap="round" opacity="0.6" fill="none" />
+                      <path d="M354 168 C 366 176 371 196 370 214" stroke={C.cream} strokeWidth="2" strokeLinecap="round" opacity="0.22" fill="none" />
+                      <circle data-ear-drip cx="364" cy="240" r="2.4" fill="#fff" opacity="0" />
                     </g>
-                    <ellipse cx="300" cy="196" rx="52" ry="47" fill={url('head')} />
+                    <path d={DOG_HEAD} fill={url('head')} />
+                    {/* shading: under the ears, under the foam hat, under the chin, and a rim of light */}
+                    <g clipPath={url('dogHead')}>
+                      <ellipse cx="255" cy="178" rx="14" ry="22" fill="#3a2414" opacity="0.3" />
+                      <ellipse cx="345" cy="178" rx="14" ry="22" fill="#3a2414" opacity="0.3" />
+                      <ellipse cx="300" cy="161" rx="26" ry="9" fill="#3a2414" opacity="0.22" />
+                      <ellipse cx="300" cy="249" rx="42" ry="12" fill="#3a2414" opacity="0.22" />
+                      <path d="M252 206 C 250 188 256 172 268 161" stroke={C.cream} strokeWidth="3" strokeLinecap="round" opacity="0.22" fill="none" />
+                    </g>
                     <ellipse cx="279" cy="170" rx="16" ry="7" fill={C.cream} opacity="0.16" transform="rotate(-24 279 170)" />
-                    <path d="M300 150 C 292 166 291 186 295 202 L 305 202 C 309 186 308 166 300 150 Z" fill={C.wheat} opacity="0.92" />
+                    <path d="M300 150 C 290 160 292 176 295 186 C 296 194 292 202 290 207 L 310 207 C 308 202 304 194 305 186 C 308 176 310 160 300 150 Z" fill={C.wheat} opacity="0.92" />
+                    {/* fur strokes */}
+                    <path d="M262 190 q 3 -5 8 -7 M258 204 q 2 -4 6 -6 M340 190 q -3 -5 -8 -7 M342 204 q -2 -4 -6 -6 M282 167 q 3 -4 7 -5 M318 167 q -3 -4 -7 -5" stroke="#6e4628" strokeWidth="1.6" strokeLinecap="round" opacity="0.4" fill="none" />
                     {/* wet fur: drops on the cheeks */}
                     <path d="M256 208 C 259 214 259 218 256 220 C 253 218 253 214 256 208 Z M345 200 C 348 206 348 210 345 212 C 342 210 342 206 345 200 Z" fill="#fff" opacity="0.85" />
                     <g data-hat>
@@ -513,23 +562,31 @@ export function BathScene({ className }: { className?: string }) {
                       <g className="cta-blink">
                         {[279, 321].map((x) => (
                           <g key={x}>
-                            <ellipse cx={x} cy="193" rx="9" ry="9.5" fill={C.cream} />
+                            <ellipse cx={x} cy="193" rx="9" ry="9.5" fill={C.cream} stroke="#3f2614" strokeWidth="1.2" />
                             <g data-dog-pupil>
                               <circle cx={x} cy="194" r="6.2" fill={url('iris')} />
+                              <circle cx={x} cy="194" r="5.9" fill="none" stroke="#2b1a0e" strokeWidth="0.8" opacity="0.55" />
                               <circle cx={x} cy="194" r="3.7" fill={C.espresso} />
-                              <circle cx={x + 2.4} cy="191.4" r="1.9" fill={C.cream} />
-                              <circle cx={x - 2.2} cy="196.6" r="0.9" fill={C.cream} opacity="0.8" />
+                              <circle cx={x + 2.4} cy="191.4" r="2" fill="#fff" />
+                              <circle cx={x - 2.2} cy="196.6" r="0.9" fill="#fff" opacity="0.8" />
                             </g>
+                            {/* upper lid shadow, lower lid shine */}
+                            <path d={`M${x - 8.6} 191 Q ${x} 182 ${x + 8.6} 191 Q ${x} 186.5 ${x - 8.6} 191 Z`} fill={C.walnut} opacity="0.26" />
+                            <path d={`M${x - 6} 200.6 Q ${x} 203.6 ${x + 6} 200.6`} stroke="#fff" strokeWidth="1.1" strokeLinecap="round" opacity="0.45" fill="none" />
                             <path d={`M${x - 9} 191 Q ${x} 181 ${x + 9} 191`} stroke="#5a3a22" strokeWidth="2" strokeLinecap="round" opacity="0.5" fill="none" />
                           </g>
                         ))}
                       </g>
                     </g>
                     <path className="cta-happy-eyes" d="M271 196 Q 279 186 287 196 M313 196 Q 321 186 329 196" stroke={C.espresso} strokeWidth="3.2" strokeLinecap="round" fill="none" />
-                    <ellipse cx="300" cy="219" rx="29" ry="20" fill={url('muz')} />
+                    {/* muzzle: two puffy whisker pads */}
+                    <path d="M300 203 C 315 201 330 208 331 220 C 332 232 318 239 300 238 C 282 239 268 232 269 220 C 270 208 285 201 300 203 Z" fill={url('muz')} />
+                    <path d="M276 232 C 284 238 292 238 300 236 C 308 238 316 238 324 232" stroke="#c9a06a" strokeWidth="1.2" strokeLinecap="round" opacity="0.55" fill="none" />
                     <g fill="#b98e5c">
-                      <circle cx="283" cy="217" r="1.2" /><circle cx="287" cy="222" r="1.2" /><circle cx="317" cy="217" r="1.2" /><circle cx="313" cy="222" r="1.2" />
+                      <circle cx="283" cy="216" r="1.2" /><circle cx="286.5" cy="221" r="1.2" /><circle cx="281" cy="222" r="1.1" />
+                      <circle cx="317" cy="216" r="1.2" /><circle cx="313.5" cy="221" r="1.2" /><circle cx="319" cy="222" r="1.1" />
                     </g>
+                    <path d="M277 219 Q 264 215 254 216 M277 224 Q 265 225 256 229 M323 219 Q 336 215 346 216 M323 224 Q 335 225 344 229" stroke="#8b5d36" strokeWidth="1" strokeLinecap="round" opacity="0.5" fill="none" />
                     <g className="cta-blush" fill={C.coral}>
                       <ellipse cx="262" cy="211" rx="8" ry="5" />
                       <ellipse cx="338" cy="211" rx="8" ry="5" />
@@ -537,14 +594,17 @@ export function BathScene({ className }: { className?: string }) {
                     <g className="cta-tongue">
                       <path d="M294 226 Q 294 240 300 240 Q 306 240 306 226 Z" fill={C.coral} />
                       <path d="M300 229 V236" stroke="#d0705a" strokeWidth="1.4" strokeLinecap="round" />
+                      <ellipse cx="297.2" cy="232" rx="1.5" ry="3" fill="#fff" opacity="0.35" />
                     </g>
                     <g data-dog-nose>
-                      <path d="M291 208 Q 300 202 309 208 Q 307 217 300 218 Q 293 217 291 208 Z" fill={url('nose')} />
-                      <ellipse cx="296" cy="207.5" rx="2.8" ry="1.4" fill={C.cream} opacity="0.5" />
-                      <ellipse cx="296.5" cy="213" rx="1.8" ry="1.1" fill="#120b06" />
-                      <ellipse cx="303.5" cy="213" rx="1.8" ry="1.1" fill="#120b06" />
+                      <g data-sniff>
+                        <path d="M290 208.5 Q 300 201.5 310 208.5 Q 308 217.5 300 218.5 Q 292 217.5 290 208.5 Z" fill={url('nose')} />
+                        <path d="M293 213.6 q 2.4 -2 4.6 -0.2 q -1.6 2.6 -4.6 0.2 Z M307 213.6 q -2.4 -2 -4.6 -0.2 q 1.6 2.6 4.6 0.2 Z" fill="#0d0704" />
+                        <ellipse cx="295.5" cy="207.2" rx="3.4" ry="1.6" fill="#fff" opacity="0.45" />
+                        <circle cx="303.6" cy="206.8" r="0.9" fill="#fff" opacity="0.5" />
+                      </g>
                     </g>
-                    <path d="M300 218 V223 M300 223 Q 293 230 287 225 M300 223 Q 307 230 313 225" stroke={C.espresso} strokeWidth="2.4" strokeLinecap="round" fill="none" />
+                    <path d="M300 218.5 V223 M300 223 Q 293 230 287 225 M300 223 Q 307 230 313 225 M287 225 q -2.4 -0.6 -3.2 -2.8 M313 225 q 2.4 -0.6 3.2 -2.8" stroke={C.espresso} strokeWidth="2.4" strokeLinecap="round" fill="none" />
                     {/* the bubble that makes it sneeze */}
                     <g data-nose-bub opacity="0"><Bubble cx={300} cy={199} r={7} fill={url('bub')} /></g>
                     <g data-nose-pop opacity="0" stroke="#fff" strokeWidth="2" strokeLinecap="round">
@@ -571,7 +631,7 @@ export function BathScene({ className }: { className?: string }) {
                 <g className="cta-duck-drift">
                   <g data-duck-sq>
                     <g className="cta-duck">
-                      <path d="M418 254 L 411 247 L 421 250 Z" fill="#d99a2b" />
+                      <path d="M418 254 C 412 250 410 245 412 242 C 416 246 420 248 424 250 Z" fill="#d99a2b" />
                       <ellipse cx="440" cy="259" rx="22" ry="13" fill={url('duck')} />
                       <circle cx="452" cy="241" r="11" fill={url('duck')} />
                       <path d="M461 239 L 473 242 L 461 246 Z" fill={C.coral} strokeLinejoin="round" />
@@ -580,6 +640,11 @@ export function BathScene({ className }: { className?: string }) {
                       <circle cx="455.7" cy="237.3" r="0.7" fill="#fff" />
                       <path d="M427 255 C 433 250 444 252 447 259 C 440 263 432 262 427 255 Z" fill="#d99a2b" />
                       <ellipse cx="446" cy="235" rx="3.6" ry="2" fill="#fff" opacity="0.55" transform="rotate(-30 446 235)" />
+                      <path d="M432 256.5 Q 436 258.5 441 257.5 M434 260 Q 438 261.5 443 260.5" stroke="#c4831f" strokeWidth="1" strokeLinecap="round" fill="none" />
+                      <path d="M420 265 Q 440 272 461 264" stroke="#d99a2b" strokeWidth="1.4" strokeLinecap="round" opacity="0.6" fill="none" />
+                      <path d="M449 231 Q 450 225 454 224 Q 452 228 453 231" fill="#f2c34f" />
+                      <ellipse cx="449.5" cy="245.5" rx="3" ry="1.8" fill={C.coral} opacity="0.45" />
+                      <circle cx="465" cy="240.6" r="0.6" fill="#c25e48" />
                     </g>
                   </g>
                   <g data-squeak stroke="#fff" strokeWidth="2.2" strokeLinecap="round">
@@ -614,9 +679,13 @@ export function BathScene({ className }: { className?: string }) {
             <g data-s="paw">
               {[266, 334].map((x) => (
                 <g key={x}>
-                  <path d={`M${x - 16} 284 C ${x - 17} 270 ${x - 9} 264 ${x} 264 C ${x + 9} 264 ${x + 17} 270 ${x + 16} 284 Z`} fill={C.toffee} />
+                  <ellipse cx={x} cy="286" rx="16" ry="2.6" fill={C.espresso} opacity="0.14" />
+                  <path d={`M${x - 16} 284 C ${x - 17} 270 ${x - 9} 264 ${x} 264 C ${x + 9} 264 ${x + 17} 270 ${x + 16} 284 Z`} fill={url('head')} />
+                  {/* toes curling over the rim, with little claws */}
+                  <path d={`M${x - 16} 283 Q ${x - 11} 288.5 ${x - 5.5} 283.5 Q ${x} 289 ${x + 5.5} 283.5 Q ${x + 11} 288.5 ${x + 16} 283 Z`} fill={C.toffee} />
+                  <path d={`M${x - 11} 286.6 q 0.5 1.2 -0.3 2 M${x} 287.2 q 0.5 1.2 -0.3 2 M${x + 11} 286.6 q 0.5 1.2 -0.3 2`} stroke="#4a2f19" strokeWidth="1.5" strokeLinecap="round" opacity="0.85" fill="none" />
                   <path d={`M${x - 12} 270 Q ${x} 265 ${x + 12} 270`} stroke="#c99459" strokeWidth="2" strokeLinecap="round" fill="none" opacity="0.8" />
-                  <path d={`M${x - 5.5} 274 V283 M${x + 5.5} 274 V283`} stroke={C.walnut} strokeWidth="2.2" strokeLinecap="round" />
+                  <path d={`M${x - 5.5} 274 V284 M${x + 5.5} 274 V284`} stroke={C.walnut} strokeWidth="2.2" strokeLinecap="round" />
                   <circle cx={x - 8} cy={266} r={5.5} fill={url('foam')} />
                   <circle cx={x + 7} cy={263} r={4} fill={url('foam')} />
                 </g>
@@ -657,14 +726,24 @@ export function BathScene({ className }: { className?: string }) {
               <rect x="40" y="352" width="88" height="6" rx="3" fill="#fff" opacity="0.35" />
               <g data-cat-body>
                 <g className="cta-cat-tail">
+                  <path d="M110 352 C 138 346 150 320 140 302 C 134 292 124 296 128 304" stroke="#4d3727" strokeWidth="13" strokeLinecap="round" opacity="0.45" fill="none" />
                   <path d="M110 352 C 138 346 150 320 140 302 C 134 292 124 296 128 304" stroke={C.espresso} strokeWidth="10" strokeLinecap="round" fill="none" />
+                  <path d="M128 344 C 140 336 146 322 143 308" stroke="#6a4a35" strokeWidth="2" strokeLinecap="round" opacity="0.6" fill="none" />
                   <path d="M131 297 C 128 298 126 301 128 304" stroke={C.cream} strokeWidth="10" strokeLinecap="round" fill="none" />
                 </g>
-                <path d="M54 356 C 50 316 62 288 86 282 C 110 288 122 316 118 356 Z" fill={url('cat')} />
+                <g data-breathe>
+                  <path d="M54 356 C 50 316 62 288 86 282 C 110 288 122 316 118 356 Z" fill={url('cat')} />
+                  {/* haunches and a rim of window light */}
+                  <path d="M57 352 C 54 338 60 326 69 323 M115 352 C 118 338 112 326 103 323" stroke="#0d0805" strokeWidth="1.4" strokeLinecap="round" opacity="0.45" fill="none" />
+                  <path d="M114 348 C 118 326 110 300 94 289" stroke="#7a5a44" strokeWidth="2" strokeLinecap="round" opacity="0.55" fill="none" />
+                </g>
                 <ellipse cx="62" cy="354" rx="11" ry="5.5" fill={C.espresso} />
                 <ellipse cx="110" cy="354" rx="11" ry="5.5" fill={C.espresso} />
+                <ellipse cx="58.5" cy="355.6" rx="7" ry="3.3" fill={C.cream} />
+                <ellipse cx="113.5" cy="355.6" rx="7" ry="3.3" fill={C.cream} />
                 <rect x="70" y="314" width="13" height="40" rx="6.5" fill={C.espresso} />
                 <ellipse cx="76.5" cy="353" rx="8" ry="5" fill={C.cream} />
+                <path d="M73.5 352.5 v 3 M79.5 352.5 v 3 M56 355 v 2.6 M61 355 v 2.6 M111 355 v 2.6 M116 355 v 2.6" stroke={C.wheatDeep} strokeWidth="1" strokeLinecap="round" />
                 <g data-swat>
                   <rect x="94" y="304" width="12" height="46" rx="6" fill={C.espresso} />
                   <ellipse cx="100" cy="350" rx="8" ry="5" fill={C.cream} />
@@ -672,10 +751,15 @@ export function BathScene({ className }: { className?: string }) {
                     <circle cx="97" cy="351" r="1.3" />
                     <circle cx="100" cy="352.4" r="1.3" />
                     <circle cx="103" cy="351" r="1.3" />
+                    <ellipse cx="100" cy="348" rx="3" ry="1.8" />
                   </g>
                 </g>
-                <path d="M68 334 C 66 312 76 297 86 293 C 96 297 106 312 104 334 C 97 341 75 341 68 334 Z" fill={C.cream} />
-                <path d="M78 312 Q 86 318 94 312 M80 324 Q 86 329 92 324" stroke={C.wheatDeep} strokeWidth="1.6" strokeLinecap="round" fill="none" />
+                <g data-breathe>
+                  {/* chest fluff with a scalloped edge */}
+                  <path d="M68 334 C 66 312 76 297 86 293 C 96 297 106 312 104 334 Q 100 338 97 336 Q 93 341 89 338 Q 86 342 83 338 Q 79 341 75 336 Q 72 338 68 334 Z" fill={C.cream} />
+                  <path d="M78 312 Q 86 318 94 312 M80 324 Q 86 329 92 324 M74 304 q 3 3 6 3 M98 304 q -3 3 -6 3" stroke={C.wheatDeep} strokeWidth="1.6" strokeLinecap="round" fill="none" />
+                </g>
+                <ellipse cx="86" cy="289" rx="18" ry="4" fill="#0d0805" opacity="0.25" />
                 <path d="M66 286 Q 86 296 106 286" stroke={C.coral} strokeWidth="4.5" strokeLinecap="round" fill="none" />
                 <g data-bell>
                   <circle cx="86" cy="296" r="4.2" fill={C.honey} stroke="#b9802f" strokeWidth="1" />
@@ -691,24 +775,42 @@ export function BathScene({ className }: { className?: string }) {
                     <path d="M106 240 L 107 216 L 92 229 Z" fill={C.coral} opacity="0.8" />
                     <path d="M106 232 L 102 226 M105 238 L 100 233" stroke={C.cream} strokeWidth="1.2" strokeLinecap="round" opacity="0.6" />
                   </g>
-                  <ellipse cx="86" cy="256" rx="32" ry="28" fill={url('cat')} />
+                  <path d={CAT_HEAD} fill={url('cat')} />
+                  <path d="M80 236 l 1.5 5 M86 234 v 5 M92 236 l -1.5 5" stroke="#5a4231" strokeWidth="1.4" strokeLinecap="round" opacity="0.8" />
                   <path d="M86 240 C 78 252 71 264 73 274 C 78 283 94 283 99 274 C 101 264 94 252 86 240 Z" fill={C.cream} />
+                  <path d="M76 274 C 79 279 84 279 86 277 C 88 279 93 279 96 274 M82.5 280.5 Q 86 283 89.5 280.5" stroke="#d9c6a8" strokeWidth="1.2" strokeLinecap="round" fill="none" />
+                  <g fill="#c9b7a0">
+                    <circle cx="78.5" cy="271" r="0.8" /><circle cx="80.5" cy="274" r="0.8" /><circle cx="77" cy="274.5" r="0.7" />
+                    <circle cx="93.5" cy="271" r="0.8" /><circle cx="91.5" cy="274" r="0.8" /><circle cx="95" cy="274.5" r="0.7" />
+                  </g>
+                  <path d="M70 246 Q 64 240 63 233 M102 246 Q 108 240 109 233" stroke="#fff" strokeWidth="1" strokeLinecap="round" opacity="0.6" fill="none" />
                   <g data-cat-eyes>
                     <g className="cta-blink-cat">
-                      {[73, 99].map((x) => (
+                      {[73, 99].map((x, i) => (
                         <g key={x}>
                           <ellipse cx={x} cy="256" rx="6.8" ry="7.2" fill={url('catIris')} stroke="#120b06" strokeWidth="1" />
+                          <ellipse cx={x} cy="256" rx="5.3" ry="5.7" fill="none" stroke="#8f9a3e" strokeWidth="0.8" opacity="0.6" />
                           <g data-cat-pupil>
                             <ellipse data-cat-slit cx={x + 1.6} cy="254.5" rx="2.2" ry="5.4" fill="#120b06" />
-                            <circle cx={x + 3.2} cy="252" r="1.3" fill={C.cream} />
+                            <circle cx={x + 3.2} cy="252" r="1.3" fill="#fff" />
+                            <circle cx={x - 2.4} cy="259.4" r="0.7" fill="#fff" opacity="0.7" />
                           </g>
+                          {/* upper lid shadow and a little flick at the outer corner */}
+                          <path d={`M${x - 6.6} 254 Q ${x} 247 ${x + 6.6} 254 Q ${x} 250.6 ${x - 6.6} 254 Z`} fill="#120b06" opacity="0.35" />
+                          <path d={i ? `M${x + 6.6} 254.5 l 3 -2` : `M${x - 6.6} 254.5 l -3 -2`} stroke="#120b06" strokeWidth="1.2" strokeLinecap="round" />
                         </g>
                       ))}
                     </g>
                   </g>
-                  <path d="M82.5 268 L 89.5 268 L 86 272 Z" fill={C.coral} strokeLinejoin="round" />
-                  <path d="M86 272 Q 82 277 78 274 M86 272 Q 90 277 94 274" stroke={C.espresso} strokeWidth="1.6" strokeLinecap="round" fill="none" />
-                  <path d="M72 270 L 46 264 M72 274 L 46 280 M100 270 L 120 264 M100 274 L 120 280" stroke="#fff" strokeOpacity="0.8" strokeWidth="1.2" strokeLinecap="round" />
+                  <path d="M82 267.5 Q 86 265.8 90 267.5 Q 89.6 270.6 86 272.6 Q 82.4 270.6 82 267.5 Z" fill={C.coral} />
+                  <ellipse cx="84.6" cy="267.7" rx="1.3" ry="0.6" fill="#fff" opacity="0.6" />
+                  <path d="M86 272.6 Q 82 277 78 274 M86 272.6 Q 90 277 94 274" stroke={C.espresso} strokeWidth="1.6" strokeLinecap="round" fill="none" />
+                  <g data-whisker="l">
+                    <path d="M73 269 Q 58 262 44 263 M73 272 Q 58 272 45 277 M74 275 Q 62 279 51 286" stroke="#fff" strokeOpacity="0.85" strokeWidth="1.1" strokeLinecap="round" fill="none" />
+                  </g>
+                  <g data-whisker="r">
+                    <path d="M99 269 Q 114 262 128 263 M99 272 Q 114 272 127 277 M98 275 Q 110 279 121 286" stroke="#fff" strokeOpacity="0.85" strokeWidth="1.1" strokeLinecap="round" fill="none" />
+                  </g>
                 </g>
               </g>
               <g data-target>
