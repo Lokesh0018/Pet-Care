@@ -1,4 +1,5 @@
 import { useRef } from 'react';
+import { SectionWave } from '@/components/common/SectionWave';
 import { Check, Info, MessageCircleQuestion, Minus } from 'lucide-react';
 import { allPlanFeatures, plans } from '@/data/pricing';
 import { images } from '@/data/images';
@@ -53,7 +54,7 @@ export function PricingSection() {
   return (
     <section ref={root} id="pricing" className="section relative isolate overflow-hidden bg-espresso text-cream" aria-labelledby="pricing-title">
       {/* Warm glows */}
-      <div aria-hidden="true" className="pointer-events-none absolute -top-40 left-1/2 -z-10 h-[520px] w-[900px] -translate-x-1/2 rounded-full bg-walnut/60 blur-3xl" />
+      <div aria-hidden="true" className="pointer-events-none absolute -top-40 left-1/2 -z-10 h-[520px] w-[900px] -translate-x-1/2 rounded-full bg-walnut/60 blur-3xl [mask-image:linear-gradient(to_bottom,transparent_31%,black_62%)]" />
       <div aria-hidden="true" className="pointer-events-none absolute -bottom-40 -right-20 -z-10 h-[420px] w-[420px] rounded-full bg-toffee/25 blur-3xl" />
       <PawMark className="pointer-events-none absolute left-[4%] top-24 -z-10 h-24 w-24 -rotate-12 text-white/[0.04]" />
       <PawMark className="pointer-events-none absolute bottom-16 right-[6%] -z-10 h-32 w-32 rotate-12 text-white/[0.04]" />
@@ -185,6 +186,7 @@ export function PricingSection() {
           </a>
         </div>
       </div>
+      <SectionWave className="text-cream" />
     </section>
   );
 }

@@ -1,4 +1,5 @@
 import { useRef } from 'react';
+import { SectionWave } from '@/components/common/SectionWave';
 import { Phone, Wallet } from 'lucide-react';
 import { useGsap } from '@/hooks/useGsap';
 import { revealLines, revealUp } from '@/animations/scrollAnimations';
@@ -25,6 +26,7 @@ export function BookingSection() {
   return (
     <section ref={root} id="book" className="section relative scroll-mt-4 overflow-x-clip bg-beige" aria-labelledby="book-title">
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 opacity-50 [background-image:radial-gradient(#dfc08c_1px,transparent_1px)] [background-size:22px_22px] [mask-image:linear-gradient(to_bottom,black,transparent_40%)]" />
+      <SectionWave edge="top" flip className="text-cream" />
       <PawDecor className="pointer-events-none absolute right-[6%] top-24 hidden h-16 w-16 text-wheat-deep/70 lg:block" rotate={22} />
 
       <div className="container-x relative">
@@ -58,6 +60,7 @@ export function BookingSection() {
           <BookingForm />
         </div>
       </div>
+      <SectionWave className="text-cream" />
     </section>
   );
 }

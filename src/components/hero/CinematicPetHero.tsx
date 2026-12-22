@@ -1,4 +1,5 @@
 import { useRef } from 'react';
+import { SectionWave } from '@/components/common/SectionWave';
 import { ArrowRight, CalendarDays, Sparkles } from 'lucide-react';
 import { gsap } from '@/animations/gsapConfig';
 import { useGsap } from '@/hooks/useGsap';
@@ -116,9 +117,7 @@ export function CinematicPetHero() {
       </div>
 
       {/* Cream wave hands off to the main hero below */}
-      <svg aria-hidden="true" className="absolute inset-x-0 -bottom-px h-10 w-full text-cream md:h-14" viewBox="0 0 1440 120" preserveAspectRatio="none">
-        <path fill="currentColor" d="M0,70 C260,120 460,30 760,62 C1060,94 1240,40 1440,58 L1440,120 L0,120 Z" />
-      </svg>
+      <SectionWave flip className="text-cream" />
     </section>
   );
 }

@@ -1,4 +1,5 @@
 import { useRef, useState } from 'react';
+import { SectionWave } from '@/components/common/SectionWave';
 import { gallery } from '@/data/gallery';
 import { site } from '@/config/site';
 import type { GalleryItem } from '@/types';
@@ -35,6 +36,7 @@ export function GallerySection() {
       className="section relative overflow-hidden bg-beige bg-[radial-gradient(rgb(106_69_39/0.09)_1.2px,transparent_1.6px)] [background-size:22px_22px]"
       aria-labelledby="gallery-title"
     >
+      <SectionWave edge="top" className="text-cream" />
       <PawDecor className="right-[6%] top-16 h-10 w-10 text-wheat-deep" rotate={20} />
 
       <div className="container-x">
@@ -108,6 +110,7 @@ export function GallerySection() {
           </div>
         )}
       </div>
+      <SectionWave flip className="text-espresso" />
     </section>
   );
 }

@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
+import { SectionWave } from '@/components/common/SectionWave';
 import { ArrowLeft, ArrowRight, Check, Info } from 'lucide-react';
 import { services } from '@/data/services';
 import { gsap } from '@/animations/gsapConfig';
@@ -205,6 +206,7 @@ export function ServicesSection() {
           </div>
         </div>
       </div>
+      <SectionWave flip className="text-cream" />
     </section>
   );
 }

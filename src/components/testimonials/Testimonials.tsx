@@ -1,4 +1,5 @@
 import { useRef, useState } from 'react';
+import { SectionWave } from '@/components/common/SectionWave';
 import { ArrowLeft, ArrowRight, Heart, Quote, Star } from 'lucide-react';
 import { testimonials } from '@/data/testimonials';
 import { images } from '@/data/images';
@@ -208,6 +209,7 @@ export function Testimonials() {
           )}
         </div>
       </div>
+      <SectionWave flip className="text-beige" />
     </section>
   );
 }

@@ -56,7 +56,7 @@ export function AboutSection() {
     <section ref={root} id="about" className="section relative overflow-hidden bg-cream" aria-labelledby="about-title">
       {/* Soft ambient wash */}
       <div aria-hidden="true" className="pointer-events-none absolute -left-40 top-10 h-[520px] w-[520px] rounded-full bg-wheat/50 blur-3xl" />
-      <div aria-hidden="true" className="pointer-events-none absolute -right-32 bottom-0 h-[420px] w-[420px] rounded-full bg-beige blur-3xl" />
+      <div aria-hidden="true" className="pointer-events-none absolute -right-32 bottom-0 h-[420px] w-[420px] rounded-full bg-beige blur-3xl [mask-image:linear-gradient(to_top,transparent,black_45%)]" />
 
       <div className="container-x relative grid items-center gap-16 lg:grid-cols-[1fr_1.02fr] lg:gap-20">
         {/* Photo collage */}

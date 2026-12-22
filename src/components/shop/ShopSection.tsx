@@ -1,4 +1,5 @@
 import { useRef } from 'react';
+import { SectionWave } from '@/components/common/SectionWave';
 import { MessageCircleQuestion, MousePointerClick, PackageSearch, Send } from 'lucide-react';
 import { products } from '@/data/products';
 import { gsap } from '@/animations/gsapConfig';
@@ -83,6 +84,7 @@ export function ShopSection() {
           </a>
         </p>
       </div>
+      <SectionWave className="text-cream" />
     </section>
   );
 }

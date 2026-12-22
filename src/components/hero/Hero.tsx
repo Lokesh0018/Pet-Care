@@ -1,4 +1,5 @@
 import { useRef, useState } from 'react';
+import { SectionWave } from '@/components/common/SectionWave';
 import { CalendarDays, Play, Scissors, Bath, PawPrint, Sparkles } from 'lucide-react';
 import { gsap, ScrollTrigger } from '@/animations/gsapConfig';
 import { scrollToTarget } from '@/animations/smoothScroll';
@@ -100,7 +101,7 @@ export function Hero() {
   return (
     <section ref={root} id="welcome" className="relative isolate overflow-hidden bg-cream pt-28 md:pt-32 lg:min-h-[min(100svh,940px)]" aria-labelledby="hero-title">
       {/* Soft warm light in the background */}
-      <div aria-hidden="true" className="absolute inset-0 -z-10">
+      <div aria-hidden="true" className="absolute inset-0 -z-10 [mask-image:linear-gradient(to_bottom,transparent,black_160px)]">
         <div data-hero="bg1" className="absolute -right-24 -top-32 h-[560px] w-[560px] rounded-full bg-wheat/60 blur-3xl" />
         <div data-hero="bg2" className="absolute -left-40 bottom-0 h-[420px] w-[420px] rounded-full bg-beige blur-3xl" />
       </div>
@@ -209,9 +210,7 @@ export function Hero() {
       </div>
 
       {/* Soft wave into the next section */}
-      <svg aria-hidden="true" className="absolute inset-x-0 bottom-0 h-16 w-full text-beige md:h-24" viewBox="0 0 1440 120" preserveAspectRatio="none">
-        <path fill="currentColor" d="M0,80 C240,130 420,20 720,60 C1020,100 1200,30 1440,70 L1440,120 L0,120 Z" />
-      </svg>
+      <SectionWave className="text-beige" />
 
       {site.storyVideoUrl && (
         <Dialog open={videoOpen} onClose={() => setVideoOpen(false)} title="Our story" size="lg">
