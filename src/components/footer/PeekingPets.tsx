@@ -1,15 +1,16 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { Heart } from 'lucide-react';
 import { gsap, prefersReducedMotion, ScrollTrigger } from '@/animations/gsapConfig';
-import { replay, scrollFrom } from '@/animations/scrollAnimations';
 import { useGsap } from '@/hooks/useGsap';
 import { cn } from '@/lib/cn';
-import { PeekingCat, PeekingDog } from './FooterPets';
+import { CAT_W, CatBack, CatPaws, DOG_W, DogBack, DogPaws, LY } from './PeekingArt';
 
 interface BuddyProps {
   pet: 'dog' | 'cat';
+  style?: CSSProperties;
   label: string;
-  art: ReactNode;
+  back: ReactNode;
+  front: ReactNode;
   side: 'left' | 'right';
   idle?: string;
   hint: string;
@@ -18,8 +19,13 @@ interface BuddyProps {
   className?: string;
 }
 
-/** A peeking pet you can pet: it hops, closes its eyes happily, blushes, wags and sends up hearts. */
-function PetBuddy({ pet: kind, label, art, side, idle, hint, petted, announce, className }: BuddyProps) {
+/**
+ * A pet peeking over the footer's top edge. The wrapper is exactly the part above the edge.
+ * The body/head layer has no z-index, so the footer (later in the DOM) covers everything below the edge;
+ * the paws layer sits above the footer (z-10) and drapes over the edge. Nothing here may create a stacking context.
+ * Click to pet it: it hops, closes its eyes happily, blushes, wags and sends up hearts.
+ */
+function PetBuddy({ pet: kind, label, back, front, side, idle, hint, petted, announce, className, style }: BuddyProps) {
   const wrap = useRef<HTMLDivElement>(null);
   const happy = useRef(false);
   const timer = useRef(0);
@@ -62,8 +68,8 @@ function PetBuddy({ pet: kind, label, art, side, idle, hint, petted, announce, c
       return;
     }
     gsap.killTweensOf([art, nuzzle, ...feet, ...ears]);
-    // happy feet, a nuzzle and flapping ears alongside the hop
-    gsap.fromTo(feet, { y: 0 }, { y: -7, duration: 0.1, ease: 'power1.out', yoyo: true, repeat: 7, stagger: 0.1 });
+    // happy feet drumming on the ledge, a nuzzle and flapping ears alongside the hop
+    gsap.fromTo(feet, { y: 0 }, { y: -6, duration: 0.1, ease: 'power1.out', yoyo: true, repeat: 7, stagger: 0.1 });
     gsap
       .timeline()
       .set(nuzzle, { transformOrigin: '50% 90%' })
@@ -77,8 +83,8 @@ function PetBuddy({ pet: kind, label, art, side, idle, hint, petted, announce, c
     );
     gsap
       .timeline()
-      .to(art, { scaleX: 1.07, scaleY: 0.9, transformOrigin: '50% 100%', duration: 0.12, ease: 'power2.in' })
-      .to(art, { scaleX: 0.96, scaleY: 1.06, y: -12, duration: 0.2, ease: 'power2.out' })
+      .to(art, { scaleX: 1.05, scaleY: 0.93, transformOrigin: '50% 100%', duration: 0.12, ease: 'power2.in' })
+      .to(art, { scaleX: 0.97, scaleY: 1.05, y: -14, duration: 0.2, ease: 'power2.out' })
       .to(art, { scaleX: 1, scaleY: 1, y: 0, duration: 0.8, ease: 'elastic.out(1, 0.4)' });
     hearts.forEach((h, i) =>
       gsap.fromTo(
@@ -99,22 +105,37 @@ function PetBuddy({ pet: kind, label, art, side, idle, hint, petted, announce, c
   };
 
   return (
-    <div ref={wrap} data-pet={kind} className={cn('relative', className)}>
-      {said && (
-        <div
-          key={pop}
-          data-bubble
-          aria-hidden="true"
-          className={cn(
-            'pointer-events-none absolute top-3 z-10 whitespace-nowrap rounded-2xl bg-walnut px-3 py-1 shadow-md',
-            side === 'left' ? 'left-[82%] origin-bottom-left rounded-bl-sm' : 'right-[82%] origin-bottom-right rounded-br-sm',
-            pop > 0 && 'bubble-pop',
-          )}
-        >
-          <span className="hand text-sm text-cream sm:text-base">{said}</span>
+    <div ref={wrap} data-pet={kind} className={cn('group relative', className)} style={style}>
+      {/* body + head: behind the footer */}
+      <div data-rise className="pointer-events-none absolute inset-0">
+        <div className="h-full transition-transform duration-300 ease-out group-hover:-translate-y-1.5 group-has-[:focus-visible]:-translate-y-1.5">
+          <div data-art className="relative h-full">{back}</div>
         </div>
-      )}
-      <div aria-hidden="true" className="pointer-events-none absolute left-1/2 top-[42%] z-10">
+      </div>
+      {/* paws: in front of the footer, over its edge */}
+      <div className="pointer-events-none absolute inset-0 z-10">{front}</div>
+
+      <div
+        aria-hidden="true"
+        className={cn(
+          'peek-bubble pointer-events-none absolute -top-2 z-20',
+          side === 'left' ? 'left-[80%] origin-bottom-left' : 'right-[80%] origin-bottom-right',
+        )}
+      >
+        {said && (
+          <div
+            key={pop}
+            className={cn(
+              'whitespace-nowrap rounded-2xl bg-walnut px-3 py-1 shadow-md',
+              side === 'left' ? 'origin-bottom-left rounded-bl-sm' : 'origin-bottom-right rounded-br-sm',
+              pop > 0 && 'bubble-pop',
+            )}
+          >
+            <span className="hand text-sm text-cream sm:text-base">{said}</span>
+          </div>
+        )}
+      </div>
+      <div aria-hidden="true" className="pointer-events-none absolute left-1/2 top-[40%] z-20">
         {Array.from({ length: 7 }, (_, i) => (
           <Heart key={i} data-heart className={cn('absolute -ml-2.5 -mt-2.5 h-5 w-5 opacity-0', i % 2 ? 'text-honey' : 'text-coral')} fill="currentColor" />
         ))}
@@ -128,35 +149,65 @@ function PetBuddy({ pet: kind, label, art, side, idle, hint, petted, announce, c
         onPointerLeave={() => preview(false)}
         onFocus={() => preview(true)}
         onBlur={() => preview(false)}
-        className="group relative block w-full cursor-pointer rounded-[2rem] outline-none focus-visible:ring-4 focus-visible:ring-honey/70"
-      >
-        <span className="block overflow-hidden pt-5">
-          <span data-rise className="block">
-            <span className="block transition-transform duration-300 ease-out group-hover:-translate-y-1">
-              <span data-art className="block">{art}</span>
-            </span>
-          </span>
-        </span>
-      </button>
+        className="absolute inset-x-[8%] -bottom-3 top-[12%] z-10 cursor-pointer rounded-[2rem] outline-none focus-visible:ring-4 focus-visible:ring-honey/70"
+      />
     </div>
   );
 }
 
-/** The two pets sitting on the footer's top edge. Their eyes follow the pointer (or glance around on touch). */
+/**
+ * The two pets peeking over the footer's top edge. Scrolling down to the footer drapes their paws over the edge and
+ * raises their heads (scrubbed, so scrolling back up lowers them again). Their eyes and heads follow the pointer
+ * (or glance around on touch).
+ */
 export function PeekingPets() {
   const root = useRef<HTMLDivElement>(null);
 
   useGsap(root, (c, el) => {
-    if (c.reduced) return;
-    const st = () => replay(el, 'top 95%');
+    if (c.reduced) {
+      el.classList.add('pets-up');
+      return () => el.classList.remove('pets-up');
+    }
     gsap.set(el.querySelectorAll('[data-head], [data-tilt], [data-nuzzle]'), { transformOrigin: '50% 90%' });
 
-    // Entrance: rise from behind the edge, then a little "hello" head tilt
-    gsap.from('[data-rise]', { yPercent: 100, duration: 1, stagger: 0.3, ease: 'back.out(1.5)', scrollTrigger: st() });
-    scrollFrom('[data-bubble]', { scale: 0, autoAlpha: 0, duration: 0.5, delay: 1.1, ease: 'back.out(2)' }, st());
-    scrollFrom('[data-nuzzle]', { rotation: -12, duration: 1.3, delay: 0.75, stagger: 0.3, ease: 'elastic.out(1, 0.45)' }, st());
+    // Rise on scroll: paws flop over the edge first, then the body comes up and the head cranes up last
+    const pets = gsap.utils.toArray<HTMLElement>('[data-pet]', el);
+    const nuzzles = el.querySelectorAll('[data-nuzzle]');
+    const hello = () =>
+      gsap.fromTo(nuzzles, { rotation: -12 }, { rotation: 0, duration: 1.3, stagger: 0.3, ease: 'elastic.out(1, 0.45)', overwrite: 'auto' });
+    const footer = el.nextElementSibling as HTMLElement | null;
+    const travel = () => gsap.utils.clamp(150, 300, (footer?.offsetHeight ?? 400) * 0.55);
+    let up = false;
+    const rise = gsap.timeline({
+      scrollTrigger: {
+        trigger: el,
+        start: 'bottom bottom',
+        end: () => `bottom ${window.innerHeight - travel()}px`,
+        scrub: 0.6,
+        invalidateOnRefresh: true,
+        onUpdate: (s) => {
+          const now = s.progress > 0.92;
+          if (now === up) return;
+          up = now;
+          el.classList.toggle('pets-up', up);
+          if (up && s.direction > 0) gsap.delayedCall(0.35, hello);
+        },
+      },
+    });
+    pets.forEach((p, i) => {
+      const o = i * 0.1;
+      rise
+        .fromTo(
+          p.querySelectorAll('[data-flop]'),
+          { scaleY: 0.15, y: -8, autoAlpha: 0 },
+          { scaleY: 1, y: 0, autoAlpha: 1, transformOrigin: '50% 0%', duration: 0.2, stagger: 0.06, ease: 'back.out(2)' },
+          o,
+        )
+        .fromTo(p.querySelector('[data-rise]'), { yPercent: 100 }, { yPercent: 0, duration: 0.7, ease: 'power2.out' }, o + 0.1)
+        .fromTo(p.querySelector('[data-crane]'), { y: 18 }, { y: 0, duration: 0.45, ease: 'power1.out' }, o + 0.4);
+    });
 
-    // Idle personalities: the dog tilts its head and sniffs; the cat kneads, slow-blinks and tilts
+    // Idle personalities: the dog tilts its head and sniffs; the cat kneads the ledge, slow-blinks and tilts
     const dog = el.querySelector('[data-pet="dog"]')!;
     const cat = el.querySelector('[data-pet="cat"]')!;
     const dogTilt = dog.querySelector('[data-tilt]');
@@ -170,7 +221,7 @@ export function PeekingPets() {
         .to(dogTilt, { rotation: 0, duration: 0.6, ease: 'power2.inOut' }, '+=0.5'),
       gsap
         .timeline({ repeat: -1, repeatDelay: 6.5, delay: 4.5, paused: true })
-        .to(cat.querySelectorAll('[data-paw]'), { y: -5, duration: 0.2, ease: 'sine.inOut', yoyo: true, repeat: 5, stagger: 0.2 })
+        .to(cat.querySelectorAll('[data-paw]'), { y: -4, duration: 0.2, ease: 'sine.inOut', yoyo: true, repeat: 5, stagger: 0.2 })
         .to(catEyes, { scaleY: 0.12, transformOrigin: '50% 60%', duration: 0.45, ease: 'sine.inOut' }, '+=0.2')
         .to(catEyes, { scaleY: 1, duration: 0.45, ease: 'sine.inOut' }, '+=0.5')
         .to(catTilt, { rotation: 7, duration: 0.5, ease: 'back.out(2)' }, '-=0.1')
@@ -251,29 +302,33 @@ export function PeekingPets() {
     };
   });
 
+  const svgCls = 'absolute left-0 top-0 h-auto w-full overflow-visible';
   return (
-    <div ref={root} className="pointer-events-none absolute inset-x-0 bottom-[calc(100%-11px)] z-10">
+    // No z-index / transform here: the body layers must stay under the footer and the paw layers above it
+    <div ref={root} className="peek-pets pointer-events-none absolute inset-x-0 bottom-full">
       <div className="mx-auto flex max-w-[1680px] items-end justify-between px-8 sm:px-[6%] xl:px-[7%]">
         <PetBuddy
           pet="dog"
-          className="pointer-events-auto w-24 sm:w-32 lg:w-40"
+          className="pointer-events-auto w-28 sm:w-36 lg:w-44" style={{ aspectRatio: `${DOG_W} / ${LY}` }}
           side="left"
           label="Pet the dog"
           idle="See you soon!"
           hint="Pet me!"
           petted="Woof! Thank you!"
           announce="The dog wags its tail happily."
-          art={<PeekingDog className="w-full" />}
+          back={<DogBack className={svgCls} />}
+          front={<DogPaws className={svgCls} />}
         />
         <PetBuddy
           pet="cat"
-          className="pointer-events-auto w-[5.5rem] sm:w-28 lg:w-36"
+          className="pointer-events-auto w-[6.5rem] sm:w-[8.5rem] lg:w-[10.5rem]" style={{ aspectRatio: `${CAT_W} / ${LY}` }}
           side="right"
           label="Pet the cat"
           hint="Pet me?"
           petted="Purrr…"
           announce="The cat purrs."
-          art={<PeekingCat className="w-full" delay={2.2} />}
+          back={<CatBack className={svgCls} delay={2.2} />}
+          front={<CatPaws className={svgCls} />}
         />
       </div>
     </div>

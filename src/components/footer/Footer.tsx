@@ -49,6 +49,7 @@ export function Footer() {
 
       <footer className="relative isolate overflow-hidden rounded-t-[40px] bg-espresso text-wheat">
         <FooterSky />
+        <div aria-hidden="true" className="footer-lip pointer-events-none absolute inset-x-0 top-0 z-[1] h-7 rounded-t-[40px]" />
 
         <div className="container-x relative z-10">
           <div className="grid grid-cols-2 gap-x-6 gap-y-9 pb-4 pt-11 md:gap-10 lg:grid-cols-[1.3fr_1.3fr_1fr_1.3fr] lg:pt-14">
