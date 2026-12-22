@@ -60,7 +60,7 @@ export function Footer() {
     <div ref={root} className="relative mt-6 sm:mt-8">
       <PeekingPets />
 
-      <footer className="relative isolate overflow-hidden rounded-t-[40px] bg-espresso text-wheat">
+      <footer className="cv relative isolate overflow-hidden rounded-t-[40px] bg-espresso text-wheat">
         <FooterSky />
         <div aria-hidden="true" className="footer-lip pointer-events-none absolute inset-x-0 top-0 z-[1] h-7 rounded-t-[40px]" />
 

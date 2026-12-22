@@ -3,6 +3,7 @@ import { Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { ScrollTrigger, prefersReducedMotion } from '@/animations/gsapConfig';
 import { playPageEnter } from '@/animations/pageTransitions';
 import { scrollToTarget, startSmoothScroll } from '@/animations/smoothScroll';
+import { startContentVisibility } from '@/animations/contentVisibility';
 import { Navbar } from '@/components/navigation/Navbar';
 import { Footer } from '@/components/footer/Footer';
 import { OrganicClips } from '@/components/common/OrganicClips';
@@ -31,6 +32,8 @@ export function RootLayout() {
     if (prefersReducedMotion()) return;
     return startSmoothScroll();
   }, []);
+
+  useEffect(() => startContentVisibility(), []);
 
   // ScrollTrigger already refreshes itself on load and resize; one extra pass once web fonts have swapped in
   // (text reflow moves every trigger below it). No other forced refreshes at start-up: each one re-measures

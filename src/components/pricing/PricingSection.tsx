@@ -80,7 +80,7 @@ export function PricingSection() {
 
   if (!plans.length) return null;
   return (
-    <section ref={root} id="pricing" className="section relative isolate overflow-hidden bg-espresso text-cream" aria-labelledby="pricing-title">
+    <section ref={root} id="pricing" className="cv section relative isolate overflow-hidden bg-espresso text-cream" aria-labelledby="pricing-title">
       {/* Warm glows */}
       <div aria-hidden="true" className="pointer-events-none absolute -top-40 left-1/2 -z-10 h-[520px] w-[900px] -translate-x-1/2 rounded-full glow text-walnut/60 [mask-image:linear-gradient(to_bottom,transparent_31%,black_62%,black_78%,transparent)]" />
       <div aria-hidden="true" className="pointer-events-none absolute -bottom-40 -right-20 -z-10 h-[420px] w-[420px] rounded-full glow text-toffee/25" />

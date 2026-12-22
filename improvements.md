@@ -356,12 +356,12 @@ Done:
 - **14** Removed the permanent `will-change` from `.line-mask`.
 - **15** Replaced `transition-all` with only the properties that change.
 
-Not done yet:
-- **2** `content-visibility` on sections.
-- The paw trail canvas rewrite.
-- Tree-shaking three.js.
-- AVIF variants.
-- Font metric overrides.
-- Re-encoding the hero videos (they are already about 1.8 Mbps).
-- A few source images are smaller than they're displayed. Sharper versions need better originals.
+- **2** `content-visibility: auto` on the large sections and the footer (`.cv`, `src/animations/contentVisibility.ts`). It's switched on only after the page has been laid out, and off while ScrollTrigger re-measures, so section heights, anchor jumps and trigger positions stay exact (checked: identical page height and section tops with it on and off, before and after a resize). A page-wide style update went from 330 ms to 110 ms.
+- **8** Fallback fonts are sized to match Inter and Poppins (`size-adjust` and ascent overrides), so text barely moves when the web fonts swap in.
 
+Looked at and left out:
+- **AVIF images.** At the quality needed to keep fur detail (crf 18), files were only about a third smaller than the WebP versions, and AVIF takes longer to decode. Not worth it for lazy-loaded photos.
+- **Tree-shaking three.js.** React Three Fiber imports the whole THREE namespace, so the chunk can't shrink without replacing the library. It already loads after the page.
+- **The paw trail canvas rewrite.** With `content-visibility` the off-screen prints no longer cost style work, so the remaining gain is small.
+- **Re-encoding the hero videos.** They are already about 1.8 Mbps.
+- **Undersized images.** A few source photos are smaller than they're displayed. Sharper versions need better originals.

@@ -53,7 +53,7 @@ export function AboutSection() {
   });
 
   return (
-    <section ref={root} id="about" className="section relative overflow-hidden bg-cream" aria-labelledby="about-title">
+    <section ref={root} id="about" className="cv section relative overflow-hidden bg-cream" aria-labelledby="about-title">
       {/* Soft ambient wash */}
       <div aria-hidden="true" className="pointer-events-none absolute -left-40 top-10 h-[520px] w-[520px] rounded-full glow text-wheat/50" />
       <div aria-hidden="true" className="pointer-events-none absolute -right-32 bottom-0 h-[420px] w-[420px] rounded-full glow text-beige [mask-image:linear-gradient(to_top,transparent,black_45%)]" />

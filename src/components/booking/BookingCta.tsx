@@ -34,7 +34,7 @@ export function BookingCta() {
   });
 
   return (
-    <section ref={root} className="py-16 md:py-24" aria-labelledby="cta-title">
+    <section ref={root} className="cv py-16 md:py-24" aria-labelledby="cta-title">
       <div className="container-x">
         <div
           data-panel

@@ -33,7 +33,7 @@ export function GallerySection() {
     <section
       ref={root}
       id="gallery"
-      className="section relative overflow-hidden bg-beige bg-[radial-gradient(rgb(106_69_39/0.09)_1.2px,transparent_1.6px)] [background-size:22px_22px]"
+      className="cv section relative overflow-hidden bg-beige bg-[radial-gradient(rgb(106_69_39/0.09)_1.2px,transparent_1.6px)] [background-size:22px_22px]"
       aria-labelledby="gallery-title"
     >
       <SectionWave edge="top" className="text-cream" />

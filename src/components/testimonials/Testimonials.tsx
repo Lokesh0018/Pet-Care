@@ -64,7 +64,7 @@ export function Testimonials() {
   const pick = (d: number) => { auto.stop(); go(d); };
 
   return (
-    <section ref={root} id="testimonials" className="section relative overflow-hidden bg-cream" aria-labelledby="testimonials-title">
+    <section ref={root} id="testimonials" className="cv section relative overflow-hidden bg-cream" aria-labelledby="testimonials-title">
       <div aria-hidden="true" className="pointer-events-none absolute -right-40 top-1/4 h-[560px] w-[560px] rounded-full glow text-wheat/45" />
 
       <div className="container-x relative grid items-center gap-14 lg:grid-cols-[0.9fr_1.1fr] lg:gap-20">

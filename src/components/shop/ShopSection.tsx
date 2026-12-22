@@ -28,7 +28,7 @@ export function ShopSection() {
   if (!products.length) return null;
 
   return (
-    <section ref={root} id="shop" className="section relative overflow-hidden bg-beige" aria-labelledby="shop-title">
+    <section ref={root} id="shop" className="cv section relative overflow-hidden bg-beige" aria-labelledby="shop-title">
       <PawDecor className="pointer-events-none absolute -left-6 top-16 hidden h-24 w-24 xl:block text-wheat-deep/60" rotate={-18} />
       <div aria-hidden="true" className="pointer-events-none absolute -right-32 bottom-0 h-[420px] w-[420px] rounded-full glow text-wheat/70" />
 
