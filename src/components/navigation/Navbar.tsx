@@ -21,6 +21,8 @@ export function Navbar() {
   const ddWrap = useRef<HTMLLIElement>(null);
   const { pathname } = useLocation();
   const active = useActiveSection(navItems.map((n) => n.id), pathname === '/');
+  // Floating over the cinematic video at the top of the home page: switch to light text
+  const overVideo = pathname === '/' && !scrolled;
 
   useEffect(() => {
     const on = () => setScrolled(window.scrollY > 24);
@@ -88,7 +90,7 @@ export function Navbar() {
     return () => { document.removeEventListener('pointerdown', onDown); document.removeEventListener('keydown', onKey); };
   }, [ddOpen]);
 
-  const linkCls = 'relative z-10 inline-flex h-10 items-center rounded-full px-4 text-[0.95rem] font-medium transition-colors duration-200';
+  const linkCls = 'relative z-10 inline-flex h-10 items-center whitespace-nowrap rounded-full px-3 text-[0.95rem] font-medium transition-colors duration-200 xl:px-4';
 
   return (
     <>
@@ -100,7 +102,7 @@ export function Navbar() {
         )}
       >
         <nav className="container-x flex items-center justify-between gap-4" aria-label="Main">
-          <div data-nav-item><Logo /></div>
+          <div data-nav-item><Logo tone={overVideo ? 'light' : 'dark'} /></div>
 
           <ul
             ref={list}
@@ -122,7 +124,7 @@ export function Navbar() {
                   <a
                     href={sectionHref(item.id)}
                     aria-current={active === item.id ? 'true' : undefined}
-                    className={cn(linkCls, 'pr-2', active === item.id ? 'text-forest' : 'text-charcoal hover:text-forest')}
+                    className={cn(linkCls, 'pr-2', active === item.id ? 'text-forest' : overVideo ? 'text-cream/90 hover:text-forest focus-visible:text-forest' : 'text-charcoal hover:text-forest')}
                     onMouseEnter={(e) => moveTo(e.currentTarget)}
                     onFocus={(e) => moveTo(e.currentTarget)}
                     onClick={() => setDdOpen(false)}
@@ -131,7 +133,7 @@ export function Navbar() {
                   </a>
                   <button
                     type="button"
-                    className="relative z-10 -ml-1 grid h-8 w-8 cursor-pointer place-items-center rounded-full text-charcoal hover:text-forest"
+                    className={cn('relative z-10 -ml-1 grid h-8 w-8 cursor-pointer place-items-center rounded-full transition-colors', overVideo ? 'text-cream hover:text-sage' : 'text-charcoal hover:text-forest')}
                     aria-expanded={ddOpen}
                     aria-controls="services-menu"
                     aria-label="Show services"
@@ -170,7 +172,7 @@ export function Navbar() {
                   <a
                     href={sectionHref(item.id)}
                     aria-current={active === item.id ? 'true' : undefined}
-                    className={cn(linkCls, active === item.id ? 'text-forest' : 'text-charcoal hover:text-forest')}
+                    className={cn(linkCls, active === item.id ? 'text-forest' : overVideo ? 'text-cream/90 hover:text-forest focus-visible:text-forest' : 'text-charcoal hover:text-forest')}
                     onMouseEnter={(e) => moveTo(e.currentTarget)}
                     onFocus={(e) => moveTo(e.currentTarget)}
                   >
@@ -182,7 +184,7 @@ export function Navbar() {
           </ul>
 
           <div className="flex items-center gap-2" data-nav-item>
-            <div className="hidden sm:block">
+            <div className="hidden whitespace-nowrap sm:block">
               <Button href={sectionHref('book')} magnetic size="md" leadingIcon={<CalendarDays className="h-4 w-4" aria-hidden="true" />}>
                 Book Appointment
               </Button>

@@ -4,3 +4,5 @@ dist
 .env.local
 *.log
 *.tsbuildinfo
+# Source video clips (encoded assets live in public/video)
+/*.mp4

@@ -22,11 +22,13 @@ Copy `.env.example` to `.env` and set:
 
 One page that scrolls top to bottom, plus a 404 page:
 
-Hero → Services → About → Gallery → Pricing → Testimonials → Shop → Booking CTA → Booking form → Contact → Footer
+Cinematic video hero → Hero → Services → About → Gallery → Pricing → Testimonials → Shop → Booking CTA → Booking form → Contact → Footer
 
 - Navigation links are in-page anchors (`/#services`, `/#book`, …) with smooth scrolling and a scroll-spy highlight. From the 404 page they return to the home page and scroll to the section.
 - "Book this service" on a service card and the booking buttons on pricing plans pre-select that service or plan in the booking form (`src/lib/bookingIntent.ts`).
 - Any unknown URL renders the animated 404 page (marked `noindex`).
+
+The cinematic video hero (forward/reverse looping golden retriever clip) is documented in [docs/hero-video.md](docs/hero-video.md).
 
 ## Make it yours — business content
 

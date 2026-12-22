@@ -28,7 +28,8 @@ export function Hero() {
     });
     if (c.reduced) return;
 
-    const tl = gsap.timeline({ defaults: { ease: 'expo.out' }, delay: 0.35 });
+    // Entrance plays when the section scrolls into view (it now sits below the cinematic video hero)
+    const tl = gsap.timeline({ defaults: { ease: 'expo.out' }, scrollTrigger: { trigger: root.current, start: 'top 75%', once: true } });
     tl.from('[data-hero="eyebrow"]', { y: 24, autoAlpha: 0, duration: 0.9 })
       .from('.line-mask > span', { yPercent: 115, rotate: 3, duration: 1.2, stagger: 0.12 }, '-=0.6')
       .from('[data-hero="copy"]', { y: 30, autoAlpha: 0, duration: 1 }, '-=0.8')
@@ -69,7 +70,7 @@ export function Hero() {
   const onStory = () => (site.storyVideoUrl ? setVideoOpen(true) : scrollToTarget('#about'));
 
   return (
-    <section ref={root} id="top" className="relative isolate overflow-hidden bg-cream pt-28 md:pt-32 lg:min-h-[min(100svh,920px)]" aria-labelledby="hero-title">
+    <section ref={root} id="welcome" className="relative isolate overflow-hidden bg-cream pt-28 md:pt-32 lg:min-h-[min(100svh,920px)]" aria-labelledby="hero-title">
       {/* Soft natural green background shapes */}
       <div aria-hidden="true" className="absolute inset-0 -z-10">
         <div data-hero="bg1" className="absolute -right-24 -top-32 h-[560px] w-[560px] rounded-full bg-sage/70 blur-3xl" />
@@ -83,10 +84,10 @@ export function Hero() {
       <div className="container-x relative grid items-center gap-12 pb-24 lg:grid-cols-[1.05fr_1fr] lg:gap-6 lg:pb-32">
         <div data-hero="text" className="relative z-30 max-w-xl">
           <p data-hero="eyebrow" className="eyebrow">Premium Pet Care Services</p>
-          <h1 id="hero-title" className="h-display mt-6 text-forest-deep">
+          <h2 id="hero-title" className="h-display mt-6 text-forest-deep">
             <span className="line-mask"><span>Happy Pets,</span></span>
             <span className="line-mask"><span>Healthier <span className="relative inline-block text-forest">Lives.</span></span></span>
-          </h1>
+          </h2>
           <p data-hero="copy" className="lead mt-6 max-w-md text-pretty">
             Grooming, spa, daycare and more — all under one roof for your beloved companions.
           </p>

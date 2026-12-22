@@ -4,7 +4,7 @@ import { ArrowRight } from 'lucide-react';
 import { cn } from '@/lib/cn';
 import { useMagnetic } from '@/hooks/useMagnetic';
 
-type Variant = 'primary' | 'light' | 'outline' | 'ghost' | 'honey';
+type Variant = 'primary' | 'light' | 'outline' | 'ghost' | 'honey' | 'sage' | 'glass';
 type Size = 'sm' | 'md' | 'lg';
 
 interface ButtonProps {
@@ -34,6 +34,9 @@ const variants: Record<Variant, string> = {
   honey: 'bg-honey text-forest-deep hover:bg-[#f0c86c]',
   outline: 'border-2 border-forest/20 text-forest hover:border-forest hover:bg-forest/5',
   ghost: 'text-forest hover:bg-forest/8',
+  // For use over photography / video
+  sage: 'bg-sage text-forest-deep hover:bg-cream shadow-[0_14px_34px_-14px_rgb(0_0_0/0.55)] hover:scale-[1.03] transition-[background-color,scale,box-shadow]',
+  glass: 'border border-cream/45 bg-white/10 text-cream backdrop-blur-md hover:border-cream hover:bg-cream hover:text-forest-deep',
 };
 const sizes: Record<Size, string> = {
   sm: 'h-10 px-4 text-sm gap-2',

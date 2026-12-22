@@ -1,4 +1,5 @@
 import { useSeo } from '@/hooks/useSeo';
+import { CinematicPetHero } from '@/components/hero/CinematicPetHero';
 import { Hero } from '@/components/hero/Hero';
 import { ServicesSection } from '@/components/services/ServicesSection';
 import { AboutSection } from '@/components/about/AboutSection';
@@ -17,6 +18,7 @@ export default function Home() {
   return (
     <>
       <StructuredData />
+      <CinematicPetHero />
       <Hero />
       <ServicesSection />
       <AboutSection />
