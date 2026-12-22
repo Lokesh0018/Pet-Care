@@ -34,7 +34,7 @@ export function Dialog({ open, onClose, title, description, children, className 
   if (!open) return null;
   return createPortal(
     <div className="fixed inset-0 z-[80] flex items-end justify-center sm:items-center sm:p-6" style={{ perspective: 1200 }}>
-      <div ref={overlay} className="absolute inset-0 bg-forest-deep/70 backdrop-blur-sm" onClick={onClose} aria-hidden="true" />
+      <div ref={overlay} className="absolute inset-0 bg-espresso/70 backdrop-blur-sm" onClick={onClose} aria-hidden="true" />
       <div
         ref={panel}
         role="dialog"

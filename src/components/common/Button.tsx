@@ -4,7 +4,7 @@ import { ArrowRight } from 'lucide-react';
 import { cn } from '@/lib/cn';
 import { useMagnetic } from '@/hooks/useMagnetic';
 
-type Variant = 'primary' | 'light' | 'outline' | 'ghost' | 'honey' | 'sage' | 'glass';
+type Variant = 'primary' | 'light' | 'outline' | 'ghost' | 'honey' | 'wheat' | 'glass';
 type Size = 'sm' | 'md' | 'lg';
 
 interface ButtonProps {
@@ -29,14 +29,14 @@ interface ButtonProps {
 }
 
 const variants: Record<Variant, string> = {
-  primary: 'bg-forest text-cream hover:bg-forest-deep shadow-[0_10px_24px_-10px_rgb(23_75_42/0.7)]',
-  light: 'bg-cream text-forest hover:bg-white shadow-[0_10px_24px_-12px_rgb(0_0_0/0.35)]',
-  honey: 'bg-honey text-forest-deep hover:bg-[#f0c86c]',
-  outline: 'border-2 border-forest/20 text-forest hover:border-forest hover:bg-forest/5',
-  ghost: 'text-forest hover:bg-forest/8',
+  primary: 'bg-walnut text-cream hover:bg-espresso shadow-[0_10px_24px_-10px_rgb(106_69_39/0.7)]',
+  light: 'bg-cream text-walnut hover:bg-white shadow-[0_10px_24px_-12px_rgb(0_0_0/0.35)]',
+  honey: 'bg-honey text-espresso hover:bg-[#ebbb72]',
+  outline: 'border-2 border-walnut/20 text-walnut hover:border-walnut hover:bg-walnut/5',
+  ghost: 'text-walnut hover:bg-walnut/8',
   // For use over photography / video
-  sage: 'bg-sage text-forest-deep hover:bg-cream shadow-[0_14px_34px_-14px_rgb(0_0_0/0.55)] hover:scale-[1.03] transition-[background-color,scale,box-shadow]',
-  glass: 'border border-cream/45 bg-white/10 text-cream backdrop-blur-md hover:border-cream hover:bg-cream hover:text-forest-deep',
+  wheat: 'bg-wheat text-espresso hover:bg-cream shadow-[0_14px_34px_-14px_rgb(0_0_0/0.55)] hover:scale-[1.03] transition-[background-color,scale,box-shadow]',
+  glass: 'border border-cream/45 bg-white/10 text-cream backdrop-blur-md hover:border-cream hover:bg-cream hover:text-espresso',
 };
 const sizes: Record<Size, string> = {
   sm: 'h-10 px-4 text-sm gap-2',

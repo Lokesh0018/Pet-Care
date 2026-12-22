@@ -31,7 +31,7 @@ export function ContactSection() {
           subtitle="Questions about a service, a product or your pet's needs? Send us a message."
         />
         <div data-grid className="perspective mt-12 grid gap-6 lg:grid-cols-[0.8fr_1.2fr] lg:gap-8">
-          <div data-card className="relative isolate overflow-hidden rounded-[var(--radius-card)] bg-forest-deep p-8 text-sage sm:p-10">
+          <div data-card className="relative isolate overflow-hidden rounded-[var(--radius-card)] bg-espresso p-8 text-wheat sm:p-10">
             <PawMark className="pointer-events-none absolute -bottom-10 -right-10 -z-10 h-56 w-56 rotate-[-18deg] text-white/[0.05]" />
             <h3 className="text-2xl font-bold text-cream">Get in touch</h3>
             {hasContact() ? (

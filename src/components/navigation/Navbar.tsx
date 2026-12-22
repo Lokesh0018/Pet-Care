@@ -98,7 +98,7 @@ export function Navbar() {
         ref={header}
         className={cn(
           'fixed inset-x-0 top-0 z-50 transition-[background-color,box-shadow,backdrop-filter,padding] duration-500',
-          scrolled ? 'bg-cream/85 py-2.5 shadow-[0_8px_30px_-18px_rgb(16_59_34/0.35)] backdrop-blur-md' : 'bg-transparent py-4 md:py-5',
+          scrolled ? 'bg-cream/85 py-2.5 shadow-[0_8px_30px_-18px_rgb(43_29_18/0.35)] backdrop-blur-md' : 'bg-transparent py-4 md:py-5',
         )}
       >
         <nav className="container-x flex items-center justify-between gap-4" aria-label="Main">
@@ -110,7 +110,7 @@ export function Navbar() {
             onMouseEnter={() => { hovering.current = true; }}
             onMouseLeave={() => { hovering.current = false; moveTo(activeLink()); }}
           >
-            <span ref={pill} aria-hidden="true" className="absolute left-0 top-0 h-10 rounded-full bg-sage opacity-0" />
+            <span ref={pill} aria-hidden="true" className="absolute left-0 top-0 h-10 rounded-full bg-wheat opacity-0" />
             {navItems.map((item) =>
               item.id === 'services' ? (
                 <li
@@ -124,7 +124,7 @@ export function Navbar() {
                   <a
                     href={sectionHref(item.id)}
                     aria-current={active === item.id ? 'true' : undefined}
-                    className={cn(linkCls, 'pr-2', active === item.id ? 'text-forest' : overVideo ? 'text-cream/90 hover:text-forest focus-visible:text-forest' : 'text-charcoal hover:text-forest')}
+                    className={cn(linkCls, 'pr-2', active === item.id ? 'text-walnut' : overVideo ? 'text-cream/90 hover:text-walnut focus-visible:text-walnut' : 'text-charcoal hover:text-walnut')}
                     onMouseEnter={(e) => moveTo(e.currentTarget)}
                     onFocus={(e) => moveTo(e.currentTarget)}
                     onClick={() => setDdOpen(false)}
@@ -133,7 +133,7 @@ export function Navbar() {
                   </a>
                   <button
                     type="button"
-                    className={cn('relative z-10 -ml-1 grid h-8 w-8 cursor-pointer place-items-center rounded-full transition-colors', overVideo ? 'text-cream hover:text-sage' : 'text-charcoal hover:text-forest')}
+                    className={cn('relative z-10 -ml-1 grid h-8 w-8 cursor-pointer place-items-center rounded-full transition-colors', overVideo ? 'text-cream hover:text-wheat' : 'text-charcoal hover:text-walnut')}
                     aria-expanded={ddOpen}
                     aria-controls="services-menu"
                     aria-label="Show services"
@@ -152,7 +152,7 @@ export function Navbar() {
                                 onClick={() => setDdOpen(false)}
                                 className="group flex items-center gap-3.5 rounded-2xl p-3 transition-colors hover:bg-cream focus-visible:bg-cream"
                               >
-                                <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-sage text-forest transition-colors group-hover:bg-forest group-hover:text-cream">
+                                <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-wheat text-walnut transition-colors group-hover:bg-walnut group-hover:text-cream">
                                   <s.icon className="icon-wiggle h-5 w-5" aria-hidden="true" />
                                 </span>
                                 <span>
@@ -172,7 +172,7 @@ export function Navbar() {
                   <a
                     href={sectionHref(item.id)}
                     aria-current={active === item.id ? 'true' : undefined}
-                    className={cn(linkCls, active === item.id ? 'text-forest' : overVideo ? 'text-cream/90 hover:text-forest focus-visible:text-forest' : 'text-charcoal hover:text-forest')}
+                    className={cn(linkCls, active === item.id ? 'text-walnut' : overVideo ? 'text-cream/90 hover:text-walnut focus-visible:text-walnut' : 'text-charcoal hover:text-walnut')}
                     onMouseEnter={(e) => moveTo(e.currentTarget)}
                     onFocus={(e) => moveTo(e.currentTarget)}
                   >
@@ -192,7 +192,7 @@ export function Navbar() {
             <button
               type="button"
               onClick={() => setMenuOpen(true)}
-              className="grid h-12 w-12 cursor-pointer place-items-center rounded-full bg-forest text-cream lg:hidden"
+              className="grid h-12 w-12 cursor-pointer place-items-center rounded-full bg-walnut text-cream lg:hidden"
               aria-label="Open menu"
               aria-expanded={menuOpen}
               aria-controls="mobile-drawer"

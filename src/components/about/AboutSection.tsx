@@ -48,13 +48,13 @@ export function AboutSection() {
             <span className="line-mask">
               <span>
                 Are{' '}
-                <span className="hand relative inline-block text-[1.25em] font-semibold text-forest">
+                <span className="hand relative inline-block text-[1.25em] font-semibold text-walnut">
                   Family
-                  <svg aria-hidden="true" viewBox="0 0 220 24" className="absolute -bottom-2 left-0 h-4 w-full text-sage-deep" fill="none">
+                  <svg aria-hidden="true" viewBox="0 0 220 24" className="absolute -bottom-2 left-0 h-4 w-full text-wheat-deep" fill="none">
                     <path data-underline d="M4 16 C 60 4, 140 4, 216 14" stroke="currentColor" strokeWidth="6" strokeLinecap="round" strokeDasharray="260" />
                   </svg>
                 </span>
-                <Heart className="ml-2 inline h-8 w-8 -translate-y-1 text-forest" aria-hidden="true" />
+                <Heart className="ml-2 inline h-8 w-8 -translate-y-1 text-walnut" aria-hidden="true" />
               </span>
             </span>
           </h2>
@@ -80,11 +80,11 @@ export function AboutSection() {
             inert={!open}
           >
             <div className="overflow-hidden">
-              <h3 className="mt-8 font-display text-lg font-semibold text-forest">How we care</h3>
+              <h3 className="mt-8 font-display text-lg font-semibold text-walnut">How we care</h3>
               <ul className="perspective mt-4 grid gap-3">
                 {approach.map((a) => (
                   <li key={a.title} data-approach className="flex gap-4 rounded-2xl bg-white p-4 shadow-[var(--shadow-soft)]">
-                    <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-sage text-forest"><a.icon className="h-5 w-5" aria-hidden="true" /></span>
+                    <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-wheat text-walnut"><a.icon className="h-5 w-5" aria-hidden="true" /></span>
                     <span>
                       <span className="block font-display font-semibold text-charcoal">{a.title}</span>
                       <span className="mt-0.5 block text-sm text-muted">{a.text}</span>
@@ -107,9 +107,9 @@ export function AboutSection() {
             <span data-float aria-hidden="true" className="absolute -right-2 -top-4 grid h-16 w-16 place-items-center rounded-full bg-white shadow-[var(--shadow-soft)]">
               <Heart className="h-8 w-8 fill-[#ef8a74] text-[#ef8a74]" />
             </span>
-            <PawDecor className="-bottom-6 left-6 h-12 w-12 text-sage-deep" rotate={-20} />
+            <PawDecor className="-bottom-6 left-6 h-12 w-12 text-wheat-deep" rotate={-20} />
             <span data-float aria-hidden="true" className="absolute -left-4 top-1/3">
-              <Heart className="h-9 w-9 text-forest" strokeWidth={1.6} />
+              <Heart className="h-9 w-9 text-walnut" strokeWidth={1.6} />
             </span>
           </div>
         </div>

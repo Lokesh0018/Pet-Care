@@ -17,8 +17,8 @@ export function BookingSection() {
   });
   return (
     <section ref={root} id="book" className="section relative scroll-mt-4 bg-beige" aria-labelledby="book-title">
-      <PawDecor className="left-[5%] top-24 h-10 w-10 text-sage-deep" rotate={-18} />
-      <PawDecor className="right-[7%] top-40 h-8 w-8 text-sage-deep" rotate={22} />
+      <PawDecor className="left-[5%] top-24 h-10 w-10 text-wheat-deep" rotate={-18} />
+      <PawDecor className="right-[7%] top-40 h-8 w-8 text-wheat-deep" rotate={22} />
       <div className="container-x">
         <SectionHeading
           id="book-title"

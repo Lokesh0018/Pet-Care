@@ -67,9 +67,9 @@ export function Testimonials() {
               style={{ perspective: 1200 }}
             >
               <div ref={slide} aria-live="polite" aria-atomic="true" className="relative min-h-[300px] rounded-3xl bg-cream p-6 sm:min-h-[270px] sm:p-8">
-                <Quote className="absolute right-6 top-6 h-10 w-10 text-sage" aria-hidden="true" />
+                <Quote className="absolute right-6 top-6 h-10 w-10 text-wheat" aria-hidden="true" />
                 {t.isSample && (
-                  <span data-t className="inline-block rounded-full bg-honey/25 px-3 py-1 text-[0.7rem] font-semibold uppercase tracking-wider text-forest-deep">
+                  <span data-t className="inline-block rounded-full bg-honey/25 px-3 py-1 text-[0.7rem] font-semibold uppercase tracking-wider text-espresso">
                     Sample review — replace with real feedback
                   </span>
                 )}
@@ -85,7 +85,7 @@ export function Testimonials() {
                   {t.photo ? (
                     <span className="h-12 w-12 overflow-hidden rounded-full"><Img asset={t.photo} width={96} height={96} sizes="48px" /></span>
                   ) : (
-                    <span className="grid h-12 w-12 place-items-center rounded-full bg-sage font-display font-semibold text-forest" aria-hidden="true">
+                    <span className="grid h-12 w-12 place-items-center rounded-full bg-wheat font-display font-semibold text-walnut" aria-hidden="true">
                       {t.customer.charAt(0)}
                     </span>
                   )}
@@ -107,15 +107,15 @@ export function Testimonials() {
                       aria-current={i === index}
                       className="grid h-11 w-8 cursor-pointer place-items-center"
                     >
-                      <span className={cn('block h-2.5 rounded-full transition-all duration-500', i === index ? 'w-7 bg-forest' : 'w-2.5 bg-sage-deep')} />
+                      <span className={cn('block h-2.5 rounded-full transition-all duration-500', i === index ? 'w-7 bg-walnut' : 'w-2.5 bg-wheat-deep')} />
                     </button>
                   ))}
                 </div>
                 <div className="flex gap-2">
-                  <button type="button" onClick={() => go(-1)} aria-label="Previous testimonial" className="grid h-12 w-12 cursor-pointer place-items-center rounded-full border-2 border-forest/15 text-forest transition-colors hover:border-forest hover:bg-forest hover:text-cream">
+                  <button type="button" onClick={() => go(-1)} aria-label="Previous testimonial" className="grid h-12 w-12 cursor-pointer place-items-center rounded-full border-2 border-walnut/15 text-walnut transition-colors hover:border-walnut hover:bg-walnut hover:text-cream">
                     <ArrowLeft className="h-5 w-5" aria-hidden="true" />
                   </button>
-                  <button type="button" onClick={() => go(1)} aria-label="Next testimonial" className="grid h-12 w-12 cursor-pointer place-items-center rounded-full bg-forest text-cream transition-colors hover:bg-forest-deep">
+                  <button type="button" onClick={() => go(1)} aria-label="Next testimonial" className="grid h-12 w-12 cursor-pointer place-items-center rounded-full bg-walnut text-cream transition-colors hover:bg-espresso">
                     <ArrowRight className="h-5 w-5" aria-hidden="true" />
                   </button>
                 </div>
@@ -128,7 +128,7 @@ export function Testimonials() {
               <Img asset={images.testimonials} width={720} height={900} sizes="(min-width: 1024px) 480px, 92vw" />
             </div>
             <div data-float className="absolute -left-4 top-8 rounded-2xl bg-cream px-4 py-3 shadow-[var(--shadow-lift)] sm:-left-8">
-              <p className="hand text-2xl leading-tight text-forest">Happy clients,<br />happy pets!</p>
+              <p className="hand text-2xl leading-tight text-walnut">Happy clients,<br />happy pets!</p>
               <Heart className="absolute -right-3 -top-3 h-7 w-7 fill-[#ef8a74] text-[#ef8a74]" aria-hidden="true" />
             </div>
           </div>

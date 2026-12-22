@@ -71,22 +71,22 @@ export function Hero() {
 
   return (
     <section ref={root} id="welcome" className="relative isolate overflow-hidden bg-cream pt-28 md:pt-32 lg:min-h-[min(100svh,920px)]" aria-labelledby="hero-title">
-      {/* Soft natural green background shapes */}
+      {/* Soft warm background shapes */}
       <div aria-hidden="true" className="absolute inset-0 -z-10">
-        <div data-hero="bg1" className="absolute -right-24 -top-32 h-[560px] w-[560px] rounded-full bg-sage/70 blur-3xl" />
+        <div data-hero="bg1" className="absolute -right-24 -top-32 h-[560px] w-[560px] rounded-full bg-wheat/70 blur-3xl" />
         <div data-hero="bg2" className="absolute -left-40 bottom-0 h-[420px] w-[420px] rounded-full bg-beige blur-3xl" />
       </div>
-      <PawDecor className="left-[4%] top-[70%] hidden h-14 w-14 text-sage-deep md:block" rotate={-18} />
-      <PawDecor className="left-[44%] top-[16%] hidden h-8 w-8 text-sage-deep lg:block" rotate={20} />
+      <PawDecor className="left-[4%] top-[70%] hidden h-14 w-14 text-wheat-deep md:block" rotate={-18} />
+      <PawDecor className="left-[44%] top-[16%] hidden h-8 w-8 text-wheat-deep lg:block" rotate={20} />
 
       <Canvas3D scene="hero" progress={progress} className="z-20" />
 
       <div className="container-x relative grid items-center gap-12 pb-24 lg:grid-cols-[1.05fr_1fr] lg:gap-6 lg:pb-32">
         <div data-hero="text" className="relative z-30 max-w-xl">
           <p data-hero="eyebrow" className="eyebrow">Premium Pet Care Services</p>
-          <h2 id="hero-title" className="h-display mt-6 text-forest-deep">
+          <h2 id="hero-title" className="h-display mt-6 text-espresso">
             <span className="line-mask"><span>Happy Pets,</span></span>
-            <span className="line-mask"><span>Healthier <span className="relative inline-block text-forest">Lives.</span></span></span>
+            <span className="line-mask"><span>Healthier <span className="relative inline-block text-walnut">Lives.</span></span></span>
           </h2>
           <p data-hero="copy" className="lead mt-6 max-w-md text-pretty">
             Grooming, spa, daycare and more — all under one roof for your beloved companions.
@@ -97,7 +97,7 @@ export function Hero() {
             </Button>
             <button type="button" onClick={onStory} className="group inline-flex h-14 cursor-pointer items-center gap-3 rounded-full pr-4 font-display font-semibold text-charcoal">
               <span className="grid h-14 w-14 place-items-center rounded-full bg-white shadow-[var(--shadow-soft)] transition-transform duration-500 group-hover:scale-110">
-                <Play className="ml-0.5 h-5 w-5 fill-forest text-forest" aria-hidden="true" />
+                <Play className="ml-0.5 h-5 w-5 fill-walnut text-walnut" aria-hidden="true" />
               </span>
               {site.storyVideoUrl ? 'Watch Our Story' : 'Our Story'}
             </button>
@@ -109,7 +109,7 @@ export function Hero() {
               { icon: PawPrint, label: 'Daycare' },
             ].map(({ icon: Icon, label }) => (
               <li key={label} className="inline-flex items-center gap-2 rounded-full bg-white/80 px-3.5 py-2 text-sm font-medium text-charcoal shadow-[var(--shadow-soft)]">
-                <Icon className="h-4 w-4 text-forest" aria-hidden="true" /> {label}
+                <Icon className="h-4 w-4 text-walnut" aria-hidden="true" /> {label}
               </li>
             ))}
           </ul>
@@ -121,7 +121,7 @@ export function Hero() {
             <div
               data-hero="blob"
               aria-hidden="true"
-              className="absolute inset-[6%_-4%_-2%_4%] rounded-[46%_54%_42%_58%/52%_44%_56%_48%] bg-sage"
+              className="absolute inset-[6%_-4%_-2%_4%] rounded-[46%_54%_42%_58%/52%_44%_56%_48%] bg-wheat"
               style={{ transform: 'translateZ(-60px)' }}
             />
             <div data-hero="mask" className="absolute inset-0" style={{ transform: 'translateZ(0px)' }}>
@@ -141,7 +141,7 @@ export function Hero() {
               className="absolute -right-2 top-[10%] flex items-center gap-3 rounded-2xl bg-white/90 px-4 py-3 shadow-[var(--shadow-lift)] backdrop-blur sm:right-[-4%]"
               style={{ transform: 'translateZ(110px)' }}
             >
-              <span className="grid h-10 w-10 place-items-center rounded-xl bg-forest text-cream">
+              <span className="grid h-10 w-10 place-items-center rounded-xl bg-walnut text-cream">
                 <PawPrint className="h-5 w-5" aria-hidden="true" />
               </span>
               <span className="leading-tight">
@@ -151,7 +151,7 @@ export function Hero() {
             </div>
             <p
               data-hero="note"
-              className="hand absolute -bottom-12 left-32 hidden text-3xl text-forest sm:block lg:left-28"
+              className="hand absolute -bottom-12 left-32 hidden text-3xl text-walnut sm:block lg:left-28"
               style={{ transform: 'translateZ(60px) rotate(-4deg)' }}
             >
               {site.tagline}

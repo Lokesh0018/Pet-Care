@@ -12,7 +12,7 @@ import { PawMark } from '@/components/common/PawMark';
 function PageFallback() {
   return (
     <div className="grid min-h-[70vh] place-items-center" role="status">
-      <PawMark className="h-10 w-10 animate-pulse text-sage-deep" />
+      <PawMark className="h-10 w-10 animate-pulse text-wheat-deep" />
       <span className="sr-only">Loading…</span>
     </div>
   );
@@ -92,7 +92,7 @@ export function RootLayout() {
 
   return (
     <>
-      <a href="#main" className="sr-only z-[100] rounded-full bg-forest px-5 py-3 text-cream focus:not-sr-only focus:fixed focus:left-4 focus:top-4">
+      <a href="#main" className="sr-only z-[100] rounded-full bg-walnut px-5 py-3 text-cream focus:not-sr-only focus:fixed focus:left-4 focus:top-4">
         Skip to content
       </a>
       <OrganicClips />
@@ -107,9 +107,9 @@ export function RootLayout() {
       <div
         ref={curtain}
         aria-hidden="true"
-        className="pointer-events-none invisible fixed inset-0 z-[90] grid place-items-center bg-forest"
+        className="pointer-events-none invisible fixed inset-0 z-[90] grid place-items-center bg-walnut"
       >
-        <PawMark className="h-14 w-14 text-sage" />
+        <PawMark className="h-14 w-14 text-wheat" />
       </div>
     </>
   );

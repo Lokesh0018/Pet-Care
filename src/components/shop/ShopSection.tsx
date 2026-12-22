@@ -25,7 +25,7 @@ export function ShopSection() {
             <p className="lead mt-4" data-reveal>Premium products for your furry friends.</p>
           </div>
           <p data-reveal className="flex max-w-sm items-start gap-3 rounded-2xl bg-white p-4 text-sm text-muted shadow-[var(--shadow-soft)]">
-            <Info className="mt-0.5 h-5 w-5 shrink-0 text-forest" aria-hidden="true" />
+            <Info className="mt-0.5 h-5 w-5 shrink-0 text-walnut" aria-hidden="true" />
             <span>Online checkout isn't available yet. Tap <strong className="text-charcoal">Enquire</strong> on any product for availability and pricing.</span>
           </p>
         </div>

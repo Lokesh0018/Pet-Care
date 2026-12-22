@@ -15,7 +15,7 @@ export function DemoBanner({ what }: { what: string }) {
   if (!isDemoMode) return null;
   return (
     <div className="flex gap-3 rounded-2xl border border-honey/60 bg-honey/15 p-4 text-sm text-charcoal">
-      <Info className="mt-0.5 h-5 w-5 shrink-0 text-forest" aria-hidden="true" />
+      <Info className="mt-0.5 h-5 w-5 shrink-0 text-walnut" aria-hidden="true" />
       <p>
         <strong className="font-semibold">Demo mode.</strong> The online {what} form isn't connected yet, so anything submitted here is
         not sent to anyone. {import.meta.env.DEV && 'Set VITE_API_URL in .env to connect your backend.'}

@@ -10,7 +10,7 @@ import { HeroVideo } from './HeroVideo';
 
 /**
  * Full-bleed video hero shown above the main hero. Content lives in src/data/cinematicHero.ts.
- * Landscape: copy on the left over a soft green gradient, the dog on the right.
+ * Landscape: copy on the left over a soft espresso gradient, the dog on the right.
  * Portrait: the 4:5 crop with the copy anchored to the bottom, below the dog's face.
  */
 export function CinematicPetHero() {
@@ -49,7 +49,7 @@ export function CinematicPetHero() {
     <section
       ref={root}
       id="top"
-      className="relative isolate flex h-[100svh] overflow-hidden bg-forest-deep"
+      className="relative isolate flex h-[100svh] overflow-hidden bg-espresso"
       aria-labelledby="cinematic-title"
     >
       {/* Media */}
@@ -58,10 +58,10 @@ export function CinematicPetHero() {
           <HeroVideo className="[@media(max-aspect-ratio:1/1)]:-top-[12%]" />
         </div>
         {/* Contrast: left wash on landscape, bottom wash on portrait, light vignette under the nav */}
-        <div aria-hidden="true" className="pointer-events-none absolute inset-0 hidden bg-[linear-gradient(90deg,rgb(16_59_34/0.86)_0%,rgb(16_59_34/0.62)_30%,rgb(16_59_34/0.18)_54%,transparent_68%)] lg:block" />
-        <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-[linear-gradient(0deg,rgb(16_59_34/0.94)_0%,rgb(16_59_34/0.72)_32%,rgb(16_59_34/0.1)_62%,transparent_72%)] lg:bg-[linear-gradient(0deg,rgb(16_59_34/0.35)_0%,transparent_30%)]" />
-        <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-40 bg-[linear-gradient(180deg,rgb(16_59_34/0.55),transparent)]" />
-        <div data-ch="dim" aria-hidden="true" className="pointer-events-none invisible absolute inset-0 bg-forest-deep/45 opacity-0" />
+        <div aria-hidden="true" className="pointer-events-none absolute inset-0 hidden bg-[linear-gradient(90deg,rgb(43_29_18/0.86)_0%,rgb(43_29_18/0.62)_30%,rgb(43_29_18/0.18)_54%,transparent_68%)] lg:block" />
+        <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-[linear-gradient(0deg,rgb(43_29_18/0.94)_0%,rgb(43_29_18/0.72)_32%,rgb(43_29_18/0.1)_62%,transparent_72%)] lg:bg-[linear-gradient(0deg,rgb(43_29_18/0.35)_0%,transparent_30%)]" />
+        <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-40 bg-[linear-gradient(180deg,rgb(43_29_18/0.55),transparent)]" />
+        <div data-ch="dim" aria-hidden="true" className="pointer-events-none invisible absolute inset-0 bg-espresso/45 opacity-0" />
       </div>
 
       {/* Soft decorative paws, landscape only */}
@@ -69,23 +69,23 @@ export function CinematicPetHero() {
         <PawMark className="h-9 w-9 rotate-[18deg] text-cream/20" />
       </div>
       <div data-ch="decor" aria-hidden="true" className="pointer-events-none absolute bottom-[22%] left-[5%] hidden lg:block">
-        <PawMark className="h-12 w-12 -rotate-[16deg] text-sage/25" />
+        <PawMark className="h-12 w-12 -rotate-[16deg] text-wheat/25" />
       </div>
 
       {/* Copy */}
       <div className="container-x relative flex w-full items-end pb-16 pt-24 sm:pb-20 lg:items-center lg:pb-10 lg:pt-28">
         <div data-ch="content" className="max-w-[560px] lg:max-w-[min(560px,46vw)]">
           <p data-ch="eyebrow" className="inline-flex items-center gap-2 whitespace-nowrap rounded-full border border-cream/25 bg-white/10 px-3.5 py-1.5 text-[0.62rem] font-semibold uppercase tracking-[0.14em] text-cream backdrop-blur-md sm:px-4 sm:py-2 sm:text-xs sm:tracking-[0.18em]">
-            <PawMark className="h-3.5 w-3.5 text-sage" /> {c.eyebrow}
+            <PawMark className="h-3.5 w-3.5 text-wheat" /> {c.eyebrow}
           </p>
-          <h1 id="cinematic-title" className="mt-4 font-display sm:mt-5 [@media(max-height:700px)]:mt-3 font-bold leading-[1.04] tracking-tight text-cream [text-shadow:0_2px_24px_rgb(16_59_34/0.35)]" style={{ fontSize: 'clamp(2.1rem, min(3.8vw + 1rem, 7.2vh + 0.4rem), 5rem)' }}>
+          <h1 id="cinematic-title" className="mt-4 font-display sm:mt-5 [@media(max-height:700px)]:mt-3 font-bold leading-[1.04] tracking-tight text-cream [text-shadow:0_2px_24px_rgb(43_29_18/0.35)]" style={{ fontSize: 'clamp(2.1rem, min(3.8vw + 1rem, 7.2vh + 0.4rem), 5rem)' }}>
             {lines.map((l, i) => (
               <span key={l} data-ch="line" className="block overflow-hidden pb-[0.08em]">
                 <span className="block">
                   {i < lines.length - 1 ? l : (
                     <>
                       {lastLead}
-                      <span className="hand relative inline-block text-[1.12em] font-semibold text-sage">
+                      <span className="hand relative inline-block text-[1.12em] font-semibold text-wheat">
                         {accent}
                         <svg aria-hidden="true" viewBox="0 0 220 24" className="absolute -bottom-1 left-0 h-3 w-full text-honey/80" fill="none">
                           <path d="M4 16 C 60 4, 140 4, 216 14" stroke="currentColor" strokeWidth="5" strokeLinecap="round" />
@@ -100,7 +100,7 @@ export function CinematicPetHero() {
           <p data-ch="copy" className="mt-4 max-w-md text-pretty text-[0.95rem] leading-relaxed sm:mt-5 text-cream/85 sm:text-lg [@media(max-height:700px)]:mt-3 [@media(max-height:700px)]:text-base">{c.description}</p>
           <div className="mt-6 flex flex-wrap items-center gap-2.5 whitespace-nowrap sm:mt-7 sm:gap-4 [@media(max-height:700px)]:mt-5 [&_a]:max-sm:h-12 [&_a]:max-sm:px-5 [&_a]:max-sm:text-[0.95rem]">
             <div data-ch="primary">
-              <Button href={sectionHref(c.primaryCta.section)} variant="sage" size="lg" magnetic icon={<ArrowRight className="h-4 w-4" aria-hidden="true" />}>
+              <Button href={sectionHref(c.primaryCta.section)} variant="wheat" size="lg" magnetic icon={<ArrowRight className="h-4 w-4" aria-hidden="true" />}>
                 {c.primaryCta.label}
               </Button>
             </div>
@@ -111,7 +111,7 @@ export function CinematicPetHero() {
             </div>
           </div>
           {c.trust && (
-            <p data-ch="trust" className="mt-7 hidden items-center gap-3 text-sm font-medium text-sage sm:flex [@media(max-height:760px)]:hidden">
+            <p data-ch="trust" className="mt-7 hidden items-center gap-3 text-sm font-medium text-wheat sm:flex [@media(max-height:760px)]:hidden">
               <Sparkles className="h-4 w-4 shrink-0 text-honey" aria-hidden="true" />
               {c.trust}
             </p>

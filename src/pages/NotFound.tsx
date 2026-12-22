@@ -57,11 +57,11 @@ export default function NotFound() {
 
   return (
     <section ref={root} className="relative isolate grid min-h-[100svh] place-items-center overflow-hidden bg-cream px-5 pb-16 pt-32 text-center" aria-labelledby="nf-title">
-      <div aria-hidden="true" className="absolute -right-32 -top-32 -z-10 h-[480px] w-[480px] rounded-[44%_56%_50%_50%/50%_42%_58%_50%] bg-sage/70" />
+      <div aria-hidden="true" className="absolute -right-32 -top-32 -z-10 h-[480px] w-[480px] rounded-[44%_56%_50%_50%/50%_42%_58%_50%] bg-wheat/70" />
       <div aria-hidden="true" className="absolute -bottom-40 -left-24 -z-10 h-[420px] w-[420px] rounded-[56%_44%_60%_40%/44%_56%_44%_56%] bg-beige" />
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 hidden md:block">
         {TRAIL.map((s, i) => (
-          <span key={i} data-step className="absolute h-7 w-7 text-sage-deep/70 sm:h-9 sm:w-9" style={{ left: `${s.x}%`, top: `${s.y}%`, rotate: `${s.r}deg` }}>
+          <span key={i} data-step className="absolute h-7 w-7 text-wheat-deep/70 sm:h-9 sm:w-9" style={{ left: `${s.x}%`, top: `${s.y}%`, rotate: `${s.r}deg` }}>
             <PawMark className="h-full w-full" />
           </span>
         ))}
@@ -70,11 +70,11 @@ export default function NotFound() {
       <div className="relative max-w-2xl">
         <p className="eyebrow" data-copy>Error 404</p>
         <div data-digits className="mt-6 flex items-center justify-center gap-2 sm:gap-4" style={{ perspective: 900, transformStyle: 'preserve-3d' }} aria-hidden="true">
-          <span data-digit className="font-display font-bold leading-none text-forest-deep" style={{ fontSize: 'clamp(6.5rem, 18vw, 13rem)' }}>4</span>
-          <span data-badge className="grid shrink-0 place-items-center rounded-full bg-forest text-cream shadow-[0_24px_50px_-20px_rgb(16_59_34/0.7)]" style={{ width: 'clamp(5.5rem, 15vw, 10.5rem)', height: 'clamp(5.5rem, 15vw, 10.5rem)' }}>
+          <span data-digit className="font-display font-bold leading-none text-espresso" style={{ fontSize: 'clamp(6.5rem, 18vw, 13rem)' }}>4</span>
+          <span data-badge className="grid shrink-0 place-items-center rounded-full bg-walnut text-cream shadow-[0_24px_50px_-20px_rgb(43_29_18/0.7)]" style={{ width: 'clamp(5.5rem, 15vw, 10.5rem)', height: 'clamp(5.5rem, 15vw, 10.5rem)' }}>
             <PawMark className="h-1/2 w-1/2" />
           </span>
-          <span data-digit className="font-display font-bold leading-none text-forest-deep" style={{ fontSize: 'clamp(6.5rem, 18vw, 13rem)' }}>4</span>
+          <span data-digit className="font-display font-bold leading-none text-espresso" style={{ fontSize: 'clamp(6.5rem, 18vw, 13rem)' }}>4</span>
         </div>
         <h1 id="nf-title" className="h-section mt-8 text-balance" data-copy>This trail went cold</h1>
         <p className="lead mx-auto mt-4 max-w-md" data-copy>We couldn't sniff out that page. It may have moved, or the link might be mistyped.</p>
@@ -87,7 +87,7 @@ export default function NotFound() {
           <ul className="mt-3 flex flex-wrap justify-center gap-2">
             {SUGGESTIONS.map((s) => (
               <li key={s.id}>
-                <a href={sectionHref(s.id)} className="inline-flex h-11 items-center rounded-full bg-white px-5 font-display text-sm font-semibold text-charcoal shadow-[var(--shadow-soft)] transition-colors duration-200 hover:bg-sage hover:text-forest">
+                <a href={sectionHref(s.id)} className="inline-flex h-11 items-center rounded-full bg-white px-5 font-display text-sm font-semibold text-charcoal shadow-[var(--shadow-soft)] transition-colors duration-200 hover:bg-wheat hover:text-walnut">
                   {s.label}
                 </a>
               </li>

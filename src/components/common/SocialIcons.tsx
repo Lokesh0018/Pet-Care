@@ -50,7 +50,7 @@ export function SocialIcons({ className }: { className?: string }) {
             target="_blank"
             rel="noopener noreferrer"
             aria-label={`${site.name} on ${icons[k].label}`}
-            className="grid h-11 w-11 place-items-center rounded-full bg-white/10 text-cream transition-colors duration-200 hover:bg-cream hover:text-forest [&>svg]:h-5 [&>svg]:w-5"
+            className="grid h-11 w-11 place-items-center rounded-full bg-white/10 text-cream transition-colors duration-200 hover:bg-cream hover:text-walnut [&>svg]:h-5 [&>svg]:w-5"
           >
             {icons[k].svg}
           </a>

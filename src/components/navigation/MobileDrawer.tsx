@@ -37,7 +37,7 @@ export function MobileDrawer({ open, active, onClose }: { open: boolean; active:
 
   return (
     <div ref={root} className="invisible fixed inset-0 z-[70] lg:hidden" inert={!open} aria-hidden={!open}>
-      <div data-drawer-bg className="absolute inset-0 bg-forest-deep/60 backdrop-blur-sm" onClick={onClose} />
+      <div data-drawer-bg className="absolute inset-0 bg-espresso/60 backdrop-blur-sm" onClick={onClose} />
       <div
         ref={panel}
         id="mobile-drawer"
@@ -48,7 +48,7 @@ export function MobileDrawer({ open, active, onClose }: { open: boolean; active:
         data-lenis-prevent
         className="absolute inset-y-0 right-0 flex w-full max-w-sm flex-col overflow-y-auto overflow-x-hidden bg-cream px-6 pb-8 pt-5 outline-none"
       >
-        <PawDecor className="-bottom-6 -right-8 h-48 w-48 text-sage" rotate={-20} />
+        <PawDecor className="-bottom-6 -right-8 h-48 w-48 text-wheat" rotate={-20} />
         <div className="flex items-center justify-between" data-drawer-item>
           <Logo />
           <button type="button" onClick={onClose} className="grid h-12 w-12 cursor-pointer place-items-center rounded-full bg-beige" aria-label="Close menu">
@@ -62,7 +62,7 @@ export function MobileDrawer({ open, active, onClose }: { open: boolean; active:
                 href={sectionHref(n.id)}
                 onClick={onClose}
                 aria-current={active === n.id ? 'true' : undefined}
-                className={cn('flex h-14 items-center rounded-2xl px-4 font-display text-2xl font-semibold transition-colors', active === n.id ? 'bg-sage text-forest' : 'text-charcoal hover:bg-beige')}
+                className={cn('flex h-14 items-center rounded-2xl px-4 font-display text-2xl font-semibold transition-colors', active === n.id ? 'bg-wheat text-walnut' : 'text-charcoal hover:bg-beige')}
               >
                 {n.label}
               </a>
@@ -74,7 +74,7 @@ export function MobileDrawer({ open, active, onClose }: { open: boolean; active:
           {services.map((s) => (
             <li key={s.slug} data-drawer-item>
               <a href={sectionHref(`service-${s.slug}`)} onClick={onClose} className="flex min-h-12 items-center gap-2 rounded-xl bg-white px-3 py-2 text-sm font-medium text-charcoal">
-                <s.icon className="h-4 w-4 text-forest" aria-hidden="true" /> {s.title}
+                <s.icon className="h-4 w-4 text-walnut" aria-hidden="true" /> {s.title}
               </a>
             </li>
           ))}

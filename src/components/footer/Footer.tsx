@@ -10,12 +10,12 @@ import { DevNote } from '@/components/common/DevNote';
 export function Footer() {
   const { phone, email, address, city, hours } = site.contact;
   return (
-    <footer className="relative mt-10 overflow-hidden rounded-t-[40px] bg-forest-deep text-sage">
+    <footer className="relative mt-10 overflow-hidden rounded-t-[40px] bg-espresso text-wheat">
       <PawMark className="pointer-events-none absolute -right-16 -top-10 h-80 w-80 rotate-[-18deg] text-white/[0.04]" />
       <div className="container-x relative grid gap-12 py-16 md:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1.3fr] lg:py-20">
         <div>
           <Logo tone="light" />
-          <p className="mt-5 max-w-xs text-sm leading-relaxed text-sage/80">{site.description}</p>
+          <p className="mt-5 max-w-xs text-sm leading-relaxed text-wheat/80">{site.description}</p>
           <SocialIcons className="mt-6" />
         </div>
 
@@ -24,7 +24,7 @@ export function Footer() {
           <ul className="mt-4 space-y-2.5 text-sm">
             {[...navItems, { label: 'Pricing', id: 'pricing' }, { label: 'Book Appointment', id: 'book' }].map((n) => (
               <li key={n.id}>
-                <a href={sectionHref(n.id)} className="text-sage/80 transition-colors hover:text-cream">{n.label}</a>
+                <a href={sectionHref(n.id)} className="text-wheat/80 transition-colors hover:text-cream">{n.label}</a>
               </li>
             ))}
           </ul>
@@ -35,7 +35,7 @@ export function Footer() {
           <ul className="mt-4 space-y-2.5 text-sm">
             {services.map((s) => (
               <li key={s.slug}>
-                <a href={sectionHref(`service-${s.slug}`)} className="text-sage/80 transition-colors hover:text-cream">{s.title}</a>
+                <a href={sectionHref(`service-${s.slug}`)} className="text-wheat/80 transition-colors hover:text-cream">{s.title}</a>
               </li>
             ))}
           </ul>
@@ -46,29 +46,29 @@ export function Footer() {
           {hasContact() ? (
             <address className="mt-4 space-y-3 text-sm not-italic">
               {phone && (
-                <a href={`tel:${phone.replace(/\s/g, '')}`} className="flex items-center gap-3 text-sage/80 hover:text-cream">
+                <a href={`tel:${phone.replace(/\s/g, '')}`} className="flex items-center gap-3 text-wheat/80 hover:text-cream">
                   <Phone className="h-4 w-4 shrink-0" aria-hidden="true" /> {phone}
                 </a>
               )}
               {email && (
-                <a href={`mailto:${email}`} className="flex items-center gap-3 text-sage/80 hover:text-cream">
+                <a href={`mailto:${email}`} className="flex items-center gap-3 text-wheat/80 hover:text-cream">
                   <Mail className="h-4 w-4 shrink-0" aria-hidden="true" /> {email}
                 </a>
               )}
               {address && (
-                <p className="flex items-start gap-3 text-sage/80">
+                <p className="flex items-start gap-3 text-wheat/80">
                   <MapPin className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" /> {address}{city ? `, ${city}` : ''}
                 </p>
               )}
               {hours.map((h) => (
-                <p key={h.days} className="flex items-start gap-3 text-sage/80">
+                <p key={h.days} className="flex items-start gap-3 text-wheat/80">
                   <Clock className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" /> {h.days}: {h.time}
                 </p>
               ))}
             </address>
           ) : (
             <div className="mt-4 space-y-3 text-sm">
-              <p className="text-sage/80">Questions about grooming, spa or stays? We'd love to hear from you.</p>
+              <p className="text-wheat/80">Questions about grooming, spa or stays? We'd love to hear from you.</p>
               <a href={sectionHref('contact')} className="inline-flex font-semibold text-cream underline decoration-honey decoration-2 underline-offset-4">Send us a message</a>
               <DevNote className="text-charcoal">Add phone, email and address in src/config/site.ts.</DevNote>
             </div>
@@ -76,7 +76,7 @@ export function Footer() {
         </div>
       </div>
       <div className="border-t border-white/10">
-        <div className="container-x flex flex-col items-center justify-between gap-3 py-6 text-xs text-sage/70 sm:flex-row">
+        <div className="container-x flex flex-col items-center justify-between gap-3 py-6 text-xs text-wheat/70 sm:flex-row">
           <p>© {new Date().getFullYear()} {site.name}. All rights reserved.</p>
           <p className="flex items-center gap-1.5">Made with care for pets <PawMark className="h-3.5 w-3.5 text-honey" /></p>
         </div>

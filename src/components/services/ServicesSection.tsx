@@ -30,7 +30,7 @@ export function ServicesSection() {
 
   return (
     <section ref={root} id="services" className="section relative bg-beige" aria-labelledby="services-title">
-      <PawDecor className="right-[8%] top-16 h-10 w-10 text-sage-deep" rotate={15} />
+      <PawDecor className="right-[8%] top-16 h-10 w-10 text-wheat-deep" rotate={15} />
       <div className="container-x">
         <SectionHeading
           id="services-title"

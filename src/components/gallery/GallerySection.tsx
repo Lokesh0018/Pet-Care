@@ -23,8 +23,8 @@ export function GallerySection() {
   });
   return (
     <section ref={root} id="gallery" className="section relative bg-white/60" aria-labelledby="gallery-title">
-      <PawDecor className="left-[6%] top-20 h-10 w-10 text-sage-deep" rotate={-15} />
-      <PawDecor className="right-[10%] top-32 h-7 w-7 text-sage-deep" rotate={25} />
+      <PawDecor className="left-[6%] top-20 h-10 w-10 text-wheat-deep" rotate={-15} />
+      <PawDecor className="right-[10%] top-32 h-7 w-7 text-wheat-deep" rotate={25} />
       <div className="container-x">
         <SectionHeading id="gallery-title" eyebrow="Our Gallery" title="Moments of Joy" subtitle="Happy pets, happy stories!" />
         {filters.length > 2 && (
@@ -37,7 +37,7 @@ export function GallerySection() {
                 onClick={() => setFilter(f)}
                 className={cn(
                   'h-11 cursor-pointer rounded-full px-5 font-display text-sm font-semibold transition-colors duration-200',
-                  filter === f ? 'bg-forest text-cream' : 'bg-white text-charcoal shadow-[var(--shadow-soft)] hover:bg-sage',
+                  filter === f ? 'bg-walnut text-cream' : 'bg-white text-charcoal shadow-[var(--shadow-soft)] hover:bg-wheat',
                 )}
               >
                 {f}

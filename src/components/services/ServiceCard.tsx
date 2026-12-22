@@ -28,7 +28,7 @@ export function ServiceCard({ service, featured, className }: { service: Service
     >
       <span ref={glare} aria-hidden="true" className="pointer-events-none absolute left-1/2 top-1/2 z-20 h-64 w-64 -translate-x-1/2 -translate-y-1/2 rounded-full bg-white/40 opacity-0 blur-2xl" />
       <div className={cn('relative z-10 flex flex-1 flex-col p-6 sm:p-7', featured && 'order-2')}>
-        <span className="grid h-12 w-12 place-items-center rounded-2xl bg-sage text-forest transition-colors duration-300 group-hover:bg-forest group-hover:text-cream" style={{ transform: 'translateZ(30px)' }}>
+        <span className="grid h-12 w-12 place-items-center rounded-2xl bg-wheat text-walnut transition-colors duration-300 group-hover:bg-walnut group-hover:text-cream" style={{ transform: 'translateZ(30px)' }}>
           <Icon className="icon-wiggle h-6 w-6" aria-hidden="true" />
         </span>
         <h3 className="mt-5 text-xl font-semibold">
@@ -47,7 +47,7 @@ export function ServiceCard({ service, featured, className }: { service: Service
             <li key={f} className="rounded-full bg-cream px-2.5 py-1 text-xs font-medium text-charcoal">{f}</li>
           ))}
         </ul>
-        <span className="mt-auto inline-flex items-center gap-1.5 pt-5 font-display text-sm font-semibold text-forest">
+        <span className="mt-auto inline-flex items-center gap-1.5 pt-5 font-display text-sm font-semibold text-walnut">
           {isStore ? 'Browse products' : 'Book this service'}
           <ArrowUpRight className="h-4 w-4 transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" aria-hidden="true" />
         </span>

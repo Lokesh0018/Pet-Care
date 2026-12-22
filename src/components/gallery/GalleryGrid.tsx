@@ -41,10 +41,10 @@ export function GalleryGrid({ items }: { items: GalleryItem[] }) {
               sizes={item.shape === 'wide' ? '(min-width: 1024px) 560px, 100vw' : '(min-width: 1024px) 280px, 50vw'}
               className="transition-transform duration-[1.1s] ease-[var(--ease-out-soft)] group-hover:scale-110"
             />
-            <span className="absolute inset-0 bg-gradient-to-t from-forest-deep/80 via-forest-deep/10 to-transparent opacity-0 transition-opacity duration-500 group-hover:opacity-100 group-focus-visible:opacity-100" />
+            <span className="absolute inset-0 bg-gradient-to-t from-espresso/80 via-espresso/10 to-transparent opacity-0 transition-opacity duration-500 group-hover:opacity-100 group-focus-visible:opacity-100" />
             <span className="absolute inset-x-0 bottom-0 flex translate-y-4 items-end justify-between gap-3 p-4 opacity-0 transition-all duration-500 group-hover:translate-y-0 group-hover:opacity-100 group-focus-visible:translate-y-0 group-focus-visible:opacity-100">
               <span className="font-display text-sm font-semibold text-cream sm:text-base">{item.caption}</span>
-              <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-cream text-forest">
+              <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-cream text-walnut">
                 <ZoomIn className="h-4 w-4" aria-hidden="true" />
               </span>
             </span>

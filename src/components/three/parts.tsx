@@ -71,9 +71,9 @@ export function useMaterials() {
     const glossy = (color: string, rough = 0.32) =>
       new THREE.MeshPhysicalMaterial({ color, roughness: rough, clearcoat: 1, clearcoatRoughness: 0.18, envMapIntensity: 0.9 });
     return {
-      forest: glossy('#2c6a42'),
-      sage: glossy('#b9d39a', 0.4),
-      honey: glossy('#e9b955', 0.28),
+      walnut: glossy('#8a5a32'),
+      wheat: glossy('#dfc08c', 0.4),
+      honey: glossy('#e0a54f', 0.28),
       cream: glossy('#f6ebdd', 0.45),
       coral: glossy('#ef8a74', 0.25),
       bubble: new THREE.MeshPhysicalMaterial({

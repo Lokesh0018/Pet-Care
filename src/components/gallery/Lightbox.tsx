@@ -68,7 +68,7 @@ export function Lightbox({ items, index, onChange, onClose }: Props) {
       aria-modal="true"
       aria-label={`Photo ${index + 1} of ${items.length}: ${item.caption}`}
       tabIndex={-1}
-      className="fixed inset-0 z-[85] flex flex-col bg-[#0b2416]/95 outline-none backdrop-blur"
+      className="fixed inset-0 z-[85] flex flex-col bg-[#150e08]/95 outline-none backdrop-blur"
       style={{ perspective: 1400 }}
       onPointerDown={(e) => { startX.current = e.clientX; }}
       onPointerUp={(e) => {
@@ -97,10 +97,10 @@ export function Lightbox({ items, index, onChange, onClose }: Props) {
           />
           <p className="mt-4 text-center font-display text-lg text-cream">{item.caption}</p>
         </div>
-        <button type="button" onClick={() => go(-1)} className="absolute left-3 top-1/2 grid h-12 w-12 -translate-y-1/2 cursor-pointer place-items-center rounded-full bg-cream text-forest shadow-lg transition-transform hover:scale-105 sm:left-6" aria-label="Previous photo">
+        <button type="button" onClick={() => go(-1)} className="absolute left-3 top-1/2 grid h-12 w-12 -translate-y-1/2 cursor-pointer place-items-center rounded-full bg-cream text-walnut shadow-lg transition-transform hover:scale-105 sm:left-6" aria-label="Previous photo">
           <ChevronLeft className="h-6 w-6" aria-hidden="true" />
         </button>
-        <button type="button" onClick={() => go(1)} className="absolute right-3 top-1/2 grid h-12 w-12 -translate-y-1/2 cursor-pointer place-items-center rounded-full bg-cream text-forest shadow-lg transition-transform hover:scale-105 sm:right-6" aria-label="Next photo">
+        <button type="button" onClick={() => go(1)} className="absolute right-3 top-1/2 grid h-12 w-12 -translate-y-1/2 cursor-pointer place-items-center rounded-full bg-cream text-walnut shadow-lg transition-transform hover:scale-105 sm:right-6" aria-label="Next photo">
           <ChevronRight className="h-6 w-6" aria-hidden="true" />
         </button>
       </div>

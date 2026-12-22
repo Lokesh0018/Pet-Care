@@ -60,7 +60,7 @@ export function EnquiryForm({ product, defaultSubject = '' }: { product?: Produc
   if (state.kind === 'done') {
     return (
       <div className="text-center" role="status">
-        <CircleCheck className="mx-auto h-14 w-14 text-forest" aria-hidden="true" />
+        <CircleCheck className="mx-auto h-14 w-14 text-walnut" aria-hidden="true" />
         <h3 className="mt-4 text-2xl font-bold">{state.demo ? 'Demo request recorded' : 'Enquiry received'}</h3>
         <p className="mt-2 text-muted">
           {state.demo

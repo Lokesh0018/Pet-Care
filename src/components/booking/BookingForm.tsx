@@ -142,7 +142,7 @@ export function BookingForm() {
     const confirmed = submit.status === 'confirmed' && !submit.demo;
     return (
       <div ref={done} tabIndex={-1} role="status" className="card-surface mx-auto max-w-2xl p-8 text-center outline-none sm:p-12">
-        <span className="mx-auto grid h-20 w-20 place-items-center rounded-full bg-sage text-forest">
+        <span className="mx-auto grid h-20 w-20 place-items-center rounded-full bg-wheat text-walnut">
           {confirmed ? <CalendarCheck2 className="h-10 w-10" aria-hidden="true" /> : <CircleCheck className="h-10 w-10" aria-hidden="true" />}
         </span>
         <h2 className="mt-6 text-3xl font-bold">
@@ -209,7 +209,7 @@ export function BookingForm() {
             <p className="field-label" id={id('petType-label')}>Pet type</p>
             <div role="radiogroup" aria-labelledby={id('petType-label')} aria-describedby={errors.petType ? id('petType-err') : undefined} className="flex flex-wrap gap-2">
               {PET_TYPES.map((t) => (
-                <label key={t} className={cn('inline-flex h-12 cursor-pointer items-center gap-2 rounded-full border-2 px-5 font-medium transition-colors has-[:focus-visible]:outline has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-honey', values.petType === t ? 'border-forest bg-forest text-cream' : 'border-[#e4dccd] bg-white text-charcoal hover:border-sage-deep')}>
+                <label key={t} className={cn('inline-flex h-12 cursor-pointer items-center gap-2 rounded-full border-2 px-5 font-medium transition-colors has-[:focus-visible]:outline has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-honey', values.petType === t ? 'border-walnut bg-walnut text-cream' : 'border-[#e4dccd] bg-white text-charcoal hover:border-wheat-deep')}>
                   <input type="radio" name="petType" value={t} checked={values.petType === t} onChange={() => set('petType', t)} className="sr-only" />
                   <PawPrint className="h-4 w-4" aria-hidden="true" /> {t}
                 </label>
@@ -264,8 +264,8 @@ export function BookingForm() {
                       className={cn(
                         'relative inline-flex h-12 items-center justify-center gap-1.5 rounded-xl border-2 text-sm font-semibold transition-colors has-[:focus-visible]:outline has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-honey',
                         !s.available && 'cursor-not-allowed border-transparent bg-beige/60 text-muted/70 line-through',
-                        s.available && values.time === s.time && 'cursor-pointer border-forest bg-forest text-cream',
-                        s.available && values.time !== s.time && 'cursor-pointer border-[#e4dccd] bg-white text-charcoal hover:border-sage-deep',
+                        s.available && values.time === s.time && 'cursor-pointer border-walnut bg-walnut text-cream',
+                        s.available && values.time !== s.time && 'cursor-pointer border-[#e4dccd] bg-white text-charcoal hover:border-wheat-deep',
                       )}
                     >
                       <input type="radio" name="time" value={s.time} disabled={!s.available} checked={values.time === s.time} onChange={() => set('time', s.time)} className="sr-only" />
@@ -296,7 +296,7 @@ export function BookingForm() {
       </form>
 
       <aside className="lg:sticky lg:top-28 lg:self-start" aria-label="Booking summary" style={{ perspective: 1200 }}>
-        <div ref={summary} className="overflow-hidden rounded-[var(--radius-card)] bg-forest-deep text-sage">
+        <div ref={summary} className="overflow-hidden rounded-[var(--radius-card)] bg-espresso text-wheat">
           {svc && (
             <div className="aspect-[16/10] overflow-hidden">
               <Img asset={svc.image} width={720} height={450} sizes="360px" />

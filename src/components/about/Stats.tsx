@@ -29,11 +29,11 @@ export function Stats({ className, tone = 'light' }: { className?: string; tone?
         const Icon = icons[s.id] ?? PawPrint;
         return (
           <div key={s.id} className="flex items-center gap-3">
-            <span className={cn('grid h-12 w-12 shrink-0 place-items-center rounded-2xl', tone === 'light' ? 'bg-sage text-forest' : 'bg-white/10 text-sage')}>
+            <span className={cn('grid h-12 w-12 shrink-0 place-items-center rounded-2xl', tone === 'light' ? 'bg-wheat text-walnut' : 'bg-white/10 text-wheat')}>
               <Icon className="h-6 w-6" aria-hidden="true" />
             </span>
             <div className="flex flex-col-reverse">
-              <dt className={cn('text-sm', tone === 'light' ? 'text-muted' : 'text-sage/80')}>{s.label}</dt>
+              <dt className={cn('text-sm', tone === 'light' ? 'text-muted' : 'text-wheat/80')}>{s.label}</dt>
               <dd className={cn('font-display text-2xl font-bold', tone === 'light' ? 'text-charcoal' : 'text-cream')}>
                 <span data-count={s.value ?? 0} data-decimals={s.decimals ?? 0}>
                   {(s.value ?? 0).toFixed(s.decimals ?? 0)}

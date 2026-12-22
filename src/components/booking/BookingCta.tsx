@@ -25,21 +25,21 @@ export function BookingCta() {
   return (
     <section ref={root} className="py-16 md:py-24" aria-labelledby="cta-title" style={{ perspective: 1600 }}>
       <div className="container-x">
-        <div data-panel className="relative isolate overflow-hidden rounded-[36px] bg-forest-deep px-6 py-14 sm:px-12 md:py-16 lg:px-16">
-          <div aria-hidden="true" data-shape className="absolute -left-24 -top-24 -z-10 h-80 w-80 rounded-[42%_58%_46%_54%/50%_40%_60%_50%] bg-forest" />
-          <div aria-hidden="true" data-shape2 className="absolute -bottom-32 right-1/4 -z-10 h-96 w-96 rounded-[56%_44%_60%_40%/44%_56%_44%_56%] bg-forest/70" />
+        <div data-panel className="relative isolate overflow-hidden rounded-[36px] bg-espresso px-6 py-14 sm:px-12 md:py-16 lg:px-16">
+          <div aria-hidden="true" data-shape className="absolute -left-24 -top-24 -z-10 h-80 w-80 rounded-[42%_58%_46%_54%/50%_40%_60%_50%] bg-walnut" />
+          <div aria-hidden="true" data-shape2 className="absolute -bottom-32 right-1/4 -z-10 h-96 w-96 rounded-[56%_44%_60%_40%/44%_56%_44%_56%] bg-walnut/70" />
           <Canvas3D scene="cta" className="-z-[5]" />
           <PawDecor className="bottom-8 left-[42%] h-10 w-10 text-white/10" rotate={20} />
 
           <div className="grid items-center gap-10 md:grid-cols-[1.2fr_0.8fr]">
             <div>
-              <span data-reveal className="grid h-16 w-16 place-items-center rounded-2xl bg-sage text-forest">
+              <span data-reveal className="grid h-16 w-16 place-items-center rounded-2xl bg-wheat text-walnut">
                 <CalendarDays className="h-8 w-8" aria-hidden="true" />
               </span>
               <h2 id="cta-title" data-reveal className="mt-6 text-balance text-cream" style={{ fontSize: 'clamp(2rem, 3.2vw + 0.8rem, 3.4rem)', fontWeight: 700 }}>
                 Book an Appointment Today!
               </h2>
-              <p data-reveal className="mt-4 max-w-md text-lg text-sage">Give your pet the care they deserve.</p>
+              <p data-reveal className="mt-4 max-w-md text-lg text-wheat">Give your pet the care they deserve.</p>
               <div data-reveal className="mt-8">
                 <Button href={sectionHref('book')} variant="light" size="lg" magnetic>Schedule Now</Button>
               </div>

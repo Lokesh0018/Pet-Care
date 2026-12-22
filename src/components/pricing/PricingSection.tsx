@@ -46,7 +46,7 @@ export function PricingSection() {
             <div className="aspect-[3/4] overflow-hidden rounded-[46%_54%_48%_52%/40%_40%_60%_60%] shadow-[var(--shadow-lift)]">
               <Img asset={images.pricing} width={600} height={800} sizes="300px" />
             </div>
-            <p className="hand mt-4 rotate-[-4deg] text-center text-3xl text-forest">Pampered &amp; proud</p>
+            <p className="hand mt-4 rotate-[-4deg] text-center text-3xl text-walnut">Pampered &amp; proud</p>
           </div>
         </div>
 
@@ -71,23 +71,23 @@ export function PricingSection() {
                   onFocus={() => setActive(plan.id)}
                   className={cn(
                     'relative flex flex-col rounded-[var(--radius-card)] p-6 transition-[background-color,color,transform,box-shadow] duration-500 ease-[var(--ease-out-soft)] lg:p-7',
-                    on ? 'bg-forest text-cream shadow-[var(--shadow-lift)] md:-translate-y-3' : 'bg-white text-charcoal shadow-[var(--shadow-soft)]',
+                    on ? 'bg-walnut text-cream shadow-[var(--shadow-lift)] md:-translate-y-3' : 'bg-white text-charcoal shadow-[var(--shadow-soft)]',
                   )}
                 >
                   {plan.recommended && (
-                    <span className="absolute -top-3 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full bg-honey px-3.5 py-1 font-display text-xs font-semibold text-forest-deep">
+                    <span className="absolute -top-3 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full bg-honey px-3.5 py-1 font-display text-xs font-semibold text-espresso">
                       Recommended
                     </span>
                   )}
-                  <PawMark className={cn('h-7 w-7 transition-colors', on ? 'text-honey' : 'text-forest')} />
+                  <PawMark className={cn('h-7 w-7 transition-colors', on ? 'text-honey' : 'text-walnut')} />
                   <h3 className={cn('mt-4 text-xl font-semibold', on ? 'text-cream' : 'text-charcoal')}>{plan.name}</h3>
-                  <p className={cn('text-sm', on ? 'text-sage' : 'text-muted')}>{plan.summary}</p>
+                  <p className={cn('text-sm', on ? 'text-wheat' : 'text-muted')}>{plan.summary}</p>
                   <p className="mt-5 flex items-baseline gap-1.5">
                     <span className="font-display text-4xl font-bold">{formatPrice(plan.price)}</span>
-                    {plan.price !== null && <span className={cn('text-sm', on ? 'text-sage' : 'text-muted')}>/ {plan.unit}</span>}
+                    {plan.price !== null && <span className={cn('text-sm', on ? 'text-wheat' : 'text-muted')}>/ {plan.unit}</span>}
                   </p>
                   {plan.isPlaceholder && (
-                    <span className={cn('mt-2 w-fit rounded-full px-2.5 py-0.5 text-[0.7rem] font-semibold uppercase tracking-wider', on ? 'bg-white/15 text-sage' : 'bg-beige text-muted')}>
+                    <span className={cn('mt-2 w-fit rounded-full px-2.5 py-0.5 text-[0.7rem] font-semibold uppercase tracking-wider', on ? 'bg-white/15 text-wheat' : 'bg-beige text-muted')}>
                       Sample price
                     </span>
                   )}
@@ -95,9 +95,9 @@ export function PricingSection() {
                     {allPlanFeatures.map((f) => {
                       const has = plan.features.includes(f);
                       return (
-                        <li key={f} className={cn('flex items-start gap-2.5', !has && (on ? 'text-sage/50' : 'text-muted/60'))}>
+                        <li key={f} className={cn('flex items-start gap-2.5', !has && (on ? 'text-wheat/50' : 'text-muted/60'))}>
                           {has ? (
-                            <Check className={cn('mt-0.5 h-4 w-4 shrink-0', on ? 'text-honey' : 'text-forest')} aria-hidden="true" />
+                            <Check className={cn('mt-0.5 h-4 w-4 shrink-0', on ? 'text-honey' : 'text-walnut')} aria-hidden="true" />
                           ) : (
                             <Minus className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
                           )}
