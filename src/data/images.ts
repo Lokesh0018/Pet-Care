@@ -10,7 +10,7 @@ export const images = {
   heroCat: { src: '1574158622682-e40e69881006', alt: 'Tabby cat with bright green eyes looking up', focus: 'faces' },
   about: { src: '1450778869180-41d0601e046e', alt: 'A dog and a cat resting closely together', focus: 'entropy' },
   pricing: { src: '1527526029430-319f10814151', alt: 'Shih Tzu with a red bow after a grooming session', focus: 'faces' },
-  testimonials: { src: '1601758124510-52d02ddb7cbd', alt: 'Happy couple at home hugging their dog', focus: 'faces' },
+  testimonials: { src: '1601758124510-52d02ddb7cbd', alt: 'Happy couple at home hugging their dog', params: 'crop=focalpoint&fp-x=0.5&fp-y=0.62&fp-z=1.3' },
   cta: { src: '1592194996308-7b43878e84a6', alt: 'Playful cat reaching up with one paw', focus: 'faces' },
 
   svcGrooming: { src: '1516734212186-a967f81ad0d7', alt: 'Groomer gently handling a golden dog', focus: 'entropy' },

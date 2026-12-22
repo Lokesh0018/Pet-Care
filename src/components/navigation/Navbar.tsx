@@ -169,9 +169,11 @@ export function Navbar() {
           </ul>
 
           <div className="flex items-center gap-2" data-nav-item>
-            <Button to="/book" magnetic size="md" className="hidden sm:inline-flex" leadingIcon={<CalendarDays className="h-4 w-4" aria-hidden="true" />}>
-              Book Appointment
-            </Button>
+            <div className="hidden sm:block">
+              <Button to="/book" magnetic size="md" leadingIcon={<CalendarDays className="h-4 w-4" aria-hidden="true" />}>
+                Book Appointment
+              </Button>
+            </div>
             <button
               type="button"
               onClick={() => setMenuOpen(true)}

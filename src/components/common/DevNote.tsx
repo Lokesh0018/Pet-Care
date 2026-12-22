@@ -5,7 +5,7 @@ import { cn } from '@/lib/cn';
 export function DevNote({ children, className }: { children: ReactNode; className?: string }) {
   if (!import.meta.env.DEV) return null;
   return (
-    <p className={cn('rounded-xl border border-dashed border-honey bg-honey/10 px-3 py-2 text-xs text-charcoal', className)}>
+    <p className={cn('rounded-xl border border-dashed border-honey bg-[#fff4d6] px-3 py-2 text-xs text-charcoal', className)}>
       <strong className="font-semibold">Dev note:</strong> {children}
     </p>
   );

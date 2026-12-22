@@ -47,7 +47,7 @@ export function MobileDrawer({ open, onClose }: { open: boolean; onClose: () => 
         aria-label="Menu"
         tabIndex={-1}
         data-lenis-prevent
-        className="absolute inset-y-0 right-0 flex w-full max-w-sm flex-col overflow-y-auto bg-cream px-6 pb-8 pt-5 outline-none"
+        className="absolute inset-y-0 right-0 flex w-full max-w-sm flex-col overflow-y-auto overflow-x-hidden bg-cream px-6 pb-8 pt-5 outline-none"
       >
         <PawDecor className="-bottom-6 -right-8 h-48 w-48 text-sage" rotate={-20} />
         <div className="flex items-center justify-between" data-drawer-item>

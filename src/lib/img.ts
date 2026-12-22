@@ -8,6 +8,7 @@ export function imgUrl(asset: ImageAsset, w: number, h?: number, q = 72): string
   const params = new URLSearchParams({ w: String(w), q: String(q), auto: 'format', fit: 'crop' });
   if (h) params.set('h', String(h));
   if (asset.focus && asset.focus !== 'center') params.set('crop', asset.focus);
+  if (asset.params) new URLSearchParams(asset.params).forEach((v, k) => params.set(k, v));
   return `${UNSPLASH}${asset.src}?${params.toString()}`;
 }
 

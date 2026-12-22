@@ -2,7 +2,19 @@
  * Business configuration — the single source of truth for brand and contact details.
  * Leave a field empty ('') to hide it everywhere. Never put invented details here.
  */
-export const site = {
+export interface SiteConfig {
+  name: string;
+  tagline: string;
+  description: string;
+  url: string;
+  locale: string;
+  currency: string;
+  contact: { phone: string; email: string; address: string; city: string; whatsapp: string; hours: { days: string; time: string }[] };
+  social: { instagram: string; facebook: string; youtube: string; x: string };
+  storyVideoUrl: string;
+}
+
+export const site: SiteConfig = {
   name: 'PawCare',
   tagline: 'Care. Love. Always.',
   description:
@@ -19,7 +31,7 @@ export const site = {
     city: '',
     /** Digits only with country code, e.g. '919876543210'. Empty hides the WhatsApp button. */
     whatsapp: '',
-    hours: [] as { days: string; time: string }[],
+    hours: [], // e.g. [{ days: 'Mon–Sat', time: '9:00 am – 7:00 pm' }]
   },
 
   social: {
@@ -31,7 +43,7 @@ export const site = {
 
   /** Optional brand story video (YouTube/Vimeo/MP4 URL). Empty → "Our Story" scrolls to About. */
   storyVideoUrl: '',
-} as const;
+};
 
 export const hasContact = () =>
   Boolean(site.contact.phone || site.contact.email || site.contact.address);

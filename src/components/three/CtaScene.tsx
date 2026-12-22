@@ -57,10 +57,10 @@ function Content({ compact, still }: { compact: boolean; still: boolean }) {
   return (
     <Rig>
       <RisingBubbles count={compact ? 7 : 14} m={m} still={still} />
-      <Float at={[-0.42, 0.28, 0]} scale={0.5} still={still} tilt={[0.4, 0.3, -0.4]}><Paw material={m.sage} /></Float>
-      <Float at={[0.08, -0.32, 0.5]} scale={0.42} still={still} delay={0.3}><Heart material={m.coral} /></Float>
+      <Float at={compact ? [0.36, 0.02, 0] : [-0.42, 0.28, 0]} scale={compact ? 0.4 : 0.5} still={still} spin={0} tilt={[0.4, 0.3, -0.4]}><Paw material={m.sage} /></Float>
+      <Float at={compact ? [-0.34, -0.44, 0.5] : [0.08, -0.32, 0.5]} scale={0.42} still={still} delay={0.3}><Heart material={m.coral} /></Float>
       {!compact && (
-        <Float at={[-0.06, 0.34, -1]} scale={0.36} still={still} delay={0.5} tilt={[0.2, -0.3, 0.5]}><Paw material={m.honey} /></Float>
+        <Float at={[-0.06, 0.34, -1]} scale={0.36} still={still} delay={0.5} spin={0} tilt={[0.2, -0.3, 0.5]}><Paw material={m.honey} /></Float>
       )}
     </Rig>
   );

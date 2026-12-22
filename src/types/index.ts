@@ -5,7 +5,9 @@ export interface ImageAsset {
   src: string;
   alt: string;
   /** Focal point hint for cropping */
-  focus?: 'center' | 'faces' | 'entropy';
+  focus?: 'center' | 'faces' | 'entropy' | 'bottom' | 'top';
+  /** Extra CDN params, e.g. a focal-point crop: 'crop=focalpoint&fp-y=0.6&fp-z=1.2' */
+  params?: string;
 }
 
 export interface Service {

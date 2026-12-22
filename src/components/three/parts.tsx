@@ -161,7 +161,8 @@ export function Float({ children, at, scale = 1, speed = 0.8, amp = 0.18, spin =
     const appear = Math.min(1, Math.max(0, (t - delay) / 1.1));
     g.scale.setScalar(scale * easeOutBack(appear));
     g.position.set(base.x + Math.cos(t * speed * 0.6 + phase) * amp * 0.4, base.y + Math.sin(t * speed + phase) * amp, base.z);
-    g.rotation.y += delta * spin;
+    if (spin) g.rotation.y += delta * spin;
+    else g.rotation.y = tilt[1] + Math.sin(t * speed * 0.5 + phase) * 0.5; // sway, keep the face toward camera
     g.rotation.x = tilt[0] + Math.sin(t * speed * 0.7 + phase) * 0.25;
     g.rotation.z = tilt[2] + Math.cos(t * speed * 0.5 + phase) * 0.15;
   });

@@ -19,12 +19,12 @@
     "resolveJsonModule": true,
     "allowImportingTsExtensions": false,
     "types": [
-      "vite/client"
+      "vite/client",
+      "node"
     ],
-    "baseUrl": ".",
     "paths": {
       "@/*": [
-        "src/*"
+        "./src/*"
       ]
     }
   },

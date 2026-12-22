@@ -1,5 +1,5 @@
 import { Suspense, useEffect, useLayoutEffect, useRef } from 'react';
-import { Outlet, ScrollRestoration, useLocation } from 'react-router-dom';
+import { Outlet, useLocation } from 'react-router-dom';
 import { ScrollTrigger, prefersReducedMotion } from '@/animations/gsapConfig';
 import { playPageEnter } from '@/animations/pageTransitions';
 import { scrollToTarget, startSmoothScroll } from '@/animations/smoothScroll';
@@ -74,7 +74,6 @@ export function RootLayout() {
       >
         <PawMark className="h-14 w-14 text-sage" />
       </div>
-      <ScrollRestoration />
     </>
   );
 }
