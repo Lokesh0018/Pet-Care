@@ -11,6 +11,7 @@ import { BookingCta } from '@/components/booking/BookingCta';
 import { BookingSection } from '@/components/booking/BookingSection';
 import { ContactSection } from '@/components/contact/ContactSection';
 import { StructuredData } from '@/components/common/StructuredData';
+import { ScrollPawTrail } from '@/components/common/ScrollPawTrail';
 
 /** The whole site: one page, every section top to bottom */
 export default function Home() {
@@ -18,6 +19,7 @@ export default function Home() {
   return (
     <>
       <StructuredData />
+      <ScrollPawTrail />
       <CinematicPetHero />
       <Hero />
       <ServicesSection />

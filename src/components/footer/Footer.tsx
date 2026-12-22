@@ -1,5 +1,5 @@
 import { useRef, type ReactNode } from 'react';
-import { ArrowUp, Clock, Mail, MapPin, Phone } from 'lucide-react';
+import { ArrowUp, ArrowUpRight, Clock, Mail, MapPin, Phone } from 'lucide-react';
 import { hasContact, site } from '@/config/site';
 import { navItems, sectionHref } from '@/data/navigation';
 import { services } from '@/data/services';
@@ -115,9 +115,30 @@ export function Footer() {
 
         {/* Bottom bar = the ground the pets walk on */}
         <div className="relative bg-[#1d130b]">
-          <div className="container-x flex flex-col items-center justify-between gap-3 py-4 text-xs text-wheat/70 sm:flex-row">
+          <div className="container-x flex flex-col items-center justify-between gap-2 py-4 text-xs text-wheat/70 sm:flex-row sm:gap-4">
             <p>© {new Date().getFullYear()} {site.name}. All rights reserved.</p>
-            <p className="hidden items-center gap-1.5 md:flex">Made with care for pets <PawMark className="h-3.5 w-3.5 text-honey" /></p>
+            <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1">
+              <p className="hidden items-center gap-1.5 lg:inline-flex">
+                Made with care for pets <PawMark className="h-3.5 w-3.5 text-honey" />
+              </p>
+              <span aria-hidden="true" className="hidden h-1 w-1 rounded-full bg-honey/50 lg:inline-block" />
+              <p className="inline-flex items-center gap-1">
+                <span>Developed by</span>
+                <a
+                  href="https://shmtechnologies.com"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="group/dev inline-flex min-h-11 items-center gap-1 whitespace-nowrap rounded-md px-0.5 font-display font-medium text-wheat/90 underline decoration-wheat/25 underline-offset-4 transition-colors duration-200 hover:text-cream hover:decoration-honey"
+                >
+                  SHM Technologies
+                  <ArrowUpRight
+                    className="h-3.5 w-3.5 shrink-0 text-honey/75 transition-all duration-200 group-hover/dev:-translate-y-0.5 group-hover/dev:translate-x-0.5 group-hover/dev:text-honey"
+                    aria-hidden="true"
+                  />
+                  <span className="sr-only"> (opens in a new tab)</span>
+                </a>
+              </p>
+            </div>
             <a
               href="#top"
               className="group inline-flex min-h-11 items-center gap-2 rounded-full border border-white/10 py-1.5 pl-4 pr-1.5 text-sm font-semibold text-cream transition-colors duration-200 hover:border-honey/60 hover:bg-white/5"
