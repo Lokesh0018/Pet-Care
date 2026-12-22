@@ -77,36 +77,66 @@
 
 @keyframes spin { to { transform: rotate(360deg) } }
 
-/* Footer pets */
-@keyframes paw-step { 0% { opacity: 0; scale: 0.5 } 6% { opacity: 1; scale: 1 } 42% { opacity: 1 } 62%, 100% { opacity: 0 } }
-@media (prefers-reduced-motion: no-preference) { .paw-step { animation: paw-step 9s ease-out infinite both; } }
+/* ---------- Footer: pets & night scene ---------- */
+/* Peeking pets */
 @keyframes pet-blink { 0%, 90%, 100% { scale: 1 1 } 93% { scale: 1 0.1 } 96% { scale: 1 1 } }
 @keyframes pet-ear { 0%, 78%, 100% { rotate: 0deg } 83% { rotate: -9deg } 88% { rotate: 5deg } 92% { rotate: 0deg } }
 @keyframes pet-wag { 0%, 100% { rotate: -14deg } 50% { rotate: 16deg } }
 @keyframes pet-curl { 0%, 100% { rotate: 0deg } 50% { rotate: 10deg } }
 @keyframes pet-pant { 0%, 100% { scale: 1 1 } 50% { scale: 1 1.2 } }
-.pet-blink, .pet-ear-l, .pet-ear-r, .pet-tail-wag, .pet-tail-curl, .pet-tongue { transform-box: fill-box; }
+@keyframes whisker { 0%, 86%, 100% { rotate: 0deg } 90% { rotate: -4deg } 94% { rotate: 3deg } }
+.pet-blink, .pet-ear-l, .pet-ear-r, .pet-tail-wag, .pet-tail-curl, .pet-tongue, .pet-whiskers { transform-box: fill-box; }
 .pet-blink { transform-origin: center; animation: pet-blink 5.5s infinite var(--d, 0s); }
 .pet-ear-l { transform-origin: 70% 10%; animation: pet-ear 6s ease-in-out infinite calc(var(--d, 0s) + 1.5s); }
 .pet-ear-r { transform-origin: 30% 10%; animation: pet-ear 6s ease-in-out infinite calc(var(--d, 0s) + 3.6s); }
 .pet-tail-wag { transform-origin: 0% 100%; animation: pet-wag 0.7s ease-in-out infinite; }
 .pet-tail-curl { transform-origin: 100% 100%; animation: pet-curl 3.2s ease-in-out infinite; }
 .pet-tongue { transform-origin: top center; animation: pet-pant 0.9s ease-in-out infinite; }
-/* Walkers */
-@keyframes walk-x { from { transform: translateX(-160px) } to { transform: translateX(100%) } }
-@keyframes leg-swing { 0%, 100% { rotate: 22deg } 50% { rotate: -22deg } }
+.pet-whiskers { transform-origin: 50% 50%; animation: whisker 4.5s ease-in-out infinite 1s; }
+/* Petting: happy eyes, blush, raised brows, faster tails */
+.eyes-open, .eyes-happy, .pet-blush { transition: opacity 0.18s ease; }
+.pet-brows { transition: translate 0.25s ease; }
+.eyes-happy, .pet-blush { opacity: 0; }
+.pet-happy .eyes-open { opacity: 0; }
+.pet-happy .eyes-happy { opacity: 1; }
+.pet-happy .pet-blush { opacity: 0.55; }
+.pet-happy .pet-brows { translate: 0 -3px; }
+.pet-happy .pet-tail-wag { animation-duration: 0.24s; }
+.pet-happy .pet-tail-curl { animation-duration: 0.9s; }
+@keyframes bubble-pop { 0% { opacity: 0; scale: 0.4 } 60% { opacity: 1; scale: 1.08 } 100% { opacity: 1; scale: 1 } }
+.bubble-pop { animation: bubble-pop 0.45s ease-out both; }
+
+/* Walkers (legs swing in diagonal pairs; --step sets the gait speed) */
+@keyframes leg-swing { 0%, 100% { rotate: 24deg } 50% { rotate: -24deg } }
 @keyframes walk-bob { 0%, 100% { translate: 0 0 } 50% { translate: 0 -2px } }
 .leg-a, .leg-b, .pet-tail-side, .pet-tail-sway, .pet-ear-side { transform-box: fill-box; }
-.leg-a, .leg-b { transform-origin: 50% 8%; animation: leg-swing 0.56s ease-in-out infinite; }
-.leg-b { animation-delay: -0.28s; }
-.walk-bob { animation: walk-bob 0.28s ease-in-out infinite; }
-.pet-tail-side { transform-origin: 100% 100%; animation: pet-wag 0.6s ease-in-out infinite; }
+.leg-a, .leg-b { transform-origin: 50% 6%; animation: leg-swing var(--step, 0.56s) ease-in-out infinite; }
+.leg-b { animation-delay: calc(var(--step, 0.56s) / -2); }
+.walk-bob { animation: walk-bob calc(var(--step, 0.56s) / 2) ease-in-out infinite; }
+.is-still .leg-a, .is-still .leg-b, .is-still .walk-bob { animation: none; }
+.pet-tail-side { transform-origin: 100% 100%; animation: pet-wag 0.5s ease-in-out infinite; }
 .pet-tail-sway { transform-origin: 100% 100%; animation: pet-curl 2.4s ease-in-out infinite; }
-.pet-ear-side { transform-origin: 50% 0%; animation: pet-curl 0.56s ease-in-out infinite; }
-@media (prefers-reduced-motion: no-preference) {
-  .walker { animation: walk-x var(--walk, 24s) linear infinite var(--walk-delay, 0s) both; }
-  .walker-rev { animation-direction: reverse; }
-}
+.pet-ear-side { transform-origin: 50% 0%; animation: pet-curl var(--step, 0.56s) ease-in-out infinite; }
+
+/* Night sky & scene */
+@keyframes twinkle { 0%, 100% { opacity: var(--o, 0.5); scale: 1 } 50% { opacity: 0.08; scale: 0.5 } }
+.star { opacity: var(--o, 0.5); animation: twinkle var(--t, 4s) ease-in-out infinite var(--d, 0s); }
+@keyframes shooting { 0%, 86% { opacity: 0; translate: 0 0 } 88% { opacity: 1 } 100% { opacity: 0; translate: 320px 116px } }
+.shooting-star { opacity: 0; animation: shooting 12s ease-in infinite 4s; }
+@keyframes firefly { 0%, 100% { translate: 0 0; opacity: 0.9 } 25% { translate: 14px -12px; opacity: 0.25 } 50% { translate: -6px -26px; opacity: 1 } 75% { translate: -16px -8px; opacity: 0.3 } }
+.firefly { animation: firefly var(--t, 8s) ease-in-out infinite var(--d, 0s); }
+@keyframes sway { 0%, 100% { rotate: -1.6deg } 50% { rotate: 1.6deg } }
+.sway { transform-box: fill-box; transform-origin: 50% 100%; animation: sway var(--t, 5s) ease-in-out infinite var(--d, 0s); }
+@keyframes flutter { 0%, 100% { scale: 1 1 } 50% { scale: 0.2 1 } }
+.wing-l, .wing-r { transform-box: fill-box; animation: flutter 0.28s ease-in-out infinite; }
+.wing-l { transform-origin: 100% 50%; }
+.wing-r { transform-origin: 0% 50%; }
+@keyframes flit { 0%, 100% { translate: 0 0 } 20% { translate: 34px -16px } 40% { translate: 66px 2px } 60% { translate: 40px 18px } 80% { translate: 10px 4px } }
+.flit { animation: flit 10s ease-in-out infinite; }
+@keyframes zzz { 0% { opacity: 0; translate: 0 0; scale: 0.6 } 30% { opacity: 0.85 } 100% { opacity: 0; translate: 16px -30px; scale: 1.25 } }
+.zzz { opacity: 0; animation: zzz 3.6s ease-out infinite var(--d, 0s); }
+/* Freeze every loop while the footer is off screen */
+.scene-paused, .scene-paused * { animation-play-state: paused !important; }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; transition-duration: 0.001ms !important; scroll-behavior: auto !important; }
