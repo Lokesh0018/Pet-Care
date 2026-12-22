@@ -23,6 +23,10 @@ const FRONT = 0.7;
 const HEAD = 4;
 /** Scrolling given to each pixel walked, so a sweep across the page is stamped step by step, not all at once */
 const LAG = 0.3;
+/** Opacity of a print that lies under a line of text: still there, but never in the way of reading */
+const FAINT = 0.12;
+
+interface Box { l: number; t: number; r: number; b: number }
 
 /** Relative luminance (0–1) of a computed rgb() colour; transparent counts as the cream page */
 function isDark(color: string) {
@@ -168,6 +172,54 @@ export function ScrollPawTrail() {
         return hit;
       };
       const sectionAt = (y: number) => ranges.find((r) => y >= r.top && y < r.bottom) ?? ranges[ranges.length - 1];
+      const left0 = main.getBoundingClientRect().left;
+
+      // Boxes in trail coordinates where an element is laid out, leaving out any transform still on it or
+      // its parents (reveal animations park content off its place until it scrolls in)
+      const moved = new Map<Element, { dx: number; dy: number }>();
+      const shiftOf = (e: HTMLElement) => {
+        let s = moved.get(e);
+        if (!s) {
+          let x = 0;
+          let yy = 0;
+          for (let n: HTMLElement | null = e; n; n = n.offsetParent as HTMLElement | null) {
+            x += n.offsetLeft;
+            yy += n.offsetTop;
+          }
+          const r = e.getBoundingClientRect();
+          s = { dx: r.left + window.scrollX - x, dy: r.top + sy - yy };
+          moved.set(e, s);
+        }
+        return s;
+      };
+      const boxOf = (r: DOMRect, host: HTMLElement): Box => {
+        const s = shiftOf(host);
+        return { l: r.left - left0 - s.dx, t: r.top + sy - base - s.dy, r: r.right - left0 - s.dx, b: r.bottom + sy - base - s.dy };
+      };
+      // Frosted-glass panels blur whatever is behind them into smudges, so they hide the trail like a solid card
+      const glass = Array.from(main.querySelectorAll<HTMLElement>(':scope > section [class*="backdrop-blur"]')).map((g) => boxOf(g.getBoundingClientRect(), g));
+      // Every line of readable text, bucketed by height on the page
+      const BUCKET = 120;
+      const lines = new Map<number, Box[]>();
+      const range = document.createRange();
+      secs.slice(1).forEach((s) => {
+        const walk = document.createTreeWalker(s, NodeFilter.SHOW_TEXT);
+        for (let n = walk.nextNode(); n; n = walk.nextNode()) {
+          const host = n.parentElement;
+          if (!host || !n.nodeValue?.trim() || host.closest('[aria-hidden="true"], svg, .paw-trail')) continue;
+          range.selectNodeContents(n);
+          for (const r of Array.from(range.getClientRects())) {
+            if (!r.width || !r.height) continue;
+            const b = boxOf(r, host);
+            for (let k = Math.floor(b.t / BUCKET); k <= Math.floor(b.b / BUCKET); k++) {
+              if (!lines.has(k)) lines.set(k, []);
+              lines.get(k)!.push(b);
+            }
+          }
+        }
+      });
+      const hits = (list: Box[] | undefined, x: number, y: number, pad: number) =>
+        !!list?.some((b) => x > b.l - pad && x < b.r + pad && y > b.t - pad && y < b.b + pad);
 
       const rnd = seeded(1207);
       const narrow = W < 640;
@@ -263,8 +315,10 @@ export function ScrollPawTrail() {
       const html = new Map<Element, { host: HTMLElement; after: Element | null; parts: string[]; idx: number[] }>();
       const order: [Element, number][] = [];
       const kept: number[] = [];
-      steps.forEach((p, i) => {
+      steps.forEach((p) => {
         if (p.x - p.s * 0.75 < 0 || p.x + p.s * 0.75 > W || p.y < first.top) return; // (steps past the edge leave no print)
+        if (hits(glass, p.x, p.y, p.s * 0.5)) return; // under frosted glass: hidden, as under any card
+        const faint = hits(lines.get(Math.floor(p.y / BUCKET)), p.x, p.y, p.s * 0.45);
         const r = sectionAt(p.y);
         const wi = waveAt(p.x, p.y);
         const wave = wi >= 0 && waves[wi].el.parentElement === r.el ? waves[wi] : null;
@@ -281,9 +335,8 @@ export function ScrollPawTrail() {
           if (w.bottom ? p.y > cy : p.y < cy) dark = w.dark;
         }
         order.push([key, slot.parts.length]);
-        slot.parts.push(`<span class="paw-print${dark ? ' is-dark' : ''}" style="left:${(p.x - p.s / 2).toFixed(1)}px;top:${top.toFixed(1)}px;width:${p.s.toFixed(1)}px;height:${p.s.toFixed(1)}px;rotate:${p.rot.toFixed(1)}deg"></span>`);
+        slot.parts.push(`<span class="paw-print${dark ? ' is-dark' : ''}" style="${faint ? `--o:${FAINT};` : ''}left:${(p.x - p.s / 2).toFixed(1)}px;top:${top.toFixed(1)}px;width:${p.s.toFixed(1)}px;height:${p.s.toFixed(1)}px;rotate:${p.rot.toFixed(1)}deg"></span>`);
         kept.push(p.k);
-        void i;
       });
 
       const made = new Map<Element, HTMLElement[]>();
