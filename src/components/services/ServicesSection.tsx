@@ -9,6 +9,9 @@ import { useReducedMotion } from '@/hooks/useMediaQuery';
 import { revealLines, revealUp, replay } from '@/animations/scrollAnimations';
 import { sectionHref } from '@/data/navigation';
 import { requestBooking } from '@/lib/bookingIntent';
+import { scrollToTarget } from '@/animations/smoothScroll';
+import { useAutoAdvance } from '@/hooks/useAutoAdvance';
+import { AutoProgress, AutoToggle } from '@/components/common/AutoProgress';
 import { SectionHeading } from '@/components/common/SectionHeading';
 import { Button } from '@/components/common/Button';
 import { Img } from '@/components/common/Img';
@@ -17,10 +20,20 @@ import { cn } from '@/lib/cn';
 import { BeforeAfter } from './BeforeAfter';
 
 const pad = (n: number) => String(n).padStart(2, '0');
+/** How long each service stays up while the tabs rotate on their own */
+const ROTATE_MS = 6000;
+
+/** Phone tab tiles sit three to a row on a 6-column grid; a short last row stretches to fill the width */
+const lastRowSpan = (i: number) => {
+  const rest = services.length % 3;
+  if (!rest || i < services.length - rest) return 'col-span-2';
+  return rest === 2 ? 'col-span-3' : 'col-span-6';
+};
 
 export function ServicesSection() {
   const root = useRef<HTMLElement>(null);
   const showcase = useRef<HTMLDivElement>(null);
+  const stage = useRef<HTMLElement>(null);
   const tabs = useRef<(HTMLButtonElement | null)[]>([]);
   const [index, setIndex] = useState(0);
   const seen = useInView(showcase, '0px', true);
@@ -29,6 +42,8 @@ export function ServicesSection() {
   const s = services[index];
   const Icon = s.icon;
   const isStore = s.slug === 'store';
+  const auto = useAutoAdvance(root);
+  const autoStop = auto.stop;
 
   // Section entrance
   useGsap(root, (c) => {
@@ -56,7 +71,7 @@ export function ServicesSection() {
     const select = (hash: string) => {
       const m = hash.match(/#service-([\w-]+)$/);
       const i = m ? services.findIndex((x) => x.slug === m[1]) : -1;
-      if (i >= 0) setIndex(i);
+      if (i >= 0) { setIndex(i); autoStop(); } // the visitor asked for this one: keep it up
     };
     select(window.location.hash);
     const onClick = (e: MouseEvent) => {
@@ -78,11 +93,20 @@ export function ServicesSection() {
     if (focus) tabs.current[n]?.focus();
   };
 
+  // Card arrows: below lg the photo sits above the card, so bring it back into view if it has scrolled off
+  const step = (delta: number) => {
+    auto.stop();
+    go(index + delta);
+    const el = stage.current;
+    if (el && window.matchMedia('(max-width: 1023px)').matches && el.getBoundingClientRect().top < 72) scrollToTarget(el, reduced);
+  };
+
   // Roving focus for the tab list (WAI-ARIA tabs pattern)
   const onTabKey = (e: KeyboardEvent<HTMLButtonElement>) => {
     const map: Record<string, number> = { ArrowRight: index + 1, ArrowLeft: index - 1, Home: 0, End: services.length - 1 };
     if (!(e.key in map)) return;
     e.preventDefault();
+    auto.stop();
     go(map[e.key], true);
   };
 
@@ -102,9 +126,14 @@ export function ServicesSection() {
           {services.map((x) => <span key={x.slug} id={`service-${x.slug}`} className="absolute top-0 scroll-mt-28" aria-hidden="true" />)}
         </div>
 
-        {/* Service tabs */}
-        <div className="-mx-5 mt-12 overflow-x-auto px-5 pb-2 [scrollbar-width:none] sm:mx-0 sm:px-0 [&::-webkit-scrollbar]:hidden">
-          <div data-tabs role="tablist" aria-label="Services" className="mx-auto flex w-max gap-2 rounded-full border border-wheat-deep/60 bg-white/70 p-1.5 shadow-[var(--shadow-soft)] backdrop-blur">
+        {/* Service tabs: a 3×2 grid of tiles on phones so every service is in view, a pill row from sm up */}
+        <div className="mt-10 sm:-mx-8 sm:mt-12 sm:overflow-x-auto sm:px-8 sm:pb-2 lg:mx-0 lg:px-0 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+          <div
+            data-tabs
+            role="tablist"
+            aria-label="Services"
+            className="grid grid-cols-6 gap-1.5 rounded-[1.75rem] border border-wheat-deep/60 bg-white/70 p-1.5 shadow-[var(--shadow-soft)] backdrop-blur sm:mx-auto sm:flex sm:w-max sm:gap-2 sm:rounded-full"
+          >
             {services.map((x, i) => {
               const TabIcon = x.icon;
               const on = i === index;
@@ -118,15 +147,21 @@ export function ServicesSection() {
                   aria-selected={on}
                   aria-controls="svc-panel"
                   tabIndex={on ? 0 : -1}
-                  onClick={() => go(i)}
+                  onClick={() => { auto.stop(); go(i); }}
                   onKeyDown={onTabKey}
                   className={cn(
-                    'inline-flex h-11 cursor-pointer items-center gap-2 whitespace-nowrap rounded-full px-4 font-display text-sm font-semibold transition-colors duration-300',
+                    'relative flex h-[4.25rem] cursor-pointer flex-col overflow-hidden items-center justify-center gap-1.5 whitespace-nowrap rounded-[1.25rem] px-2 font-display text-[0.8rem] font-semibold transition-colors duration-300',
+                    lastRowSpan(i),
+                    'sm:h-11 sm:flex-row sm:gap-2 sm:rounded-full sm:px-4 sm:text-sm',
                     on ? 'bg-walnut text-cream shadow-[var(--shadow-soft)]' : 'text-charcoal hover:bg-wheat hover:text-walnut',
                   )}
                 >
-                  <TabIcon className="h-4 w-4" aria-hidden="true" />
-                  {x.title.replace(/^Pet /, '')}
+                  <TabIcon className="h-5 w-5 sm:h-4 sm:w-4" aria-hidden="true" />
+                  <span className="sm:hidden">{x.title.replace(/^Pet /, '').replace(/ Care$/, '')}</span>
+                  <span className="hidden sm:inline">{x.title.replace(/^Pet /, '')}</span>
+                  {on && (
+                    <AutoProgress key={index} enabled={auto.enabled} running={auto.running} duration={ROTATE_MS} onDone={() => go(index + 1)} className="inset-x-4 bottom-1.5 h-[3px] rounded-full bg-honey sm:inset-x-5 sm:bottom-1" />
+                  )}
                 </button>
               );
             })}
@@ -134,8 +169,8 @@ export function ServicesSection() {
         </div>
 
         {/* Showcase */}
-        <div ref={showcase} id="svc-panel" role="tabpanel" aria-labelledby={`svc-tab-${s.slug}`} className="mt-8 grid items-start gap-6 lg:grid-cols-[1.35fr_1fr] lg:gap-8">
-          <figure data-stage className="relative">
+        <div ref={showcase} id="svc-panel" role="tabpanel" aria-labelledby={`svc-tab-${s.slug}`} className="mt-6 grid items-start gap-5 sm:mt-8 sm:gap-6 lg:grid-cols-[1.35fr_1fr] lg:gap-8">
+          <figure ref={stage} data-stage className="relative">
             {s.compare ? (
               <BeforeAfter
                 key={s.slug}
@@ -160,16 +195,21 @@ export function ServicesSection() {
             )}
           </figure>
 
-          <div data-details className="relative flex flex-col rounded-[var(--radius-card)] bg-white p-7 shadow-[var(--shadow-soft)] sm:p-9">
+          <div data-details className="relative flex flex-col rounded-[var(--radius-card)] bg-white p-6 shadow-[var(--shadow-soft)] sm:p-9">
             <div data-swap className="flex items-center justify-between">
-              <span className="grid h-14 w-14 place-items-center rounded-2xl bg-wheat text-walnut">
-                <Icon className="h-7 w-7" aria-hidden="true" />
+              <span className="grid h-12 w-12 place-items-center rounded-2xl bg-wheat text-walnut sm:h-14 sm:w-14">
+                <Icon className="h-6 w-6 sm:h-7 sm:w-7" aria-hidden="true" />
               </span>
-              <span className="font-display text-sm font-semibold tracking-widest text-muted" aria-hidden="true">
-                <span className="text-walnut">{pad(index + 1)}</span> / {pad(services.length)}
+              <span className="flex items-center gap-2">
+                <span className="font-display text-sm font-semibold tracking-widest text-muted" aria-hidden="true">
+                  <span className="text-walnut">{pad(index + 1)}</span> / {pad(services.length)}
+                </span>
+                {auto.available && services.length > 1 && (
+                  <AutoToggle stopped={auto.stopped} onToggle={auto.toggle} what="service" className="-mr-2 text-walnut hover:bg-wheat" />
+                )}
               </span>
             </div>
-            <h3 data-swap className="mt-6 text-[1.75rem] font-bold leading-tight sm:text-3xl">{s.title}</h3>
+            <h3 data-swap className="mt-5 text-[1.6rem] sm:mt-6 sm:text-[1.75rem] font-bold leading-tight sm:text-3xl">{s.title}</h3>
             <p data-swap className="mt-3 text-pretty text-muted">{s.description}</p>
 
             <div data-swap className="mt-6">
@@ -186,19 +226,19 @@ export function ServicesSection() {
               </ul>
             </div>
 
-            <div data-swap className="mt-auto flex flex-wrap items-center justify-between gap-4 pt-8">
+            <div data-swap className="mt-auto flex items-center gap-2 pt-7 sm:flex-wrap sm:justify-between sm:gap-4 sm:pt-8">
               {isStore ? (
-                <Button href={sectionHref('shop')}>Browse products</Button>
+                <Button href={sectionHref('shop')} className="min-w-0 flex-1 whitespace-nowrap sm:flex-none max-sm:px-4 max-sm:text-[0.9rem]">Browse products</Button>
               ) : (
-                <Button href={sectionHref('book')} onClick={() => requestBooking({ service: s.slug })}>
+                <Button href={sectionHref('book')} onClick={() => requestBooking({ service: s.slug })} className="min-w-0 flex-1 whitespace-nowrap sm:flex-none max-sm:px-4 max-sm:text-[0.9rem]">
                   Book {s.title.replace(/^Pet /, '').toLowerCase()}
                 </Button>
               )}
-              <div className="flex gap-2">
-                <button type="button" onClick={() => go(index - 1)} aria-label="Previous service" className="grid h-12 w-12 cursor-pointer place-items-center rounded-full border border-wheat-deep text-walnut transition-colors hover:bg-wheat">
+              <div className="flex shrink-0 gap-2">
+                <button type="button" onClick={() => step(-1)} aria-label="Previous service" className="grid h-12 w-12 cursor-pointer place-items-center rounded-full border border-wheat-deep text-walnut transition-colors hover:bg-wheat">
                   <ArrowLeft className="h-5 w-5" aria-hidden="true" />
                 </button>
-                <button type="button" onClick={() => go(index + 1)} aria-label="Next service" className="grid h-12 w-12 cursor-pointer place-items-center rounded-full bg-walnut text-cream transition-colors hover:bg-espresso">
+                <button type="button" onClick={() => step(1)} aria-label="Next service" className="grid h-12 w-12 cursor-pointer place-items-center rounded-full bg-walnut text-cream transition-colors hover:bg-espresso">
                   <ArrowRight className="h-5 w-5" aria-hidden="true" />
                 </button>
               </div>

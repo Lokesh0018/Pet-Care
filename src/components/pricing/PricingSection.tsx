@@ -1,4 +1,4 @@
-import { useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { SectionWave } from '@/components/common/SectionWave';
 import { Check, Info, MessageCircleQuestion, Minus } from 'lucide-react';
 import { allPlanFeatures, plans } from '@/data/pricing';
@@ -16,7 +16,37 @@ import { PawMark } from '@/components/common/PawMark';
 
 export function PricingSection() {
   const root = useRef<HTMLElement>(null);
+  const list = useRef<HTMLUListElement>(null);
   const anyPlaceholder = plans.some((p) => p.isPlaceholder);
+  const featuredIndex = Math.max(0, plans.findIndex((p) => p.recommended));
+  const [active, setActive] = useState(featuredIndex);
+
+  // Below lg the plans sit in a swipeable row: `true` while it actually scrolls sideways
+  const isRow = () => !!list.current && list.current.scrollWidth > list.current.clientWidth + 1;
+  const scrollToPlan = (i: number, instant = false) => {
+    const ul = list.current;
+    const li = ul?.children[i] as HTMLElement | undefined;
+    if (!ul || !li || !isRow()) return;
+    ul.scrollTo({ left: li.offsetLeft - (ul.clientWidth - li.offsetWidth) / 2, behavior: instant ? 'auto' : 'smooth' });
+  };
+  // Open on the most popular plan
+  useEffect(() => {
+    scrollToPlan(featuredIndex, true);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  const onRowScroll = () => {
+    const ul = list.current;
+    if (!ul || !isRow()) return;
+    const mid = ul.scrollLeft + ul.clientWidth / 2;
+    let best = 0;
+    let dist = Infinity;
+    Array.from(ul.children).forEach((li, i) => {
+      const el = li as HTMLElement;
+      const d = Math.abs(el.offsetLeft + el.offsetWidth / 2 - mid);
+      if (d < dist) { dist = d; best = i; }
+    });
+    setActive(best);
+  };
 
   useGsap(root, (c) => {
     if (c.reduced) return;
@@ -52,7 +82,7 @@ export function PricingSection() {
   return (
     <section ref={root} id="pricing" className="section relative isolate overflow-hidden bg-espresso text-cream" aria-labelledby="pricing-title">
       {/* Warm glows */}
-      <div aria-hidden="true" className="pointer-events-none absolute -top-40 left-1/2 -z-10 h-[520px] w-[900px] -translate-x-1/2 rounded-full bg-walnut/60 blur-3xl [mask-image:linear-gradient(to_bottom,transparent_31%,black_62%)]" />
+      <div aria-hidden="true" className="pointer-events-none absolute -top-40 left-1/2 -z-10 h-[520px] w-[900px] -translate-x-1/2 rounded-full bg-walnut/60 blur-3xl [mask-image:linear-gradient(to_bottom,transparent_31%,black_62%,black_78%,transparent)]" />
       <div aria-hidden="true" className="pointer-events-none absolute -bottom-40 -right-20 -z-10 h-[420px] w-[420px] rounded-full bg-toffee/25 blur-3xl" />
       <PawMark className="pointer-events-none absolute left-[4%] top-24 -z-10 h-24 w-24 -rotate-12 text-white/[0.04]" />
       <PawMark className="pointer-events-none absolute bottom-16 right-[6%] -z-10 h-32 w-32 rotate-12 text-white/[0.04]" />
@@ -83,16 +113,48 @@ export function PricingSection() {
           </div>
         </div>
 
-        {/* Plans */}
-        <ul data-plans className="mx-auto mt-16 grid max-w-lg items-stretch gap-6 lg:mt-20 lg:max-w-none lg:grid-cols-3 lg:gap-7">
+        {/* Phones and tablets: a plan picker with every price at a glance; it steers the swipeable row below */}
+        {plans.length > 1 && (
+          <div role="group" aria-label="Choose a plan" className="mx-auto mt-10 grid max-w-md gap-1.5 rounded-[1.4rem] border border-white/12 bg-white/[0.06] p-1.5 backdrop-blur-sm sm:mt-12 lg:hidden" style={{ gridTemplateColumns: `repeat(${plans.length}, minmax(0, 1fr))` }} data-reveal>
+            {plans.map((plan, i) => {
+              const on = i === active;
+              return (
+                <button
+                  key={plan.id}
+                  type="button"
+                  aria-pressed={on}
+                  onClick={() => { setActive(i); scrollToPlan(i); }}
+                  className={cn(
+                    'flex min-h-14 cursor-pointer flex-col items-center justify-center rounded-2xl px-1 py-2 font-display transition-colors duration-200',
+                    on ? 'bg-cream text-espresso shadow-[var(--shadow-soft)]' : 'text-wheat hover:bg-white/10',
+                  )}
+                >
+                  <span className="text-[0.8rem] font-semibold leading-tight">{plan.name.replace(/ Care$/, '')}</span>
+                  <span className={cn('mt-0.5 text-xs tabular-nums', on ? 'text-walnut' : 'text-wheat/70')}>{formatPrice(plan.price)}</span>
+                </button>
+              );
+            })}
+          </div>
+        )}
+
+        {/* Plans: a swipeable row below lg (one card in view, the next peeking), three columns from lg */}
+        <ul
+          ref={list}
+          data-plans
+          onScroll={onRowScroll}
+          className={cn(
+            '-mx-5 mt-4 flex snap-x snap-mandatory items-stretch gap-4 overflow-x-auto overflow-y-hidden px-5 pb-6 pt-6 [scrollbar-width:none] sm:-mx-8 sm:px-8 [&::-webkit-scrollbar]:hidden',
+            'lg:mx-0 lg:mt-20 lg:grid lg:grid-cols-3 lg:gap-7 lg:overflow-visible lg:p-0',
+          )}
+        >
           {plans.map((plan, i) => {
             const featured = !!plan.recommended;
             return (
-              <li key={plan.id} data-plan className={cn('flex', featured && 'lg:-my-5')}>
+              <li key={plan.id} data-plan className={cn('flex w-[86%] max-w-[26rem] shrink-0 snap-center lg:w-auto lg:max-w-none', featured && 'lg:-my-5')}>
                 <article
                   aria-labelledby={`plan-${plan.id}`}
                   className={cn(
-                    'relative flex w-full flex-col rounded-[var(--radius-card)] p-7 transition-[transform,box-shadow,border-color] duration-300 ease-[var(--ease-out-soft)] lg:p-8',
+                    'relative flex w-full flex-col rounded-[var(--radius-card)] p-6 transition-[transform,box-shadow,border-color] duration-300 ease-[var(--ease-out-soft)] lg:p-8',
                     featured
                       ? 'bg-cream text-charcoal shadow-[0_30px_70px_rgb(0_0_0/0.4)] ring-2 ring-honey lg:py-12'
                       : 'border border-white/12 bg-white/[0.06] text-cream backdrop-blur-sm hover:-translate-y-1.5 hover:border-wheat/40 hover:bg-white/[0.09]',
@@ -110,10 +172,10 @@ export function PricingSection() {
                       <PawMark key={k} className={cn('h-5 w-5', featured ? 'text-walnut' : 'text-honey')} />
                     ))}
                   </div>
-                  <h3 id={`plan-${plan.id}`} className={cn('mt-5 text-2xl font-bold', featured ? 'text-charcoal' : 'text-cream')}>{plan.name}</h3>
+                  <h3 id={`plan-${plan.id}`} className={cn('mt-4 text-2xl sm:mt-5 font-bold', featured ? 'text-charcoal' : 'text-cream')}>{plan.name}</h3>
                   <p className={cn('mt-1 text-sm', featured ? 'text-muted' : 'text-wheat/80')}>{plan.summary}</p>
 
-                  <div className={cn('mt-6 border-y py-5', featured ? 'border-wheat-deep/60' : 'border-white/10')}>
+                  <div className={cn('mt-5 border-y py-4 sm:mt-6 sm:py-5', featured ? 'border-wheat-deep/60' : 'border-white/10')}>
                     <p className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
                       <span className="font-display text-[2.6rem] font-bold leading-none tabular-nums" data-price={plan.price ?? undefined}>
                         {formatPrice(plan.price)}
@@ -128,7 +190,7 @@ export function PricingSection() {
                   </div>
 
                   <p className={cn('mt-6 font-display text-xs font-semibold uppercase tracking-[0.16em]', featured ? 'text-walnut' : 'text-honey')}>What's included</p>
-                  <ul className="mt-4 space-y-3 text-[0.95rem]">
+                  <ul className="mt-4 space-y-2.5 text-[0.95rem] sm:space-y-3">
                     {allPlanFeatures.map((f) => {
                       const has = plan.features.includes(f);
                       return (
@@ -150,7 +212,7 @@ export function PricingSection() {
                     })}
                   </ul>
 
-                  <div className="mt-auto pt-8">
+                  <div className="mt-auto pt-7 sm:pt-8">
                     <Button
                       href={sectionHref('book')}
                       onClick={() => requestBooking({ plan: plan.id })}
@@ -168,7 +230,15 @@ export function PricingSection() {
         </ul>
 
         {/* Notes */}
-        <div className="mt-14 flex flex-col gap-4 lg:mt-16 lg:flex-row lg:items-center lg:justify-between" data-reveal>
+        {plans.length > 1 && (
+          <div aria-hidden="true" className="flex justify-center gap-1.5 lg:hidden">
+            {plans.map((plan, i) => (
+              <span key={plan.id} className={cn('h-1.5 rounded-full transition-all duration-300', i === active ? 'w-6 bg-honey' : 'w-1.5 bg-white/25')} />
+            ))}
+          </div>
+        )}
+
+        <div className="mt-10 flex flex-col gap-4 lg:mt-16 lg:flex-row lg:items-center lg:justify-between" data-reveal>
           {anyPlaceholder && (
             <p className="flex max-w-2xl items-start gap-2.5 text-sm text-wheat/80">
               <Info className="mt-0.5 h-4 w-4 shrink-0 text-honey" aria-hidden="true" />

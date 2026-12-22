@@ -1,10 +1,28 @@
 import { useRef } from 'react';
 import { ScrollTrigger } from '@/animations/gsapConfig';
 import { useGsap } from '@/hooks/useGsap';
+import { waveY } from '@/lib/wave';
 
-interface Sample { x: number; y: number; k: number }
+interface Pt { x: number; y: number }
 
 const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
+
+/** Small seeded random generator (mulberry32): the walk wanders, but the same way on every visit */
+function seeded(seed: number) {
+  return () => {
+    seed = (seed + 0x6d2b79f5) | 0;
+    let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+/** Where prints are stamped, as a fraction of the viewport height from the top */
+const FRONT = 0.7;
+/** How many of the newest prints stay a shade darker, so you can see which way the pet is heading */
+const HEAD = 4;
+/** Scrolling given to each pixel walked, so a sweep across the page is stamped step by step, not all at once */
+const LAG = 0.3;
 
 /** Relative luminance (0–1) of a computed rgb() colour; transparent counts as the cream page */
 function isDark(color: string) {
@@ -14,12 +32,44 @@ function isDark(color: string) {
   return (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255 < 0.35;
 }
 
+/** A smooth line through `pts` (centripetal Catmull-Rom, so no loops or cusps), sampled about every 4px */
+function spline(pts: Pt[]): Pt[] {
+  const out: Pt[] = [pts[0]];
+  const at = (i: number): Pt => {
+    if (i < 0) return { x: 2 * pts[0].x - pts[1].x, y: 2 * pts[0].y - pts[1].y };
+    const n = pts.length - 1;
+    if (i > n) return { x: 2 * pts[n].x - pts[n - 1].x, y: 2 * pts[n].y - pts[n - 1].y };
+    return pts[i];
+  };
+  const knot = (a: Pt, b: Pt) => Math.max(1e-3, Math.sqrt(Math.hypot(b.x - a.x, b.y - a.y)));
+  for (let i = 0; i < pts.length - 1; i++) {
+    const [p0, p1, p2, p3] = [at(i - 1), at(i), at(i + 1), at(i + 2)];
+    const t1 = knot(p0, p1);
+    const t2 = t1 + knot(p1, p2);
+    const t3 = t2 + knot(p2, p3);
+    const n = Math.max(2, Math.ceil(Math.hypot(p2.x - p1.x, p2.y - p1.y) / 4));
+    for (let j = 1; j <= n; j++) {
+      const t = t1 + ((t2 - t1) * j) / n;
+      const mix = (a: Pt, b: Pt, ta: number, tb: number) => {
+        const u = (t - ta) / (tb - ta);
+        return { x: a.x + (b.x - a.x) * u, y: a.y + (b.y - a.y) * u };
+      };
+      const a1 = mix(p0, p1, 0, t1);
+      const a2 = mix(p1, p2, t1, t2);
+      const a3 = mix(p2, p3, t2, t3);
+      out.push(mix(mix(a1, a2, 0, t2), mix(a2, a3, t1, t3), t1, t2));
+    }
+  }
+  return out;
+}
+
 /**
- * A pet's paw-print trail that walks down the page as you scroll: it sets off from the left just
- * below the hero, crosses to the other side at every section boundary (in the empty padding
- * between sections) and walks down the side gutters in between, ending beside the peeking pets on
- * the footer. Prints are stamped in as the reading position reaches them and lift off again when
- * scrolling back up. Decorative only: aria-hidden, no pointer events, never over the content column.
+ * A pet's paw-print trail that walks down the whole page as you scroll, from just below the hero to the
+ * peeking pets on the footer. It wanders from side to side in long sweeps and passes BEHIND the content:
+ * every section gets its own slice of the trail, painted just above the section's background (and its
+ * wave divider) but under its cards, photos and text, so the pet disappears beneath a card and walks out
+ * the other side. Prints are stamped as they reach the lower third of the screen, the newest few a shade
+ * darker, and lift off again when scrolling up. Decorative only: aria-hidden, no pointer events.
  */
 export function ScrollPawTrail() {
   const root = useRef<HTMLDivElement>(null);
@@ -29,13 +79,15 @@ export function ScrollPawTrail() {
     if (!main) return;
     let keys: number[] = [];
     let prints: HTMLElement[] = [];
+    let layers: HTMLElement[] = [];
+    let restore: (() => void)[] = [];
     let shown = 0;
     let raf = 0;
     let built = '';
 
     const apply = (instant = false) => {
       raf = 0;
-      const front = window.scrollY + window.innerHeight * 0.85;
+      const front = window.scrollY + window.innerHeight * FRONT;
       let lo = 0;
       let hi = keys.length;
       while (lo < hi) {
@@ -44,6 +96,9 @@ export function ScrollPawTrail() {
         else hi = mid;
       }
       const n = c.reduced ? keys.length : lo;
+      if (n === shown) return;
+      // The old head settles back to the trail's usual tone
+      for (let i = Math.max(0, shown - HEAD); i < Math.min(shown, n - HEAD); i++) prints[i].classList.remove('is-head');
       if (n > shown) {
         const batch = n - shown;
         const spread = instant ? 0 : Math.min(0.45, batch * 0.06);
@@ -54,10 +109,27 @@ export function ScrollPawTrail() {
       } else {
         for (let i = n; i < shown; i++) {
           prints[i].style.transitionDelay = '0s';
-          prints[i].classList.remove('on');
+          prints[i].classList.remove('on', 'is-head');
+        }
+      }
+      if (!c.reduced) {
+        for (let i = Math.max(0, n - HEAD); i < n; i++) {
+          if (n < shown) prints[i].style.transitionDelay = '0s';
+          prints[i].classList.add('is-head');
         }
       }
       shown = n;
+    };
+
+    /** Take the trail out of the page again, and give the sections back their own styles */
+    const clear = () => {
+      layers.forEach((l) => l.remove());
+      restore.forEach((r) => r());
+      layers = [];
+      restore = [];
+      prints = [];
+      keys = [];
+      shown = 0;
     };
 
     const build = () => {
@@ -65,121 +137,187 @@ export function ScrollPawTrail() {
       const footer = document.querySelector('footer');
       if (secs.length < 2 || !footer) return;
       const sy = window.scrollY;
-      const docTop = (e: Element) => e.getBoundingClientRect().top + sy;
-      const base = docTop(el);
-      const W = el.clientWidth;
-      const end = docTop(footer) - base;
-      const sig = [W, Math.round(end), window.innerHeight].join('x');
+      const base = main.getBoundingClientRect().top + sy;
+      const docTop = (e: Element) => e.getBoundingClientRect().top + sy - base;
+      const W = main.clientWidth;
+      const vh = window.innerHeight;
+      const end = docTop(footer);
+      const sig = [W, Math.round(end), vh].join('x');
       if (sig === built) return; // nothing moved
       built = sig;
+      clear();
 
-      // Gutter = the space beside the 1240px content column
-      const probe = main.querySelector('.container-x');
-      const gut = probe ? probe.getBoundingClientRect().left + parseFloat(getComputedStyle(probe).paddingLeft) : 20;
-      const size = clamp(gut * 0.55, 10, 24);
-      const stride = Math.max(size * 2.4, 26);
-      const step = size * 0.45; // how far each foot sits off the centre line
-      const amp = Math.min(gut * 0.12, 10);
-      const gx = (side: number, y: number) => (side ? W - gut / 2 : gut / 2) + Math.sin(y / 170) * amp;
-      const E = window.innerHeight * 0.45; // scroll distance each crossing is spread over
-
-      // Section boundaries: the padding below one section's content and above the next one's
-      const ranges = secs.map((s) => ({ top: docTop(s) - base, bottom: docTop(s) - base + s.offsetHeight, dark: isDark(getComputedStyle(s).backgroundColor) }));
-      const bands: { y0: number; y1: number }[] = [];
-      for (let i = 0; i < secs.length - 1; i++) {
-        const a = getComputedStyle(secs[i]);
-        const b = getComputedStyle(secs[i + 1]);
-        const top = ranges[i].bottom - parseFloat(a.paddingBottom);
-        const bottom = ranges[i + 1].top + parseFloat(b.paddingTop);
-        const h = bottom - top;
-        if (h >= 70) bands.push({ y0: top + h * 0.2, y1: bottom - h * 0.2 });
-      }
-      if (!bands.length) return;
-
-      // Dense centre line with a reveal key per sample (keys only ever grow)
-      const pts: Sample[] = [];
-      let kLast = -Infinity;
-      const push = (x: number, y: number, k: number) => {
-        kLast = Math.max(kLast, k);
-        pts.push({ x, y, k: kLast });
-      };
-      let side = 0;
-      let yAt = bands[0].y0;
-      let kAt = bands[0].y0 - E / 2;
-      const run = (y1: number, k1: number) => {
-        const n = Math.max(1, Math.ceil((y1 - yAt) / 6));
-        for (let j = 1; j <= n; j++) {
-          const y = yAt + ((y1 - yAt) * j) / n;
-          push(gx(side, y), y, kAt + ((Math.max(k1, kAt) - kAt) * j) / n);
-        }
-      };
-      bands.forEach((band, i) => {
-        if (i > 0) run(band.y0, band.y0 - E / 2);
-        // S-shaped crossing: leaves and arrives heading downwards, like the runs either side
-        const h = band.y1 - band.y0;
-        const x0 = gx(side, band.y0);
-        const x3 = gx(1 - side, band.y1);
-        const ys = [band.y0, band.y0 + h * 0.75, band.y0 + h * 0.25, band.y1];
-        const xs = [x0, x0, x3, x3];
-        const curve: { x: number; y: number }[] = [];
-        for (let j = 0; j <= 160; j++) {
-          const t = j / 160;
-          const u = 1 - t;
-          const w = [u * u * u, 3 * u * u * t, 3 * u * t * t, t * t * t];
-          curve.push({ x: w[0] * xs[0] + w[1] * xs[1] + w[2] * xs[2] + w[3] * xs[3], y: w[0] * ys[0] + w[1] * ys[1] + w[2] * ys[2] + w[3] * ys[3] });
-        }
-        const lens = [0];
-        for (let j = 1; j < curve.length; j++) lens.push(lens[j - 1] + Math.hypot(curve[j].x - curve[j - 1].x, curve[j].y - curve[j - 1].y));
-        const total = lens[lens.length - 1] || 1;
-        const k0 = Math.max(band.y0 - E / 2, kLast);
-        const k1 = band.y1 + E / 2;
-        curve.forEach((p, j) => push(p.x, p.y, k0 + ((k1 - k0) * lens[j]) / total));
-        side = 1 - side;
-        yAt = band.y1;
-        kAt = k1;
+      const ranges = secs.map((s) => {
+        const top = docTop(s);
+        return { el: s, top, bottom: top + s.offsetHeight, dark: isDark(getComputedStyle(s).backgroundColor) };
       });
-      run(end - size * 0.9, end - size * 0.9); // last stretch down to the footer, beside the pets
+      // Wave dividers: a print below a bottom wave's curve (or above a top wave's) sits on the wave's colour
+      const waves = Array.from(main.querySelectorAll<SVGElement>(':scope > section > [data-wave]')).map((w) => {
+        const r = w.getBoundingClientRect();
+        return { el: w, top: r.top + sy - base, h: r.height, left: r.left - main.getBoundingClientRect().left, w: r.width, bottom: w.dataset.wave === 'bottom', flip: w.dataset.flip != null, dark: isDark(getComputedStyle(w).color) };
+      });
+      /** The wave whose coloured fill (x, y) lands on, if any */
+      const waveAt = (x: number, y: number) => {
+        let hit = -1;
+        waves.forEach((w, i) => {
+          if (y < w.top || y > w.top + w.h || !w.w) return;
+          const vx = ((x - w.left) / w.w) * 1440;
+          const cy = w.top + (waveY(w.flip ? 1440 - vx : vx) / 120) * w.h;
+          if (w.bottom ? y > cy : y < cy) hit = i;
+        });
+        return hit;
+      };
+      const sectionAt = (y: number) => ranges.find((r) => y >= r.top && y < r.bottom) ?? ranges[ranges.length - 1];
 
-      // Prints every `stride` along the line, alternating feet, toes pointing the way it walks
-      let html = '';
-      const ks: number[] = [];
-      let acc = stride * 0.5;
+      const rnd = seeded(1207);
+      const narrow = W < 640;
+      const size = clamp(W * 0.0145, 14, 22);
+      const stride = size * 2.1; // centre line distance between one print and the next
+      const step = size * 0.5; // how far each foot sits off the centre line
+      const off = size * 2; // where the pet comes in from, just past the left edge
+
+      // Where it comes to rest: the widest free space beside the footer's peeking pets
+      const stop = end - size * 0.9;
+      const pets = Array.from(document.querySelectorAll<HTMLElement>('[data-pet]'))
+        .map((p) => p.getBoundingClientRect())
+        .filter((r) => r.width && r.bottom + sy - base > stop - size * 6)
+        .map((r) => [r.left - main.getBoundingClientRect().left, r.right - main.getBoundingClientRect().left])
+        .sort((a, b) => a[0] - b[0]);
+      let xRest = W * 0.88;
+      if (pets.length) {
+        let best = 0;
+        let edge = size; // keep a print's width from the screen edge
+        for (const [l, r] of [...pets, [W - size, W - size]]) {
+          if (l - edge > best) {
+            best = l - edge;
+            xRest = (edge + l) / 2;
+          }
+          edge = Math.max(edge, r);
+        }
+      }
+
+      // The walk: in through the left edge just below the hero, then long sweeps from side to side all the
+      // way down, turning near the edges and cutting across (and behind) everything in between
+      const first = ranges[1];
+      const y0 = first.top + Math.min(parseFloat(getComputedStyle(first.el).paddingTop) * 0.45, 64);
+      const pts: Pt[] = [{ x: -off, y: y0 }, { x: W * 0.05, y: y0 + size * 0.5 }];
+      const yLast = stop - vh * 0.3;
+      let y = y0;
+      let side = 1;
+      for (;;) {
+        const dy = vh * (narrow ? 0.42 + rnd() * 0.22 : 0.5 + rnd() * 0.32);
+        if (y + dy > yLast) break;
+        y += dy;
+        const reach = narrow ? 0.12 + rnd() * 0.12 : 0.07 + rnd() * 0.26; // how close to the edge it turns
+        pts.push({ x: side ? W * (1 - reach) : W * reach, y });
+        side = 1 - side;
+      }
+      pts.push({ x: xRest, y: Math.max(y + vh * 0.2, stop - vh * 0.16) }, { x: xRest, y: stop });
+      const path = spline(pts);
+
+      // The scroll position that stamps each point of the line: as the screen's lower third reaches it, but
+      // never sooner than LAG per pixel after the point before it
+      const ks = [y0 - vh * 0.05];
+      for (let j = 1; j < path.length; j++) {
+        const seg = Math.hypot(path[j].x - path[j - 1].x, path[j].y - path[j - 1].y);
+        ks.push(Math.max(ks[j - 1] + seg * LAG, path[j].y));
+      }
+
+      // Prints every stride or so along the line, left and right feet in turn, toes pointing the way it
+      // walks, each a little different (a real gait is never exact)
+      interface Print { x: number; y: number; s: number; rot: number; k: number }
+      const steps: Print[] = [];
       let foot = 1;
-      let r = 0;
-      for (let j = 1; j < pts.length; j++) {
-        const a = pts[j - 1];
-        const b = pts[j];
+      let next = stride * 0.5;
+      let walked = 0;
+      let last: { x: number; y: number; dx: number; dy: number; k: number } | null = null;
+      for (let j = 1; j < path.length; j++) {
+        const a = path[j - 1];
+        const b = path[j];
         const seg = Math.hypot(b.x - a.x, b.y - a.y);
         if (!seg) continue;
-        let d = stride - acc;
-        while (d <= seg) {
-          const t = d / seg;
+        while (next <= walked + seg) {
+          const t = (next - walked) / seg;
           const x = a.x + (b.x - a.x) * t;
-          const y = a.y + (b.y - a.y) * t;
-          const nx = -(b.y - a.y) / seg;
-          const ny = (b.x - a.x) / seg;
-          const px = x + nx * step * foot;
-          const py = y + ny * step * foot;
-          const rot = (Math.atan2(b.y - a.y, b.x - a.x) * 180) / Math.PI + 90 + foot * 7;
-          while (r < ranges.length - 1 && py > ranges[r].bottom) r++;
-          const dark = ranges[r]?.dark;
-          html += `<span class="paw-print${dark ? ' is-dark' : ''}" style="left:${(px - size / 2).toFixed(1)}px;top:${(py - size / 2).toFixed(1)}px;width:${size.toFixed(1)}px;height:${size.toFixed(1)}px;rotate:${rot.toFixed(1)}deg"></span>`;
-          ks.push(a.k + (b.k - a.k) * t);
+          const yy = a.y + (b.y - a.y) * t;
+          const nx = (b.x - a.x) / seg;
+          const ny = (b.y - a.y) / seg;
+          const lat = step * (0.88 + rnd() * 0.24) * foot;
+          const s = size * (0.95 + rnd() * 0.1);
+          const rot = (Math.atan2(ny, nx) * 180) / Math.PI + 90 + foot * (9 + (rnd() - 0.5) * 6);
+          steps.push({ x: x - ny * lat, y: yy + nx * lat, s, rot, k: ks[j - 1] + (ks[j] - ks[j - 1]) * t });
+          last = { x, y: yy, dx: nx, dy: ny, k: ks[j - 1] + (ks[j] - ks[j - 1]) * t };
           foot = -foot;
-          d += stride;
+          next += stride * (0.93 + rnd() * 0.14);
         }
-        acc = seg - (d - stride);
+        walked += seg;
+      }
+      // At the end the pet stands still: the other foot comes down beside the last one
+      if (last) {
+        const rot = (Math.atan2(last.dy, last.dx) * 180) / Math.PI + 90 + foot * 9;
+        steps.push({ x: last.x - last.dy * step * foot, y: last.y + last.dx * step * foot, s: size, rot, k: last.k + size });
       }
 
-      el.style.height = `${Math.max(0, end)}px`;
-      el.classList.add('is-instant');
-      el.innerHTML = html;
-      prints = Array.from(el.children) as HTMLElement[];
-      keys = ks;
+      // Each print goes into the section it lands in: behind that section's content, or, on a wave
+      // divider's fill, just over the wave (which otherwise paints over everything at the bottom)
+      const html = new Map<Element, { host: HTMLElement; after: Element | null; parts: string[]; idx: number[] }>();
+      const order: [Element, number][] = [];
+      const kept: number[] = [];
+      steps.forEach((p, i) => {
+        if (p.x - p.s * 0.75 < 0 || p.x + p.s * 0.75 > W || p.y < first.top) return; // (steps past the edge leave no print)
+        const r = sectionAt(p.y);
+        const wi = waveAt(p.x, p.y);
+        const wave = wi >= 0 && waves[wi].el.parentElement === r.el ? waves[wi] : null;
+        const key: Element = wave ? wave.el : r.el;
+        if (!html.has(key)) html.set(key, { host: r.el, after: wave ? wave.el : null, parts: [], idx: [] });
+        const slot = html.get(key)!;
+        // Kept wholly inside its section, which clips what spills over
+        const top = clamp(p.y - p.s / 2 - r.top, 0, r.bottom - r.top - p.s);
+        let dark = r.dark;
+        for (const w of waves) {
+          if (p.y < w.top || p.y > w.top + w.h || !w.w) continue;
+          const vx = ((p.x - w.left) / w.w) * 1440;
+          const cy = w.top + (waveY(w.flip ? 1440 - vx : vx) / 120) * w.h;
+          if (w.bottom ? p.y > cy : p.y < cy) dark = w.dark;
+        }
+        order.push([key, slot.parts.length]);
+        slot.parts.push(`<span class="paw-print${dark ? ' is-dark' : ''}" style="left:${(p.x - p.s / 2).toFixed(1)}px;top:${top.toFixed(1)}px;width:${p.s.toFixed(1)}px;height:${p.s.toFixed(1)}px;rotate:${p.rot.toFixed(1)}deg"></span>`);
+        kept.push(p.k);
+        void i;
+      });
+
+      const made = new Map<Element, HTMLElement[]>();
+      html.forEach((slot, key) => {
+        const layer = document.createElement('div');
+        layer.className = 'paw-trail is-instant';
+        layer.setAttribute('aria-hidden', 'true');
+        // Behind the section's content (z-index -1 inside the section, which must then be its own
+        // stacking context), or, after a wave, over that wave and under whatever follows it
+        layer.style.cssText = `position:absolute;inset:0;pointer-events:none;overflow-x:clip;z-index:${slot.after ? 'auto' : '-1'}`;
+        layer.innerHTML = slot.parts.join('');
+        if (slot.after) slot.after.after(layer);
+        else slot.host.appendChild(layer);
+        layers.push(layer);
+        made.set(key, Array.from(layer.children) as HTMLElement[]);
+      });
+      // Sections that now hold a slice: their own stacking context, so the slice stays above their background
+      new Set(Array.from(html.values()).map((s) => s.host)).forEach((s) => {
+        const cs = getComputedStyle(s);
+        const was = { isolation: s.style.isolation, position: s.style.position };
+        if (cs.isolation !== 'isolate') s.style.isolation = 'isolate';
+        if (cs.position === 'static') s.style.position = 'relative';
+        restore.push(() => {
+          s.style.isolation = was.isolation;
+          s.style.position = was.position;
+        });
+      });
+
+      prints = order.map(([key, j]) => made.get(key)![j]);
+      keys = kept;
       shown = 0;
       apply(true);
-      void el.offsetHeight; // commit the start state before transitions come back
-      el.classList.remove('is-instant');
+      void main.offsetHeight; // commit the start state before transitions come back
+      layers.forEach((l) => l.classList.remove('is-instant'));
     };
 
     const onScroll = () => {
@@ -202,9 +340,10 @@ export function ScrollPawTrail() {
       window.clearTimeout(timer);
       cancelAnimationFrame(raf);
       window.removeEventListener('scroll', onScroll);
-      el.innerHTML = '';
+      clear();
     };
   });
 
-  return <div ref={root} aria-hidden="true" className="paw-trail pointer-events-none absolute inset-x-0 top-0 z-[5] overflow-hidden" />;
+  // Only an anchor: the prints themselves live inside the sections they walk through
+  return <div ref={root} aria-hidden="true" className="hidden" />;
 }

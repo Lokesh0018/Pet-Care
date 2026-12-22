@@ -5,7 +5,7 @@ import { sendEnquiry } from '@/api/client';
 import { maxLen, required, validate, type Rule } from '@/lib/validation';
 import { Button } from '@/components/common/Button';
 import { cn } from '@/lib/cn';
-import { DemoBanner, Field, FieldError, Spinner } from './FormBits';
+import { Field, FieldError, Spinner } from './FormBits';
 
 interface Values { name: string; contact: string; subject: string; quantity: string; message: string; }
 
@@ -112,8 +112,6 @@ export function EnquiryForm({ product, topics, defaultSubject = '' }: Props) {
 
   return (
     <form noValidate onSubmit={onSubmit} className="@container space-y-5">
-      <DemoBanner what="enquiry" />
-
       {topics && (
         <fieldset>
           <legend className="field-label">What's it about?</legend>

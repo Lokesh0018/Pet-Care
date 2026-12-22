@@ -15,6 +15,22 @@ const tapeTilt = ['-rotate-3', 'rotate-2', 'rotate-3', '-rotate-2'];
 export function GalleryGrid({ items }: { items: GalleryItem[] }) {
   const root = useRef<HTMLUListElement>(null);
   const [open, setOpen] = useState<number | null>(null);
+  const [current, setCurrent] = useState(0);
+
+  // Phones: the prints sit in a swipeable row; track which one is nearest the middle for the dots
+  const onScroll = () => {
+    const r = root.current;
+    if (!r || r.scrollWidth <= r.clientWidth) return;
+    const mid = r.scrollLeft + r.clientWidth / 2;
+    let best = 0;
+    let dist = Infinity;
+    Array.from(r.children).forEach((li, i) => {
+      const el = li as HTMLElement;
+      const d = Math.abs(el.offsetLeft + el.offsetWidth / 2 - mid);
+      if (d < dist) { dist = d; best = i; }
+    });
+    setCurrent(best);
+  };
 
   useGsap(root, (c) => {
     if (c.reduced) return;
@@ -41,9 +57,19 @@ export function GalleryGrid({ items }: { items: GalleryItem[] }) {
 
   return (
     <>
-      <ul ref={root} className="grid grid-cols-2 gap-x-4 gap-y-6 sm:gap-x-6 sm:gap-y-8 lg:grid-cols-4 lg:gap-x-8 lg:gap-y-4 [&>li:nth-child(even)]:mt-10 lg:[&>li:nth-child(even)]:mt-14">
+      <ul
+        ref={root}
+        onScroll={onScroll}
+        aria-label="Photos"
+        className={cn(
+          // Phones: a swipeable row of prints, the next one peeking in, each snapping to the middle
+          '-mx-5 flex snap-x snap-mandatory gap-5 overflow-x-auto overflow-y-hidden px-5 pb-8 pt-6 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden',
+          // From sm: the pinboard grid, alternate prints set lower
+          'sm:mx-0 sm:grid sm:grid-cols-2 sm:gap-x-6 sm:gap-y-8 sm:overflow-visible sm:p-0 lg:grid-cols-4 lg:gap-x-8 lg:gap-y-4 sm:[&>li:nth-child(even)]:mt-10 lg:[&>li:nth-child(even)]:mt-14',
+        )}
+      >
         {items.map((item, i) => (
-          <li key={item.id}>
+          <li key={item.id} className="w-[72%] max-w-[20rem] shrink-0 snap-center sm:w-auto sm:max-w-none">
             <div data-tile>
               <button
                 type="button"
@@ -65,7 +91,7 @@ export function GalleryGrid({ items }: { items: GalleryItem[] }) {
                     asset={item.image}
                     width={480}
                     height={600}
-                    sizes="(min-width: 1024px) 280px, 46vw"
+                    sizes="(min-width: 1024px) 280px, (min-width: 640px) 46vw, 72vw"
                     className="transition-transform duration-700 ease-[var(--ease-out-soft)] group-hover:scale-[1.06]"
                   />
                   <span className="absolute left-2 top-2 rounded-full bg-cream/90 px-2.5 py-1 font-display text-[0.7rem] font-semibold uppercase tracking-wider text-walnut backdrop-blur sm:left-3 sm:top-3">
@@ -81,6 +107,13 @@ export function GalleryGrid({ items }: { items: GalleryItem[] }) {
           </li>
         ))}
       </ul>
+      {items.length > 1 && (
+        <div aria-hidden="true" className="-mt-2 flex justify-center gap-1.5 sm:hidden">
+          {items.map((item, i) => (
+            <span key={item.id} className={cn('h-1.5 rounded-full transition-all duration-300', i === current ? 'w-6 bg-walnut' : 'w-1.5 bg-wheat-deep')} />
+          ))}
+        </div>
+      )}
       <Lightbox items={items} index={open} onChange={setOpen} onClose={() => setOpen(null)} />
     </>
   );

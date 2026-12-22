@@ -62,8 +62,9 @@ export function GallerySection() {
           </div>
 
           {filters.length > 2 && (
-            <div className="-mx-5 overflow-x-auto px-5 pb-1 [scrollbar-width:none] sm:mx-0 sm:px-0 [&::-webkit-scrollbar]:hidden" data-reveal>
-              <div role="group" aria-label="Filter photos" className="flex w-max gap-1.5 rounded-full border border-wheat-deep/60 bg-white/80 p-1.5 shadow-[var(--shadow-soft)] backdrop-blur">
+            <div data-reveal>
+              {/* Phones: separate chips that wrap, so every filter is in view; from sm: one pill */}
+              <div role="group" aria-label="Filter photos" className="flex flex-wrap gap-2 sm:w-max sm:flex-nowrap sm:gap-1.5 sm:rounded-full sm:border sm:border-wheat-deep/60 sm:bg-white/80 sm:p-1.5 sm:shadow-[var(--shadow-soft)] sm:backdrop-blur">
                 {filters.map((f) => {
                   const on = filter === f;
                   return (
@@ -74,7 +75,8 @@ export function GallerySection() {
                       onClick={() => setFilter(f)}
                       className={cn(
                         'inline-flex h-11 cursor-pointer items-center gap-2 whitespace-nowrap rounded-full pl-4 pr-3 font-display text-sm font-semibold transition-colors duration-200',
-                        on ? 'bg-walnut text-cream' : 'text-charcoal hover:bg-wheat hover:text-walnut',
+                        'max-sm:border max-sm:shadow-[var(--shadow-soft)]',
+                        on ? 'bg-walnut text-cream max-sm:border-walnut' : 'text-charcoal hover:bg-wheat hover:text-walnut max-sm:border-wheat-deep/60 max-sm:bg-white/80',
                       )}
                     >
                       {f}
@@ -92,7 +94,7 @@ export function GallerySection() {
           )}
         </div>
 
-        <div className="mt-14 sm:mt-16">
+        <div className="mt-8 sm:mt-16">
           <GalleryGrid key={filter} items={items} />
         </div>
 

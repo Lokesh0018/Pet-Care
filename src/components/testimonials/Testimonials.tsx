@@ -8,16 +8,22 @@ import { revealLines, revealUp, replay, scrollFrom } from '@/animations/scrollAn
 import { useGsap } from '@/hooks/useGsap';
 import { Img } from '@/components/common/Img';
 import { cn } from '@/lib/cn';
+import { useAutoAdvance } from '@/hooks/useAutoAdvance';
+import { AutoProgress } from '@/components/common/AutoProgress';
 
 const pad = (n: number) => String(n).padStart(2, '0');
+/** How long each review stays on top while the deck rotates on its own (reviews take a while to read) */
+const ROTATE_MS = 7000;
 
 export function Testimonials() {
   const root = useRef<HTMLElement>(null);
   const cards = useRef<(HTMLDivElement | null)[]>([]);
   const startX = useRef<number | null>(null);
   const busy = useRef(false);
+  const carousel = useRef<HTMLDivElement>(null);
   const [index, setIndex] = useState(0);
   const n = testimonials.length;
+  const auto = useAutoAdvance(carousel);
 
   useGsap(root, (c) => {
     if (c.reduced) return;
@@ -54,6 +60,8 @@ export function Testimonials() {
     });
   };
   const go = (d: number) => show(index + d, d);
+  /** The visitor chose a review themselves: stop rotating so it stays put */
+  const pick = (d: number) => { auto.stop(); go(d); };
 
   return (
     <section ref={root} id="testimonials" className="section relative overflow-hidden bg-cream" aria-labelledby="testimonials-title">
@@ -88,15 +96,17 @@ export function Testimonials() {
 
         {/* Card deck */}
         <div
+          ref={carousel}
           role="group"
           aria-roledescription="carousel"
           aria-label="Customer testimonials"
           onKeyDown={(e) => {
-            if (e.key === 'ArrowRight') { e.preventDefault(); go(1); }
-            if (e.key === 'ArrowLeft') { e.preventDefault(); go(-1); }
+            if (e.key === 'ArrowRight') { e.preventDefault(); pick(1); }
+            if (e.key === 'ArrowLeft') { e.preventDefault(); pick(-1); }
           }}
         >
-          <p className="sr-only" aria-live="polite">Testimonial {index + 1} of {n}</p>
+          {/* Announce changes the visitor makes, not the automatic ones */}
+          <p className="sr-only" aria-live={auto.running ? 'off' : 'polite'}>Testimonial {index + 1} of {n}</p>
           <div
             data-deck
             className="relative grid touch-pan-y select-none pr-6 pt-8 sm:pr-10 sm:pt-10"
@@ -104,7 +114,7 @@ export function Testimonials() {
             onPointerUp={(e) => {
               if (startX.current === null) return;
               const dx = e.clientX - startX.current;
-              if (Math.abs(dx) > 50) go(dx < 0 ? 1 : -1);
+              if (Math.abs(dx) > 50) pick(dx < 0 ? 1 : -1);
               startX.current = null;
             }}
           >
@@ -184,22 +194,32 @@ export function Testimonials() {
                   <button
                     key={x.id}
                     type="button"
-                    onClick={() => show(i, i > index ? 1 : -1)}
+                    onClick={() => { auto.stop(); show(i, i > index ? 1 : -1); }}
                     aria-label={`Show testimonial ${i + 1} of ${n}`}
                     aria-current={i === index ? 'true' : undefined}
                     className="grid h-11 cursor-pointer place-items-center"
                   >
-                    <span className={cn('block h-1.5 rounded-full transition-all duration-500', i === index ? 'w-10 bg-walnut' : 'w-5 bg-wheat-deep hover:bg-toffee')} />
+                    <span
+                      className={cn(
+                        'relative block h-1.5 overflow-hidden rounded-full transition-all duration-500',
+                        // While rotating, the current bar fills up as the countdown to the next review
+                        i === index ? cn('w-10', auto.enabled ? 'bg-wheat-deep' : 'bg-walnut') : 'w-5 bg-wheat-deep hover:bg-toffee',
+                      )}
+                    >
+                      {i === index && (
+                        <AutoProgress key={index} enabled={auto.enabled} running={auto.running} duration={ROTATE_MS} onDone={() => go(1)} className="inset-0 bg-walnut" />
+                      )}
+                    </span>
                   </button>
                 ))}
               </div>
               <span className="font-display text-sm font-semibold tabular-nums text-muted" aria-hidden="true">{pad(n)}</span>
             </div>
-            <div className="flex gap-2">
-              <button type="button" onClick={() => go(-1)} aria-label="Previous testimonial" className="grid h-12 w-12 cursor-pointer place-items-center rounded-full border border-wheat-deep bg-white text-walnut transition-colors duration-200 hover:border-walnut hover:bg-walnut hover:text-cream">
+            <div className="flex items-center gap-2">
+              <button type="button" onClick={() => pick(-1)} aria-label="Previous testimonial" className="grid h-12 w-12 cursor-pointer place-items-center rounded-full border border-wheat-deep bg-white text-walnut transition-colors duration-200 hover:border-walnut hover:bg-walnut hover:text-cream">
                 <ArrowLeft className="h-5 w-5" aria-hidden="true" />
               </button>
-              <button type="button" onClick={() => go(1)} aria-label="Next testimonial" className="grid h-12 w-12 cursor-pointer place-items-center rounded-full bg-walnut text-cream transition-colors duration-200 hover:bg-espresso">
+              <button type="button" onClick={() => pick(1)} aria-label="Next testimonial" className="grid h-12 w-12 cursor-pointer place-items-center rounded-full bg-walnut text-cream transition-colors duration-200 hover:bg-espresso">
                 <ArrowRight className="h-5 w-5" aria-hidden="true" />
               </button>
             </div>

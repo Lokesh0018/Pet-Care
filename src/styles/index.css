@@ -42,6 +42,27 @@
   :focus-visible { outline: 3px solid var(--color-honey); outline-offset: 3px; border-radius: 6px; }
   img { max-width: 100%; height: auto; }
   ::selection { background: var(--color-wheat); color: var(--color-espresso); }
+
+  /* Scrollbars: a toffee pill on a cream track. Chromium and Safari use the ::-webkit-scrollbar rules for
+     the rounded, inset thumb; Firefox (no such pseudo-elements) gets the standard colour properties.
+     Areas that hide their scrollbar (scrollbar-width: none) keep doing so. */
+  @supports not selector(::-webkit-scrollbar) {
+    * { scrollbar-width: thin; scrollbar-color: var(--color-toffee) var(--color-beige); }
+  }
+  ::-webkit-scrollbar { width: 12px; height: 12px; }
+  ::-webkit-scrollbar-track { background: var(--color-beige); }
+  ::-webkit-scrollbar-thumb {
+    background: var(--color-toffee);
+    border: 3px solid var(--color-beige);
+    border-radius: 999px;
+    min-height: 48px;
+  }
+  ::-webkit-scrollbar-thumb:hover { background: var(--color-walnut); }
+  ::-webkit-scrollbar-thumb:active { background: var(--color-espresso); }
+  ::-webkit-scrollbar-corner { background: var(--color-beige); }
+  /* Panels on cream (dialogs, the mobile drawer) blend the track into their own background */
+  .bg-cream::-webkit-scrollbar-track, .bg-cream::-webkit-scrollbar-corner { background: var(--color-cream); }
+  .bg-cream::-webkit-scrollbar-thumb { border-color: var(--color-cream); }
 }
 
 @layer components {
@@ -184,8 +205,12 @@
 .paw-print:nth-child(odd) { --o: 0.42; }
 .paw-print:nth-child(even) { --o: 0.34; }
 .paw-print.is-dark { color: #dfc08c; }
-.paw-print.on { opacity: var(--o); scale: 1; }
+/* Stamped prints settle slowly into the trail's tone once the pet has walked on */
+.paw-print.on { opacity: var(--o); scale: 1; transition: opacity 0.9s ease, scale 0.45s cubic-bezier(0.22, 1.4, 0.36, 1); }
 .paw-print.is-dark.on { opacity: calc(var(--o) + 0.16); }
+/* The newest few prints: stamped in crisply and a shade darker, so the trail reads as heading somewhere */
+.paw-print.on.is-head { opacity: calc(var(--o) + 0.26); transition: opacity 0.25s ease, scale 0.45s cubic-bezier(0.22, 1.4, 0.36, 1); }
+.paw-print.is-dark.on.is-head { opacity: calc(var(--o) + 0.38); }
 .paw-trail.is-instant .paw-print { transition: none; }
 
 /* ---------- Booking CTA bath scene (BathScene) ---------- */
@@ -273,3 +298,7 @@
 /* Speech bubbles only once the pets are up */
 .peek-bubble { opacity: 0; translate: 0 8px; transition: opacity 0.3s ease, translate 0.35s var(--ease-out-soft); }
 .pets-up .peek-bubble { opacity: 1; translate: 0 0; }
+
+/* ---------- Auto-rotation countdown (AutoProgress) ---------- */
+@keyframes auto-progress { from { scale: 0 1 } to { scale: 1 1 } }
+.auto-progress { scale: 0 1; animation-name: auto-progress; animation-timing-function: linear; animation-fill-mode: forwards; }
