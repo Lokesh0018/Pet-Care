@@ -132,7 +132,7 @@ export function ServicesSection() {
             data-tabs
             role="tablist"
             aria-label="Services"
-            className="grid grid-cols-6 gap-1.5 rounded-[1.75rem] border border-wheat-deep/60 bg-white/70 p-1.5 shadow-[var(--shadow-soft)] backdrop-blur sm:mx-auto sm:flex sm:w-max sm:gap-2 sm:rounded-full"
+            className="grid grid-cols-6 gap-1.5 rounded-[1.75rem] border border-wheat-deep/60 bg-white/70 p-1.5 shadow-[var(--shadow-soft)] frost sm:mx-auto sm:flex sm:w-max sm:gap-2 sm:rounded-full"
           >
             {services.map((x, i) => {
               const TabIcon = x.icon;

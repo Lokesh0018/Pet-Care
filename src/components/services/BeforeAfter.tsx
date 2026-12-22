@@ -99,10 +99,10 @@ export function BeforeAfter({ before, after, beforeLabel, afterLabel, label, hin
       </div>
 
       {/* Labels */}
-      <span className={cn('pointer-events-none absolute left-4 top-4 rounded-full bg-espresso/75 px-3 py-1.5 text-xs font-semibold uppercase tracking-wider text-cream backdrop-blur transition-opacity duration-300', pos < 18 && 'opacity-0')}>
+      <span className={cn('pointer-events-none absolute left-4 top-4 rounded-full bg-espresso/75 px-3 py-1.5 text-xs font-semibold uppercase tracking-wider text-cream frost transition-opacity duration-300', pos < 18 && 'opacity-0')}>
         Before <span className="hidden font-medium normal-case tracking-normal text-wheat sm:inline">· {beforeLabel}</span>
       </span>
-      <span className={cn('pointer-events-none absolute right-4 top-4 rounded-full bg-cream/90 px-3 py-1.5 text-xs font-semibold uppercase tracking-wider text-walnut backdrop-blur transition-opacity duration-300', pos > 82 && 'opacity-0')}>
+      <span className={cn('pointer-events-none absolute right-4 top-4 rounded-full bg-cream/90 px-3 py-1.5 text-xs font-semibold uppercase tracking-wider text-walnut frost transition-opacity duration-300', pos > 82 && 'opacity-0')}>
         After <span className="hidden font-medium normal-case tracking-normal text-charcoal sm:inline">· {afterLabel}</span>
       </span>
 

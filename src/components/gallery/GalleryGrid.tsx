@@ -84,7 +84,7 @@ export function GalleryGrid({ items }: { items: GalleryItem[] }) {
                 {/* Tape */}
                 <span
                   aria-hidden="true"
-                  className={cn('absolute -top-3 left-1/2 z-10 h-6 w-16 -translate-x-1/2 bg-wheat-deep/55 shadow-[0_1px_2px_rgb(43_29_18/0.12)] backdrop-blur-[1px] sm:w-20', tapeTilt[i % tapeTilt.length])}
+                  className={cn('absolute -top-3 left-1/2 z-10 h-6 w-16 -translate-x-1/2 bg-wheat-deep/55 shadow-[0_1px_2px_rgb(43_29_18/0.12)] frost sm:w-20', tapeTilt[i % tapeTilt.length])}
                 />
                 <span className="relative block aspect-[4/5] overflow-hidden rounded-xl bg-beige">
                   <Img
@@ -94,7 +94,7 @@ export function GalleryGrid({ items }: { items: GalleryItem[] }) {
                     sizes="(min-width: 1024px) 280px, (min-width: 640px) 46vw, 72vw"
                     className="transition-transform duration-700 ease-[var(--ease-out-soft)] group-hover:scale-[1.06]"
                   />
-                  <span className="absolute left-2 top-2 rounded-full bg-cream/90 px-2.5 py-1 font-display text-[0.7rem] font-semibold uppercase tracking-wider text-walnut backdrop-blur sm:left-3 sm:top-3">
+                  <span className="absolute left-2 top-2 rounded-full bg-cream/90 px-2.5 py-1 font-display text-[0.7rem] font-semibold uppercase tracking-wider text-walnut frost sm:left-3 sm:top-3">
                     {item.category}
                   </span>
                   <span className="absolute bottom-2 right-2 grid h-9 w-9 place-items-center rounded-full bg-cream text-walnut opacity-0 shadow-md transition-opacity duration-300 group-hover:opacity-100 group-focus-visible:opacity-100 sm:bottom-3 sm:right-3">
@@ -110,7 +110,7 @@ export function GalleryGrid({ items }: { items: GalleryItem[] }) {
       {items.length > 1 && (
         <div aria-hidden="true" className="-mt-2 flex justify-center gap-1.5 sm:hidden">
           {items.map((item, i) => (
-            <span key={item.id} className={cn('h-1.5 rounded-full transition-all duration-300', i === current ? 'w-6 bg-walnut' : 'w-1.5 bg-wheat-deep')} />
+            <span key={item.id} className={cn('h-1.5 rounded-full transition-[width,background-color] duration-300', i === current ? 'w-6 bg-walnut' : 'w-1.5 bg-wheat-deep')} />
           ))}
         </div>
       )}

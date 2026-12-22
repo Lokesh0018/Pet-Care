@@ -1,0 +1,40 @@
+/**
+ * Widths available for each local image: the original (last) plus smaller copies named <name>-<width>.webp,
+ * made with ffmpeg (lanczos scaling, WebP quality ~80). Img builds its srcset from this list so a 70 px
+ * thumbnail or a phone screen downloads a small file instead of the full-size original.
+ * Regenerate the copies and this list together when an image is replaced.
+ */
+export const imageWidths: Record<string, number[]> = {
+  '/images/about.webp': [320, 500],
+  '/images/ba-boarding-before.webp': [320, 588],
+  '/images/ba-daycare-before.webp': [320, 588],
+  '/images/ba-grooming-after.webp': [320, 615],
+  '/images/ba-grooming-before.webp': [320, 615],
+  '/images/ba-spa-after.webp': [320, 615],
+  '/images/ba-spa-before.webp': [320, 615],
+  '/images/ba-store-after.webp': [320, 587],
+  '/images/ba-store-before.webp': [320, 588],
+  '/images/cta.webp': [320, 500],
+  '/images/gal-cat-dog.webp': [320, 500],
+  '/images/gal-ears.webp': [320, 500],
+  '/images/gal-friends.webp': [320, 500],
+  '/images/gal-kitten.webp': [320, 500],
+  '/images/gal-orange-cat.webp': [320, 500],
+  '/images/gal-owner.webp': [320, 500],
+  '/images/gal-puppy.webp': [320, 500],
+  '/images/gal-white-dog.webp': [320, 500],
+  '/images/hero-pomeranian.webp': [320, 736],
+  '/images/hero-puppy.webp': [320, 736],
+  '/images/pricing.webp': [320, 500],
+  '/images/prod-apparel.webp': [320, 615],
+  '/images/prod-food.webp': [320, 615],
+  '/images/prod-toy.webp': [320, 615],
+  '/images/prod-treats.webp': [320, 615],
+  '/images/svc-boarding.webp': [160, 320, 587],
+  '/images/svc-daycare.webp': [160, 320, 587],
+  '/images/svc-grooming.webp': [160, 320, 500],
+  '/images/svc-spa.webp': [160, 320, 500],
+  '/images/svc-store.webp': [160, 320, 500],
+  '/images/svc-vet.webp': [160, 320, 500],
+  '/images/testimonials.webp': [320, 500],
+};

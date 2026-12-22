@@ -1,4 +1,5 @@
 import type { ImageAsset } from '@/types';
+import { imageWidths } from '@/data/imageWidths';
 
 const UNSPLASH = 'https://images.unsplash.com/photo-';
 
@@ -14,6 +15,12 @@ export function imgUrl(asset: ImageAsset, w: number, h?: number, q = 72): string
 
 /** srcset across widths, keeping the aspect ratio of (w, h) */
 export function imgSrcSet(asset: ImageAsset, w: number, h?: number): string | undefined {
+  // Local files: the pre-made smaller copies plus the original
+  const local = imageWidths[asset.src];
+  if (local) {
+    const last = local[local.length - 1];
+    return local.map((x) => `${x === last ? asset.src : asset.src.replace(/\.webp$/, `-${x}.webp`)} ${x}w`).join(', ');
+  }
   if (/^(https?:)?\//.test(asset.src)) return undefined;
   const ratio = h ? h / w : undefined;
   return [0.5, 0.75, 1, 1.5, 2]

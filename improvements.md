@@ -324,3 +324,44 @@ accident.
    - idle frame time at the CTA and footer close to the hero's.
 4. Re-check after each change that ScrollTrigger start and end positions, the reduced-motion path, and the
    paw-trail layering still behave the same.
+
+---
+
+## Status (implemented)
+
+Re-measured against the previous build (`445f641`), the same tab and machine, one build right after the other. The machine was busy with other apps, so treat these numbers as rough.
+
+| Metric | Before | After |
+|---|---|---|
+| First contentful paint | 3.5 s | 1.9 s |
+| `load` event | 5.5 s | 2.2 s |
+| Longest frame while the page mounts | 2.5 s | 0.8 s |
+| Scripted top-to-bottom scroll: frames drawn | 46 | 146 |
+| Same scroll: p50 / p99 frame | 117 / 1933 ms | 67 / 217 ms |
+| Same scroll: longest animation frame | 1181 ms | 260 ms |
+
+Done:
+- **1** Navbar, active-section and paw trail share one cached scroll position (`subscribeScroll` in `smoothScroll.ts`). Section tops are measured once per refresh, not on every scroll.
+- **3** CTA bath scene: half the foam circles and only the large bubbles animate.
+- **4** `useGsap` sets sections up when they come near the viewport. An idle queue warms up the rest after `load`. Only the hero, the 404 page and the paw trail start right away.
+- **5** Hero copy is no longer hidden with `autoAlpha`, so the largest paint isn't delayed.
+- **6** three.js loads after `load` plus idle time. DPR is capped at 1.5 (1.25 on small screens) and the materials are simpler. The chunk is still 927 KB (see below).
+- **7** The hero video waits for `load`. Save-Data and 2G connections get the still image.
+- **8** Fonts are self-hosted with `@fontsource` (no render-blocking Google Fonts request). The unused Unsplash preconnect is removed.
+- **9** Added 320 px and 160 px WebP variants with `srcset` from `src/data/imageWidths.ts`. Removed `priority` from images below the fold, and set `decoding="async"` everywhere.
+- **10** `.htaccess`: one-year immutable caching for hashed assets, `no-cache` for HTML, and gzip/brotli compression.
+- **11** Endless GSAP tweens pause off-screen (`whileVisible`).
+- **12** `blur-3xl` glow blobs are now radial gradients (`.glow`). `backdrop-filter` stays only on the navbar, dialogs, drawer and lightbox.
+- **13** The paw trail only writes `transition-delay` when the value changes. Its first build waits until the page is idle.
+- **14** Removed the permanent `will-change` from `.line-mask`.
+- **15** Replaced `transition-all` with only the properties that change.
+
+Not done yet:
+- **2** `content-visibility` on sections.
+- The paw trail canvas rewrite.
+- Tree-shaking three.js.
+- AVIF variants.
+- Font metric overrides.
+- Re-encoding the hero videos (they are already about 1.8 Mbps).
+- A few source images are smaller than they're displayed. Sharper versions need better originals.
+

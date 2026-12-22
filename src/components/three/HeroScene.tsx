@@ -49,9 +49,10 @@ function Objects({ compact, still }: { compact: boolean; still: boolean }) {
 export default function HeroScene({ active, reduced, compact, progress }: SceneProps) {
   return (
     <Canvas
-      dpr={compact ? [1, 1.25] : [1, 1.75]}
+      dpr={compact ? [1, 1.25] : [1, 1.5]}
       frameloop={reduced ? 'demand' : active ? 'always' : 'never'}
-      gl={{ antialias: !compact, alpha: true, powerPreference: 'high-performance' }}
+      // 'default' lets laptops stay on the integrated GPU for a few decorative shapes
+      gl={{ antialias: !compact, alpha: true, powerPreference: 'default' }}
       camera={{ position: [0, 0, 12], fov: 32 }}
       style={{ pointerEvents: 'none' }}
     >

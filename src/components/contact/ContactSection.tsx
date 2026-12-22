@@ -4,7 +4,7 @@ import { site, whatsappLink } from '@/config/site';
 import { sectionHref } from '@/data/navigation';
 import { useGsap } from '@/hooks/useGsap';
 import { gsap } from '@/animations/gsapConfig';
-import { revealLines, revealUp, replay, scrollFrom, scrollFromTo } from '@/animations/scrollAnimations';
+import { revealLines, revealUp, replay, scrollFrom, scrollFromTo, whileVisible } from '@/animations/scrollAnimations';
 import { EnquiryForm } from '@/components/forms/EnquiryForm';
 import { SocialIcons } from '@/components/common/SocialIcons';
 import { DevNote } from '@/components/common/DevNote';
@@ -40,7 +40,7 @@ export function ContactSection() {
     revealUp('[data-reveal]', r, { delay: 0.35, stagger: 0.08 });
     scrollFrom('[data-form-side]', { x: 40, autoAlpha: 0, duration: 1.1, delay: 0.3, ease: 'expo.out' }, st());
     scrollFromTo('[data-draw]', { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: 1.2, delay: 0.9, stagger: 0.3, ease: 'power2.inOut' }, st());
-    gsap.to('[data-watermark]', { rotate: 8, y: -10, duration: 5, yoyo: true, repeat: -1, ease: 'sine.inOut' });
+    whileVisible(r, gsap.to('[data-watermark]', { rotate: 8, y: -10, duration: 5, yoyo: true, repeat: -1, ease: 'sine.inOut' }));
   });
 
   return (
@@ -50,7 +50,7 @@ export function ContactSection() {
           {/* Info panel */}
           <div className="relative isolate overflow-hidden bg-walnut px-6 py-12 text-cream sm:px-12 sm:py-14">
             <div aria-hidden="true" className="absolute inset-0 -z-10 opacity-[0.07] [background-image:radial-gradient(#fcf7ef_1.2px,transparent_1.2px)] [background-size:20px_20px]" />
-            <div aria-hidden="true" className="absolute -left-24 -top-24 -z-10 h-80 w-80 rounded-full bg-toffee/60 blur-3xl" />
+            <div aria-hidden="true" className="absolute -left-24 -top-24 -z-10 h-80 w-80 rounded-full glow text-toffee/60" />
             <div data-watermark aria-hidden="true" className="pointer-events-none absolute -bottom-12 -right-10 -z-10 -rotate-12"><PawMark className="h-64 w-64 text-cream/[0.06]" /></div>
 
             <p className="inline-flex items-center gap-2 rounded-full bg-cream/10 px-3.5 py-1.5 font-display text-[0.72rem] font-semibold uppercase tracking-[0.14em] text-wheat" data-reveal>Contact</p>

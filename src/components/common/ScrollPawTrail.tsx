@@ -1,11 +1,17 @@
 import { useRef } from 'react';
 import { ScrollTrigger } from '@/animations/gsapConfig';
+import { getScrollY, getViewportHeight, subscribeScroll } from '@/animations/smoothScroll';
 import { useGsap } from '@/hooks/useGsap';
 import { waveY } from '@/lib/wave';
 
 interface Pt { x: number; y: number }
 
 const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
+
+/** Write an inline transition-delay only when it changes (most toggles reuse the same value) */
+const setDelay = (el: HTMLElement, v: string) => {
+  if (el.style.transitionDelay !== v) el.style.transitionDelay = v;
+};
 
 /** Small seeded random generator (mulberry32): the walk wanders, but the same way on every visit */
 function seeded(seed: number) {
@@ -91,7 +97,8 @@ export function ScrollPawTrail() {
 
     const apply = (instant = false) => {
       raf = 0;
-      const front = window.scrollY + window.innerHeight * FRONT;
+      // Shared, cached scroll position and viewport height: no layout read in the scroll path
+      const front = getScrollY() + getViewportHeight() * FRONT;
       let lo = 0;
       let hi = keys.length;
       while (lo < hi) {
@@ -107,18 +114,18 @@ export function ScrollPawTrail() {
         const batch = n - shown;
         const spread = instant ? 0 : Math.min(0.45, batch * 0.06);
         for (let i = shown; i < n; i++) {
-          prints[i].style.transitionDelay = `${((i - shown) / batch) * spread}s`;
+          setDelay(prints[i], `${((i - shown) / batch) * spread}s`);
           prints[i].classList.add('on');
         }
       } else {
         for (let i = n; i < shown; i++) {
-          prints[i].style.transitionDelay = '0s';
+          setDelay(prints[i], '0s');
           prints[i].classList.remove('on', 'is-head');
         }
       }
       if (!c.reduced) {
         for (let i = Math.max(0, n - HEAD); i < n; i++) {
-          if (n < shown) prints[i].style.transitionDelay = '0s';
+          if (n < shown) setDelay(prints[i], '0s');
           prints[i].classList.add('is-head');
         }
       }
@@ -197,7 +204,7 @@ export function ScrollPawTrail() {
         return { l: r.left - left0 - s.dx, t: r.top + sy - base - s.dy, r: r.right - left0 - s.dx, b: r.bottom + sy - base - s.dy };
       };
       // Frosted-glass panels blur whatever is behind them into smudges, so they hide the trail like a solid card
-      const glass = Array.from(main.querySelectorAll<HTMLElement>(':scope > section [class*="backdrop-blur"]')).map((g) => boxOf(g.getBoundingClientRect(), g));
+      const glass = Array.from(main.querySelectorAll<HTMLElement>(':scope > section [class*="backdrop-blur"], :scope > section [class*="frost"]')).map((g) => boxOf(g.getBoundingClientRect(), g));
       // Every line of readable text, bucketed by height on the page
       const BUCKET = 120;
       const lines = new Map<number, Box[]>();
@@ -374,28 +381,44 @@ export function ScrollPawTrail() {
     };
 
     const onScroll = () => {
-      if (!raf) raf = requestAnimationFrame(() => apply());
+      if (started && !raf) raf = requestAnimationFrame(() => apply());
     };
-    const rebuild = () => build();
+    const rebuild = () => { if (started) build(); };
     let timer = 0;
     const ro = new ResizeObserver(() => {
+      if (!started) return;
       window.clearTimeout(timer);
       timer = window.setTimeout(build, 250);
     });
 
-    build();
+    // The first build reads the whole page (text lines, section boxes): keep it out of the busy page load
+    // and run it once the page has loaded and the browser is idle.
+    let started = false;
+    let idleId = 0;
+    const idle = window.requestIdleCallback ?? ((cb: () => void) => window.setTimeout(cb, 300));
+    const cancelIdle = window.cancelIdleCallback ?? window.clearTimeout;
+    const begin = () => {
+      idleId = idle(() => {
+        started = true;
+        build();
+      }, { timeout: 2000 });
+    };
+    if (document.readyState === 'complete') begin();
+    else window.addEventListener('load', begin, { once: true });
     ScrollTrigger.addEventListener('refresh', rebuild);
     ro.observe(main);
-    if (!c.reduced) window.addEventListener('scroll', onScroll, { passive: true });
+    const off = c.reduced ? () => {} : subscribeScroll(onScroll);
     return () => {
+      window.removeEventListener('load', begin);
+      cancelIdle(idleId);
       ScrollTrigger.removeEventListener('refresh', rebuild);
       ro.disconnect();
       window.clearTimeout(timer);
       cancelAnimationFrame(raf);
-      window.removeEventListener('scroll', onScroll);
+      off();
       clear();
     };
-  });
+  }, [], { when: 'eager' });
 
   // Only an anchor: the prints themselves live inside the sections they walk through
   return <div ref={root} aria-hidden="true" className="hidden" />;

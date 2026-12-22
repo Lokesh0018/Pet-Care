@@ -27,7 +27,14 @@ const prime = (v: HTMLVideoElement | null) => {
  * Playback pauses when the hero is off-screen; reduced motion shows a still image instead.
  */
 export function HeroVideo({ className }: { className?: string }) {
-  const reduced = useReducedMotion();
+  const reducedMotion = useReducedMotion();
+  // Data saver or a 2G-class connection: show the still frame instead of downloading the clips
+  const [lite] = useState(() => {
+    if (typeof navigator === 'undefined') return false;
+    const c = (navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }).connection;
+    return Boolean(c && (c.saveData || /(^|-)2g$/.test(c.effectiveType ?? '')));
+  });
+  const reduced = reducedMotion || lite;
   const [set] = useState(pickSet); // chosen once: resizing never triggers a second download
   const wrap = useRef<HTMLDivElement>(null);
   const intro = useRef<HTMLVideoElement>(null);
@@ -37,13 +44,16 @@ export function HeroVideo({ className }: { className?: string }) {
   const loopPositioned = useRef(false);
   const wantLoop = useRef(false);
   const inView = useRef(true);
+  // The intro waits for the page's load event, so its megabytes don't compete with the code and styles
+  // needed for the first paint (the preloaded poster shows meanwhile)
+  const pageReady = useRef(typeof document !== 'undefined' && document.readyState === 'complete');
 
   const [loadLoop, setLoadLoop] = useState(false);
   const [showLoop, setShowLoop] = useState(false);
   const [blocked, setBlocked] = useState(false);
 
   const current = () => (phase.current === 'loop' ? loop.current : intro.current);
-  const shouldPlay = () => inView.current;
+  const shouldPlay = () => inView.current && pageReady.current;
 
   const play = (v: HTMLVideoElement | null) => {
     if (!v) return Promise.resolve();
@@ -77,10 +87,16 @@ export function HeroVideo({ className }: { className?: string }) {
       wantLoop.current = true;
       startLoop();
     };
+    const kick = () => {
+      pageReady.current = true;
+      if (phase.current === 'intro' && shouldPlay()) play(v);
+    };
     v.addEventListener('playing', onPlaying);
     v.addEventListener('ended', onEnded);
-    if (phase.current === 'intro' && shouldPlay()) play(v);
+    if (pageReady.current) kick();
+    else window.addEventListener('load', kick, { once: true });
     return () => {
+      window.removeEventListener('load', kick);
       v.removeEventListener('playing', onPlaying);
       v.removeEventListener('ended', onEnded);
     };
@@ -161,7 +177,7 @@ export function HeroVideo({ className }: { className?: string }) {
         className={cn(videoCls, 'transition-opacity duration-150', showLoop && 'opacity-0')}
         muted
         playsInline
-        preload="auto"
+        preload="metadata"
         poster={set.poster}
         aria-hidden="true"
         tabIndex={-1}

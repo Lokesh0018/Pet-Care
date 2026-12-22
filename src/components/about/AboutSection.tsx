@@ -2,7 +2,7 @@ import { useRef } from 'react';
 import { CalendarHeart, Heart } from 'lucide-react';
 import { aboutNote, approach } from '@/data/about';
 import { gsap } from '@/animations/gsapConfig';
-import { parallax, revealLines, revealUp, replay } from '@/animations/scrollAnimations';
+import { parallax, revealLines, revealUp, replay, whileVisible } from '@/animations/scrollAnimations';
 import { useGsap } from '@/hooks/useGsap';
 import { images } from '@/data/images';
 import { sectionHref } from '@/data/navigation';
@@ -44,7 +44,7 @@ export function AboutSection() {
     });
 
     // Ambient
-    gsap.to('[data-chip]', { y: -10, duration: 2.6, ease: 'sine.inOut', yoyo: true, repeat: -1 });
+    whileVisible(r, gsap.to('[data-chip]', { y: -10, duration: 2.6, ease: 'sine.inOut', yoyo: true, repeat: -1 }));
     if (c.desktop) {
       parallax('[data-backdrop]', r, 30);
       parallax('[data-second]', r, -50);
@@ -55,8 +55,8 @@ export function AboutSection() {
   return (
     <section ref={root} id="about" className="section relative overflow-hidden bg-cream" aria-labelledby="about-title">
       {/* Soft ambient wash */}
-      <div aria-hidden="true" className="pointer-events-none absolute -left-40 top-10 h-[520px] w-[520px] rounded-full bg-wheat/50 blur-3xl" />
-      <div aria-hidden="true" className="pointer-events-none absolute -right-32 bottom-0 h-[420px] w-[420px] rounded-full bg-beige blur-3xl [mask-image:linear-gradient(to_top,transparent,black_45%)]" />
+      <div aria-hidden="true" className="pointer-events-none absolute -left-40 top-10 h-[520px] w-[520px] rounded-full glow text-wheat/50" />
+      <div aria-hidden="true" className="pointer-events-none absolute -right-32 bottom-0 h-[420px] w-[420px] rounded-full glow text-beige [mask-image:linear-gradient(to_top,transparent,black_45%)]" />
 
       <div className="container-x relative grid items-center gap-16 lg:grid-cols-[1fr_1.02fr] lg:gap-20">
         {/* Photo collage */}

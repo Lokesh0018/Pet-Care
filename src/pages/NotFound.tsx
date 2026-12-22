@@ -54,7 +54,7 @@ export default function NotFound() {
       window.addEventListener('pointermove', on);
       return () => window.removeEventListener('pointermove', on);
     }
-  });
+  }, [], { when: 'eager' });
 
   return (
     <section ref={root} className="relative isolate grid min-h-[100svh] place-items-center overflow-hidden bg-cream px-5 pb-16 pt-32 text-center" aria-labelledby="nf-title">

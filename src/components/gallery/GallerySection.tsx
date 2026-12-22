@@ -64,7 +64,7 @@ export function GallerySection() {
           {filters.length > 2 && (
             <div data-reveal>
               {/* Phones: separate chips that wrap, so every filter is in view; from sm: one pill */}
-              <div role="group" aria-label="Filter photos" className="flex flex-wrap gap-2 sm:w-max sm:flex-nowrap sm:gap-1.5 sm:rounded-full sm:border sm:border-wheat-deep/60 sm:bg-white/80 sm:p-1.5 sm:shadow-[var(--shadow-soft)] sm:backdrop-blur">
+              <div role="group" aria-label="Filter photos" className="flex flex-wrap gap-2 sm:w-max sm:flex-nowrap sm:gap-1.5 sm:rounded-full sm:border sm:border-wheat-deep/60 sm:bg-white/80 sm:p-1.5 sm:shadow-[var(--shadow-soft)] sm:frost">
                 {filters.map((f) => {
                   const on = filter === f;
                   return (

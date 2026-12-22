@@ -82,8 +82,8 @@ export function PricingSection() {
   return (
     <section ref={root} id="pricing" className="section relative isolate overflow-hidden bg-espresso text-cream" aria-labelledby="pricing-title">
       {/* Warm glows */}
-      <div aria-hidden="true" className="pointer-events-none absolute -top-40 left-1/2 -z-10 h-[520px] w-[900px] -translate-x-1/2 rounded-full bg-walnut/60 blur-3xl [mask-image:linear-gradient(to_bottom,transparent_31%,black_62%,black_78%,transparent)]" />
-      <div aria-hidden="true" className="pointer-events-none absolute -bottom-40 -right-20 -z-10 h-[420px] w-[420px] rounded-full bg-toffee/25 blur-3xl" />
+      <div aria-hidden="true" className="pointer-events-none absolute -top-40 left-1/2 -z-10 h-[520px] w-[900px] -translate-x-1/2 rounded-full glow text-walnut/60 [mask-image:linear-gradient(to_bottom,transparent_31%,black_62%,black_78%,transparent)]" />
+      <div aria-hidden="true" className="pointer-events-none absolute -bottom-40 -right-20 -z-10 h-[420px] w-[420px] rounded-full glow text-toffee/25" />
       <PawMark className="pointer-events-none absolute left-[4%] top-24 -z-10 h-24 w-24 -rotate-12 text-white/[0.04]" />
       <PawMark className="pointer-events-none absolute bottom-16 right-[6%] -z-10 h-32 w-32 rotate-12 text-white/[0.04]" />
 
@@ -115,7 +115,7 @@ export function PricingSection() {
 
         {/* Phones and tablets: a plan picker with every price at a glance; it steers the swipeable row below */}
         {plans.length > 1 && (
-          <div role="group" aria-label="Choose a plan" className="mx-auto mt-10 grid max-w-md gap-1.5 rounded-[1.4rem] border border-white/12 bg-white/[0.06] p-1.5 backdrop-blur-sm sm:mt-12 lg:hidden" style={{ gridTemplateColumns: `repeat(${plans.length}, minmax(0, 1fr))` }} data-reveal>
+          <div role="group" aria-label="Choose a plan" className="mx-auto mt-10 grid max-w-md gap-1.5 rounded-[1.4rem] border border-white/12 bg-white/[0.06] p-1.5 frost sm:mt-12 lg:hidden" style={{ gridTemplateColumns: `repeat(${plans.length}, minmax(0, 1fr))` }} data-reveal>
             {plans.map((plan, i) => {
               const on = i === active;
               return (
@@ -157,7 +157,7 @@ export function PricingSection() {
                     'relative flex w-full flex-col rounded-[var(--radius-card)] p-6 transition-[transform,box-shadow,border-color] duration-300 ease-[var(--ease-out-soft)] lg:p-8',
                     featured
                       ? 'bg-cream text-charcoal shadow-[0_30px_70px_rgb(0_0_0/0.4)] ring-2 ring-honey lg:py-12'
-                      : 'border border-white/12 bg-white/[0.06] text-cream backdrop-blur-sm hover:-translate-y-1.5 hover:border-wheat/40 hover:bg-white/[0.09]',
+                      : 'border border-white/12 bg-white/[0.06] text-cream frost hover:-translate-y-1.5 hover:border-wheat/40 hover:bg-white/[0.09]',
                   )}
                 >
                   {featured && (
@@ -233,7 +233,7 @@ export function PricingSection() {
         {plans.length > 1 && (
           <div aria-hidden="true" className="flex justify-center gap-1.5 lg:hidden">
             {plans.map((plan, i) => (
-              <span key={plan.id} className={cn('h-1.5 rounded-full transition-all duration-300', i === active ? 'w-6 bg-honey' : 'w-1.5 bg-white/25')} />
+              <span key={plan.id} className={cn('h-1.5 rounded-full transition-[width,background-color] duration-300', i === active ? 'w-6 bg-honey' : 'w-1.5 bg-white/25')} />
             ))}
           </div>
         )}

@@ -32,10 +32,13 @@ export function RootLayout() {
     return startSmoothScroll();
   }, []);
 
+  // ScrollTrigger already refreshes itself on load and resize; one extra pass once web fonts have swapped in
+  // (text reflow moves every trigger below it). No other forced refreshes at start-up: each one re-measures
+  // the whole page.
   useEffect(() => {
-    const refresh = () => ScrollTrigger.refresh();
-    window.addEventListener('load', refresh);
-    return () => window.removeEventListener('load', refresh);
+    let live = true;
+    document.fonts?.ready.then(() => { if (live && document.readyState === 'complete') ScrollTrigger.refresh(); });
+    return () => { live = false; };
   }, []);
 
   // Section links ("/#id"): smooth-scroll on the home page, or go home first from any other route
@@ -63,9 +66,10 @@ export function RootLayout() {
     if (!first.current && !prefersReducedMotion() && curtain.current && main.current) {
       tl = playPageEnter(curtain.current, main.current);
     }
+    const isFirst = first.current;
     first.current = false;
     const id = window.setTimeout(() => {
-      ScrollTrigger.refresh();
+      if (!isFirst) ScrollTrigger.refresh();
       if (hash && hash !== '#top') {
         // Jump (hidden by the curtain on route changes), then correct once fonts/images have settled the layout
         // (the browser's own anchor jump on first load can also land late, under the fixed header)

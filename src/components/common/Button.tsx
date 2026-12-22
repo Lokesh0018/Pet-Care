@@ -36,7 +36,7 @@ const variants: Record<Variant, string> = {
   ghost: 'text-walnut hover:bg-walnut/8',
   // For use over photography / video
   wheat: 'bg-wheat text-espresso hover:bg-cream shadow-[0_14px_34px_-14px_rgb(0_0_0/0.55)] hover:scale-[1.03] transition-[background-color,scale,box-shadow]',
-  glass: 'border border-cream/50 bg-espresso/40 text-cream backdrop-blur-md hover:border-cream hover:bg-cream hover:text-espresso',
+  glass: 'border border-cream/50 bg-espresso/40 text-cream frost hover:border-cream hover:bg-cream hover:text-espresso',
 };
 const sizes: Record<Size, string> = {
   sm: 'h-10 px-4 text-sm gap-2',

@@ -4,6 +4,7 @@ import { CalendarDays, ChevronDown, Menu } from 'lucide-react';
 import { gsap, prefersReducedMotion } from '@/animations/gsapConfig';
 import { navItems, sectionHref } from '@/data/navigation';
 import { useActiveSection } from '@/hooks/useActiveSection';
+import { subscribeScroll } from '@/animations/smoothScroll';
 import { services } from '@/data/services';
 import { Button } from '@/components/common/Button';
 import { Logo } from '@/components/common/Logo';
@@ -25,10 +26,9 @@ export function Navbar() {
   const overVideo = pathname === '/' && !scrolled;
 
   useEffect(() => {
-    const on = () => setScrolled(window.scrollY > 24);
-    on();
-    window.addEventListener('scroll', on, { passive: true });
-    return () => window.removeEventListener('scroll', on);
+    // Shared scroll position: no layout read per scroll event
+    setScrolled(window.scrollY > 24);
+    return subscribeScroll((y) => setScrolled(y > 24));
   }, []);
 
   // Entrance
@@ -97,7 +97,7 @@ export function Navbar() {
       <header
         ref={header}
         className={cn(
-          'fixed inset-x-0 top-0 z-50 transition-[background-color,box-shadow,backdrop-filter,padding] duration-500',
+          'fixed inset-x-0 top-0 z-50 transition-[background-color,box-shadow,padding] duration-500',
           scrolled ? 'bg-cream/85 py-2.5 shadow-[0_8px_30px_-18px_rgb(43_29_18/0.35)] backdrop-blur-md' : 'bg-transparent py-4 md:py-5',
         )}
       >

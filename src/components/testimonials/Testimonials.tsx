@@ -4,7 +4,7 @@ import { ArrowLeft, ArrowRight, Heart, Quote, Star } from 'lucide-react';
 import { testimonials } from '@/data/testimonials';
 import { images } from '@/data/images';
 import { gsap, prefersReducedMotion } from '@/animations/gsapConfig';
-import { revealLines, revealUp, replay, scrollFrom } from '@/animations/scrollAnimations';
+import { revealLines, revealUp, replay, scrollFrom, whileVisible } from '@/animations/scrollAnimations';
 import { useGsap } from '@/hooks/useGsap';
 import { Img } from '@/components/common/Img';
 import { cn } from '@/lib/cn';
@@ -33,7 +33,7 @@ export function Testimonials() {
     gsap.fromTo('[data-photo]', { clipPath: 'inset(100% 0% 0% 0% round 40px)' }, { clipPath: 'inset(0% 0% 0% 0% round 40px)', duration: 1.4, ease: 'expo.inOut', scrollTrigger: replay(r, 'top 70%') });
     scrollFrom('[data-note]', { yPercent: 40, rotate: -14, autoAlpha: 0, duration: 0.9, delay: 0.9, ease: 'back.out(2)' }, replay(r, 'top 70%'));
     gsap.from('[data-deck] [data-card]', { y: 80, rotate: (i: number) => (i ? 8 : -4), autoAlpha: 0, duration: 1.1, stagger: 0.12, ease: 'expo.out', scrollTrigger: replay('[data-deck]', 'top 80%') });
-    gsap.to('[data-note]', { y: -8, duration: 2.6, yoyo: true, repeat: -1, ease: 'sine.inOut', delay: 2 });
+    whileVisible(r, gsap.to('[data-note]', { y: -8, duration: 2.6, yoyo: true, repeat: -1, ease: 'sine.inOut', delay: 2 }));
   });
 
   if (!n) return null;
@@ -65,7 +65,7 @@ export function Testimonials() {
 
   return (
     <section ref={root} id="testimonials" className="section relative overflow-hidden bg-cream" aria-labelledby="testimonials-title">
-      <div aria-hidden="true" className="pointer-events-none absolute -right-40 top-1/4 h-[560px] w-[560px] rounded-full bg-wheat/45 blur-3xl" />
+      <div aria-hidden="true" className="pointer-events-none absolute -right-40 top-1/4 h-[560px] w-[560px] rounded-full glow text-wheat/45" />
 
       <div className="container-x relative grid items-center gap-14 lg:grid-cols-[0.9fr_1.1fr] lg:gap-20">
         {/* Heading + photo */}
@@ -201,7 +201,7 @@ export function Testimonials() {
                   >
                     <span
                       className={cn(
-                        'relative block h-1.5 overflow-hidden rounded-full transition-all duration-500',
+                        'relative block h-1.5 overflow-hidden rounded-full transition-[width,background-color] duration-500',
                         // While rotating, the current bar fills up as the countdown to the next review
                         i === index ? cn('w-10', auto.enabled ? 'bg-wheat-deep' : 'bg-walnut') : 'w-5 bg-wheat-deep hover:bg-toffee',
                       )}

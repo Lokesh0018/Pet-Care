@@ -69,7 +69,8 @@ export function StudioEnvironment() {
 export function useMaterials() {
   return useMemo(() => {
     const glossy = (color: string, rough = 0.32) =>
-      new THREE.MeshPhysicalMaterial({ color, roughness: rough, clearcoat: 1, clearcoatRoughness: 0.18, envMapIntensity: 0.9 });
+      // Standard material (no clearcoat pass): a slightly lower roughness keeps the glossy look for less GPU work
+      new THREE.MeshStandardMaterial({ color, roughness: rough * 0.72, envMapIntensity: 1 });
     return {
       walnut: glossy('#8a5a32'),
       wheat: glossy('#dfc08c', 0.4),

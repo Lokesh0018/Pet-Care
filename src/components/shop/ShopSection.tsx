@@ -30,7 +30,7 @@ export function ShopSection() {
   return (
     <section ref={root} id="shop" className="section relative overflow-hidden bg-beige" aria-labelledby="shop-title">
       <PawDecor className="pointer-events-none absolute -left-6 top-16 hidden h-24 w-24 xl:block text-wheat-deep/60" rotate={-18} />
-      <div aria-hidden="true" className="pointer-events-none absolute -right-32 bottom-0 h-[420px] w-[420px] rounded-full bg-wheat/70 blur-3xl" />
+      <div aria-hidden="true" className="pointer-events-none absolute -right-32 bottom-0 h-[420px] w-[420px] rounded-full glow text-wheat/70" />
 
       <div className="container-x relative">
         <div className="grid items-end gap-10 lg:grid-cols-[1.1fr_0.9fr]">

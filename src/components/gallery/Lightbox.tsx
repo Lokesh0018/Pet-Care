@@ -123,7 +123,7 @@ export function Lightbox({ items, index, onChange, onClose }: Props) {
                 i === index ? 'opacity-100 ring-honey' : 'opacity-50 ring-transparent hover:opacity-90',
               )}
             >
-              <img src={imgUrl(t.image, 120, 140)} alt="" className="h-full w-full object-cover" loading="lazy" draggable={false} />
+              <img src={imgUrl(t.image, 120, 140)} srcSet={imgSrcSet(t.image, 120, 140)} sizes="64px" alt="" className="h-full w-full object-cover" loading="lazy" draggable={false} />
             </button>
           ))}
         </div>

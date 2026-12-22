@@ -105,7 +105,8 @@ export function countUp(el: HTMLElement, value: number, decimals = 0, trigger?: 
     duration: 2,
     ease: 'power2.out',
     scrollTrigger: replay(trigger ?? el, 'top 90%'),
-    onUpdate: () => { el.textContent = nf.format(obj.v); },
+    // Round down while counting: rounding to nearest briefly showed e.g. "1,000" on the way to 999
+    onUpdate: () => { el.textContent = nf.format(Math.floor(obj.v * 10 ** decimals) / 10 ** decimals); },
   });
 }
 
@@ -131,4 +132,21 @@ export function parallax(target: Targets, trigger: Element, amount = 60) {
     { y: -amount / 2 },
     { y: amount / 2, ease: 'none', scrollTrigger: { trigger, start: 'top bottom', end: 'bottom top', scrub: 0.6 } },
   );
+}
+
+/**
+ * Ambient loops (repeat: -1) only run while their section is on screen. Infinite tweens otherwise keep
+ * writing styles every frame for the whole visit, even when the section is far away.
+ */
+export function whileVisible(trigger: Element | null | undefined, ...anims: gsap.core.Animation[]) {
+  anims.forEach((a) => a.pause());
+  if (!trigger) return;
+  const st = ScrollTrigger.create({
+    trigger,
+    start: 'top bottom',
+    end: 'bottom top',
+    onToggle: (s) => anims.forEach((a) => (s.isActive ? a.resume() : a.pause())),
+  });
+  if (st.isActive) anims.forEach((a) => a.resume());
+  return st;
 }

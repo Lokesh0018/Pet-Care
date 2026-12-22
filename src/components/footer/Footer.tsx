@@ -16,7 +16,7 @@ import { FooterScene } from './FooterScene';
 
 const linkCls = 'group/link inline-flex items-center text-wheat/80 transition-colors duration-200 hover:text-cream max-sm:min-h-11 max-sm:w-full max-sm:items-start max-sm:py-2.5 max-sm:text-[0.9375rem] max-sm:leading-normal';
 // The honey dot slides in on hover; on phones (no hover) it is always shown as a list marker
-const dot = <span aria-hidden="true" className="mr-0 h-1.5 w-0 shrink-0 rounded-full bg-honey transition-all duration-300 group-hover/link:mr-2 group-hover/link:w-1.5 max-sm:ml-1 max-sm:mr-3 max-sm:mt-2 max-sm:w-1.5 max-sm:bg-honey/70" />;
+const dot = <span aria-hidden="true" className="mr-0 h-1.5 w-0 shrink-0 rounded-full bg-honey transition-[margin,width] duration-300 group-hover/link:mr-2 group-hover/link:w-1.5 max-sm:ml-1 max-sm:mr-3 max-sm:mt-2 max-sm:w-1.5 max-sm:bg-honey/70" />;
 // Phone-only band: full width, hairline on top, even vertical rhythm. Reset from sm up.
 const band = 'max-sm:border-t max-sm:border-white/10 max-sm:py-7 sm:py-0';
 
@@ -145,7 +145,7 @@ export function Footer() {
                 >
                   SHM Technologies
                   <ArrowUpRight
-                    className="h-3.5 w-3.5 shrink-0 text-honey/75 transition-all duration-200 group-hover/dev:-translate-y-0.5 group-hover/dev:translate-x-0.5 group-hover/dev:text-honey"
+                    className="h-3.5 w-3.5 shrink-0 text-honey/75 transition-[translate,color] duration-200 group-hover/dev:-translate-y-0.5 group-hover/dev:translate-x-0.5 group-hover/dev:text-honey"
                     aria-hidden="true"
                   />
                   <span className="sr-only"> (opens in a new tab)</span>

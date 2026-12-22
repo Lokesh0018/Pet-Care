@@ -41,9 +41,9 @@ export function FooterSky() {
 
   return (
     <div ref={root} aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10">
-      <div className="absolute -left-32 top-6 h-96 w-96 rounded-full bg-toffee/20 blur-3xl" />
-      <div className="absolute -right-24 -top-28 h-80 w-80 rounded-full bg-wheat/[0.07] blur-3xl" />
-      <div className="absolute -right-24 bottom-32 h-80 w-80 rounded-full bg-honey/10 blur-3xl" />
+      <div className="absolute -left-32 top-6 h-96 w-96 rounded-full glow text-toffee/20" />
+      <div className="absolute -right-24 -top-28 h-80 w-80 rounded-full glow text-wheat/[0.07]" />
+      <div className="absolute -right-24 bottom-32 h-80 w-80 rounded-full glow text-honey/10" />
       {stars.map((s, i) => (
         <span
           key={i}

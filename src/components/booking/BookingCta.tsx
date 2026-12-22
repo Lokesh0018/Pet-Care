@@ -42,8 +42,8 @@ export function BookingCta() {
           className="relative isolate overflow-hidden rounded-[40px] bg-[linear-gradient(135deg,#f0c375_0%,#e0a54f_48%,#cf8d3f_100%)] shadow-[var(--shadow-lift)]"
         >
           <div aria-hidden="true" className="absolute inset-0 -z-10 opacity-[0.08] [background-image:radial-gradient(#2b1d12_1.1px,transparent_1.1px)] [background-size:22px_22px] [mask-image:linear-gradient(to_bottom,black,transparent_80%)]" />
-          <div aria-hidden="true" className="absolute -left-28 -top-36 -z-10 h-[420px] w-[420px] rounded-full bg-cream/40 blur-3xl" />
-          <div aria-hidden="true" className="absolute -bottom-32 -right-20 -z-10 h-[380px] w-[480px] rounded-full bg-walnut/25 blur-3xl" />
+          <div aria-hidden="true" className="absolute -left-28 -top-36 -z-10 h-[420px] w-[420px] rounded-full glow text-cream/40" />
+          <div aria-hidden="true" className="absolute -bottom-32 -right-20 -z-10 h-[380px] w-[480px] rounded-full glow text-walnut/25" />
           {RINGS.map(([left, top, size, d, t]) => (
             <span
               key={left + top}

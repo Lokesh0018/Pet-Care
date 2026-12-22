@@ -23,7 +23,7 @@ export function Img({ asset, width, height, sizes = '100vw', priority, className
       height={height}
       alt={alt ?? asset.alt}
       loading={priority ? 'eager' : 'lazy'}
-      decoding={priority ? 'sync' : 'async'}
+      decoding="async"
       fetchPriority={priority ? 'high' : undefined}
       className={cn('block h-full w-full object-cover', className)}
     />

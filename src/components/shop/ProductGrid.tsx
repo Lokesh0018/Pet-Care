@@ -100,7 +100,7 @@ export function ProductGrid({ items, scrollOnMobile }: { items: Product[]; scrol
             </p>
             <div className="flex items-center gap-1.5" aria-hidden="true">
               {items.map((p, i) => (
-                <span key={p.id} className={cn('h-1.5 rounded-full transition-all duration-300', i === idx ? 'w-6 bg-walnut' : 'w-1.5 bg-wheat-deep')} />
+                <span key={p.id} className={cn('h-1.5 rounded-full transition-[width,background-color] duration-300', i === idx ? 'w-6 bg-walnut' : 'w-1.5 bg-wheat-deep')} />
               ))}
             </div>
           </div>

@@ -2,6 +2,7 @@ import { useRef } from 'react';
 import { SectionWave } from '@/components/common/SectionWave';
 import { ArrowRight, CalendarDays, Sparkles } from 'lucide-react';
 import { gsap } from '@/animations/gsapConfig';
+import { whileVisible } from '@/animations/scrollAnimations';
 import { useGsap } from '@/hooks/useGsap';
 import { cinematicHero as c } from '@/data/cinematicHero';
 import { sectionHref } from '@/data/navigation';
@@ -26,16 +27,18 @@ export function CinematicPetHero() {
     const r = root.current!;
     gsap.timeline({ defaults: { ease: 'expo.out' } })
       .fromTo('[data-ch="media"]', { autoAlpha: 0, scale: 1.08 }, { autoAlpha: 1, scale: 1, duration: 1.2, ease: 'power2.out' })
-      .from('[data-ch="eyebrow"]', { y: 16, autoAlpha: 0, duration: 0.5 }, 0.45)
+      // Eyebrow and copy stay visible from the first paint (the copy is the page's LCP element): they only
+      // settle into place, so the browser doesn't have to wait for a fade to count the page as painted
+      .from('[data-ch="eyebrow"]', { y: 12, duration: 0.6 }, 0.2)
       .from('[data-ch="line"] > span', { yPercent: 110, duration: 0.9, stagger: 0.12 }, 0.6)
-      .from('[data-ch="copy"]', { y: 24, autoAlpha: 0, duration: 0.7, ease: 'power3.out' }, 1.0)
+      .from('[data-ch="copy"]', { y: 16, duration: 0.8, ease: 'power3.out' }, 0.4)
       .from('[data-ch="primary"]', { x: -28, autoAlpha: 0, duration: 0.6, ease: 'power3.out' }, 1.2)
       .from('[data-ch="secondary"]', { x: -18, autoAlpha: 0, duration: 0.6, ease: 'power3.out' }, 1.35)
       .from('[data-ch="trust"]', { autoAlpha: 0, y: 10, duration: 0.6 }, 1.5)
       .from('[data-ch="decor"]', { autoAlpha: 0, scale: 0.6, duration: 0.9, stagger: 0.15, ease: 'power2.out' }, 1.4);
 
     if (m.desktop) {
-      gsap.to('[data-ch="decor"]', { y: -10, rotate: '+=6', duration: 3.4, ease: 'sine.inOut', yoyo: true, repeat: -1, stagger: 0.8, delay: 2.2 });
+      whileVisible(r, gsap.to('[data-ch="decor"]', { y: -10, rotate: '+=6', duration: 3.4, ease: 'sine.inOut', yoyo: true, repeat: -1, stagger: 0.8, delay: 2.2 }));
     }
 
     // Leaving the hero: video drifts slower than the page, copy lifts and fades, light dims.
@@ -44,7 +47,7 @@ export function CinematicPetHero() {
     gsap.to('[data-ch="parallax"]', { yPercent: 18, scale: 1.06, ease: 'none', scrollTrigger: st });
     gsap.to('[data-ch="content"]', { yPercent: -18, autoAlpha: 0, ease: 'none', scrollTrigger: { ...st, end: '70% top' } });
     gsap.to('[data-ch="dim"]', { autoAlpha: 1, ease: 'none', scrollTrigger: st });
-  });
+  }, [], { when: 'eager' });
 
   return (
     <section
@@ -72,7 +75,7 @@ export function CinematicPetHero() {
       {/* Copy */}
       <div className="container-x relative flex w-full items-end pb-16 pt-24 sm:pb-20 lg:items-center lg:pb-10 lg:pt-28">
         <div data-ch="content" className="max-w-[560px] lg:max-w-[min(560px,46vw)]">
-          <p data-ch="eyebrow" className="inline-flex items-center gap-2 whitespace-nowrap rounded-full border border-cream/30 bg-espresso/35 px-3.5 py-1.5 text-[0.62rem] font-semibold uppercase tracking-[0.14em] text-cream backdrop-blur-md sm:px-4 sm:py-2 sm:text-xs sm:tracking-[0.18em]">
+          <p data-ch="eyebrow" className="inline-flex items-center gap-2 whitespace-nowrap rounded-full border border-cream/30 bg-espresso/35 px-3.5 py-1.5 text-[0.62rem] font-semibold uppercase tracking-[0.14em] text-cream frost sm:px-4 sm:py-2 sm:text-xs sm:tracking-[0.18em]">
             <PawMark className="h-3.5 w-3.5 text-wheat" /> {c.eyebrow}
           </p>
           <h1 id="cinematic-title" className="mt-4 font-display sm:mt-5 [@media(max-height:700px)]:mt-3 font-bold leading-[1.04] tracking-tight text-cream [text-shadow:0_1px_2px_rgb(43_29_18/0.55),0_2px_18px_rgb(43_29_18/0.5)]" style={{ fontSize: 'clamp(2.1rem, min(3.8vw + 1rem, 7.2vh + 0.4rem), 5rem)' }}>

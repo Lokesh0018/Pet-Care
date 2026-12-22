@@ -38,7 +38,8 @@ function Foam({ circles, fill, depth = 0 }: { circles: Circle[]; fill: string; d
     <>
       {circles.map(([x, y, r], i) => (
         <g key={x} data-suds>
-          <g className="cta-suds" style={{ '--sd': `${-((i * 0.53 + depth) % 2.6)}s` } as CSSProperties}>
+          {/* Only every other bubble of foam breathes: half the looping animations, the same fizzing look */}
+          <g className={i % 2 ? undefined : 'cta-suds'} style={{ '--sd': `${-((i * 0.53 + depth) % 2.6)}s` } as CSSProperties}>
             <circle cx={x} cy={y + 3} r={r} fill={FOAM_SHADE} />
             <circle cx={x} cy={y} r={r} fill={fill} />
           </g>
@@ -828,7 +829,8 @@ export function BathScene({ className }: { className?: string }) {
           <g data-depth="1">
             {BUBBLES.map(([x, y, r, dx, d, t]) => (
               <g key={`${x}-${y}`} className="cta-bub" style={{ '--bx': `${dx}px`, '--bd': `${d}s`, '--bt': `${t}s` } as CSSProperties}>
-                <g className="cta-wobble" style={{ '--wd': `${-d}s` } as CSSProperties}>
+                {/* Wobble only on the bigger bubbles; the small ones just rise */}
+                <g className={r >= 9 ? 'cta-wobble' : undefined} style={{ '--wd': `${-d}s` } as CSSProperties}>
                   <Bubble cx={x} cy={y} r={r} fill={url('bub')} />
                 </g>
               </g>

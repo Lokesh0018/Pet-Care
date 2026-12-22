@@ -33,16 +33,38 @@ export function Canvas3D({ scene, className, progress }: { scene: SceneName; cla
   const reduced = useReducedMotion();
   const [ok, setOk] = useState(false);
   const [compact, setCompact] = useState(false);
+  const [ready, setReady] = useState(false);
 
+  // three.js is a large download plus a shader-compile stall: keep both out of the page load. Start once the
+  // page has loaded and the browser is idle (or the visitor scrolls), never in the middle of the first paint.
   useEffect(() => {
-    setOk(webglAvailable());
-    setCompact(window.innerWidth < 768 || (navigator.hardwareConcurrency ?? 8) <= 4);
+    let idleId = 0;
+    let done = false;
+    const go = () => {
+      if (done) return;
+      done = true;
+      setOk(webglAvailable());
+      setCompact(window.innerWidth < 768 || (navigator.hardwareConcurrency ?? 8) <= 4);
+      setReady(true);
+    };
+    const idle = window.requestIdleCallback ?? ((cb: () => void) => window.setTimeout(cb, 1200));
+    const cancelIdle = window.cancelIdleCallback ?? window.clearTimeout;
+    const schedule = () => { idleId = idle(go, { timeout: 3000 }); };
+    if (document.readyState === 'complete') schedule();
+    else window.addEventListener('load', schedule, { once: true });
+    window.addEventListener('scroll', go, { once: true, passive: true });
+    return () => {
+      done = true;
+      cancelIdle(idleId);
+      window.removeEventListener('load', schedule);
+      window.removeEventListener('scroll', go);
+    };
   }, []);
 
   const Scene = { hero: HeroScene }[scene];
   return (
     <div ref={host} className={cn('pointer-events-none absolute inset-0', className)} aria-hidden="true">
-      {near && ok && (
+      {near && ready && ok && (
         <Suspense fallback={null}>
           <Scene active={visible && !reduced} reduced={reduced} compact={compact} progress={progress} />
         </Suspense>

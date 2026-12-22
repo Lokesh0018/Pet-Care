@@ -2,7 +2,7 @@ import { useRef, useState } from 'react';
 import { SectionWave } from '@/components/common/SectionWave';
 import { CalendarDays, Play, Scissors, Bath, PawPrint, Sparkles } from 'lucide-react';
 import { gsap, ScrollTrigger } from '@/animations/gsapConfig';
-import { replay } from '@/animations/scrollAnimations';
+import { replay, whileVisible } from '@/animations/scrollAnimations';
 import { scrollToTarget } from '@/animations/smoothScroll';
 import { useGsap } from '@/hooks/useGsap';
 import { site } from '@/config/site';
@@ -71,10 +71,13 @@ export function Hero() {
       .from('[data-hero="spark"]', { scale: 0, autoAlpha: 0, duration: 0.6, stagger: 0.1, ease: 'back.out(2)' }, 1.5);
 
     // Ambient motion
-    gsap.to('[data-hero="ring"]', { rotate: 360, duration: 22, ease: 'none', repeat: -1, transformOrigin: '50% 50%' });
-    gsap.to('[data-hero="bg1"]', { x: 40, y: -30, scale: 1.08, duration: 9, ease: 'sine.inOut', yoyo: true, repeat: -1 });
-    gsap.to('[data-hero="bg2"]', { x: -30, y: 24, duration: 11, ease: 'sine.inOut', yoyo: true, repeat: -1 });
-    gsap.to('[data-hero="spark"]', { y: -8, rotate: '+=20', duration: 2.6, ease: 'sine.inOut', yoyo: true, repeat: -1, stagger: 0.5 });
+    whileVisible(
+      root.current,
+      gsap.to('[data-hero="ring"]', { rotate: 360, duration: 22, ease: 'none', repeat: -1, transformOrigin: '50% 50%' }),
+      gsap.to('[data-hero="bg1"]', { x: 40, y: -30, scale: 1.08, duration: 9, ease: 'sine.inOut', yoyo: true, repeat: -1 }),
+      gsap.to('[data-hero="bg2"]', { x: -30, y: 24, duration: 11, ease: 'sine.inOut', yoyo: true, repeat: -1 }),
+      gsap.to('[data-hero="spark"]', { y: -8, rotate: '+=20', duration: 2.6, ease: 'sine.inOut', yoyo: true, repeat: -1, stagger: 0.5 }),
+    );
 
     // Layered parallax: each depth drifts at its own speed (scrubbed, no pinning)
     const st = { trigger: root.current, start: 'top bottom', end: 'bottom top', scrub: 0.6 };
@@ -103,8 +106,8 @@ export function Hero() {
     <section ref={root} id="welcome" className="relative isolate overflow-hidden bg-cream pt-28 md:pt-32 lg:min-h-[min(100svh,940px)]" aria-labelledby="hero-title">
       {/* Soft warm light in the background */}
       <div aria-hidden="true" className="absolute inset-0 -z-10 [mask-image:linear-gradient(to_bottom,transparent,black_160px)]">
-        <div data-hero="bg1" className="absolute -right-24 -top-32 h-[560px] w-[560px] rounded-full bg-wheat/60 blur-3xl" />
-        <div data-hero="bg2" className="absolute -left-40 bottom-0 h-[420px] w-[420px] rounded-full bg-beige blur-3xl" />
+        <div data-hero="bg1" className="absolute -right-24 -top-32 h-[560px] w-[560px] rounded-full glow text-wheat/60" />
+        <div data-hero="bg2" className="absolute -left-40 bottom-0 h-[420px] w-[420px] rounded-full glow text-beige" />
       </div>
 
       {/* 3D paws float behind the photo arches (desktop only: on stacked layouts they crowd the copy) */}
@@ -148,7 +151,7 @@ export function Hero() {
           </div>
 
           {/* What we do, at a glance */}
-          <ul data-hero="features" aria-label="Highlights" className="mt-11 grid w-full max-w-[440px] grid-cols-3 rounded-2xl border border-wheat-deep/50 bg-white/75 p-1.5 shadow-[var(--shadow-soft)] backdrop-blur">
+          <ul data-hero="features" aria-label="Highlights" className="mt-11 grid w-full max-w-[440px] grid-cols-3 rounded-2xl border border-wheat-deep/50 bg-white/75 p-1.5 shadow-[var(--shadow-soft)] frost">
             {features.map(({ icon: Icon, label }, i) => (
               <li key={label} className={`flex flex-col items-center justify-center gap-1.5 px-1.5 py-2.5 sm:flex-row sm:gap-2.5 sm:px-2 ${i > 0 ? 'border-l border-wheat-deep/50' : ''}`}>
                 <span className="grid h-9 w-9 place-items-center rounded-xl bg-wheat text-walnut">
@@ -172,21 +175,21 @@ export function Hero() {
             {/* Main arch: Pomeranian */}
             <div data-hero="depth-main" className="absolute right-0 top-[5%] h-[80%] w-[58%]" style={{ transform: 'translateZ(20px)' }}>
               <div data-hero="frame" className="h-full w-full overflow-hidden rounded-t-full rounded-b-[28px] border-[6px] border-white bg-beige shadow-[var(--shadow-lift)]">
-                <Img asset={images.heroDog} width={736} height={1104} sizes="(min-width: 1024px) 340px, 56vw" priority className="object-[50%_30%]" />
+                <Img asset={images.heroDog} width={736} height={1104} sizes="(min-width: 1024px) 340px, 56vw" className="object-[50%_30%]" />
               </div>
             </div>
 
             {/* Secondary arch: puppy */}
             <div data-hero="depth-front" className="absolute bottom-[2%] left-[3%] h-[54%] w-[40%]" style={{ transform: 'translateZ(70px)' }}>
               <div data-hero="frame" className="h-full w-full overflow-hidden rounded-t-full rounded-b-[24px] border-[6px] border-cream bg-beige shadow-[var(--shadow-lift)]">
-                <Img asset={images.heroPuppy} width={736} height={1307} sizes="(min-width: 1024px) 240px, 40vw" priority className="object-[50%_88%]" />
+                <Img asset={images.heroPuppy} width={736} height={1307} sizes="(min-width: 1024px) 240px, 40vw" className="object-[50%_88%]" />
               </div>
             </div>
 
             {/* Badge */}
             <div
               data-hero="badge"
-              className="absolute left-0 top-[12%] flex items-center gap-3 rounded-2xl border border-white/70 bg-white/85 px-4 py-3 shadow-[var(--shadow-lift)] backdrop-blur sm:left-[2%]"
+              className="absolute left-0 top-[12%] flex items-center gap-3 rounded-2xl border border-white/70 bg-white/85 px-4 py-3 shadow-[var(--shadow-lift)] frost sm:left-[2%]"
               style={{ transform: 'translateZ(110px)' }}
             >
               <span className="grid h-10 w-10 place-items-center rounded-xl bg-walnut text-cream">
