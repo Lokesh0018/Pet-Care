@@ -54,32 +54,34 @@ export function ShopSection() {
           </div>
 
           {/* How ordering works (no online checkout yet) */}
-          <div data-steps className="rounded-[1.75rem] border border-dashed border-wheat-deep bg-cream/70 p-5 sm:p-6">
-            <p className="flex items-center gap-2 font-display text-sm font-semibold text-charcoal">
+          <div data-steps className="rounded-[1.75rem] border border-dashed border-wheat-deep bg-cream/70 p-4 sm:p-6">
+            <p className="flex items-center justify-center gap-2 font-display text-sm font-semibold text-charcoal sm:justify-start">
               <PackageSearch className="h-4 w-4 text-walnut" aria-hidden="true" />
               Online checkout isn't available yet
             </p>
-            <ol className="mt-4 grid gap-3 sm:grid-cols-3 lg:grid-cols-1 xl:grid-cols-3">
+            <ol className="relative mt-4 grid grid-cols-3 gap-2 sm:gap-3 lg:grid-cols-1 xl:grid-cols-3">
+              {/* phones: a dashed line joining the three steps */}
+              <span aria-hidden="true" className="absolute inset-x-[16%] top-5 border-t-2 border-dashed border-wheat-deep sm:hidden" />
               {steps.map(({ icon: Icon, label }, i) => (
-                <li key={label} data-step className="flex items-center gap-3 sm:flex-col sm:items-start lg:flex-row lg:items-center xl:flex-col xl:items-start">
+                <li key={label} data-step className="relative flex flex-col items-center gap-2 text-center sm:items-start sm:gap-3 sm:text-left lg:flex-row lg:items-center xl:flex-col xl:items-start">
                   <span className="relative grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-white text-walnut shadow-sm">
                     <Icon className="h-5 w-5" aria-hidden="true" />
                     <span className="absolute -right-1.5 -top-1.5 grid h-5 w-5 place-items-center rounded-full bg-honey text-[0.65rem] font-bold text-espresso">{i + 1}</span>
                   </span>
-                  <span className="text-sm leading-snug text-muted">{label}</span>
+                  <span className="text-xs leading-snug text-muted sm:text-sm">{label}</span>
                 </li>
               ))}
             </ol>
           </div>
         </div>
 
-        <div className="mt-12 lg:mt-14">
+        <div className="mt-9 sm:mt-12 lg:mt-14">
           <ProductGrid items={products} scrollOnMobile />
         </div>
 
-        <p className="mt-8 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted lg:mt-12" data-reveal>
+        <p className="mt-6 flex flex-wrap items-center gap-x-2 text-sm text-muted sm:mt-8 lg:mt-12" data-reveal>
           Looking for something you don't see here?
-          <a href={sectionHref('contact')} className="inline-flex items-center gap-1 font-semibold text-walnut underline decoration-honey decoration-2 underline-offset-4 transition-colors hover:text-espresso">
+          <a href={sectionHref('contact')} className="inline-flex min-h-11 items-center gap-1 font-semibold sm:min-h-0 text-walnut underline decoration-honey decoration-2 underline-offset-4 transition-colors hover:text-espresso">
             Ask us about it
           </a>
         </p>
