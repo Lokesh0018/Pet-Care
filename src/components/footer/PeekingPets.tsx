@@ -1,11 +1,12 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Heart } from 'lucide-react';
-import { gsap, prefersReducedMotion } from '@/animations/gsapConfig';
+import { gsap, prefersReducedMotion, ScrollTrigger } from '@/animations/gsapConfig';
 import { useGsap } from '@/hooks/useGsap';
 import { cn } from '@/lib/cn';
 import { PeekingCat, PeekingDog } from './FooterPets';
 
 interface BuddyProps {
+  pet: 'dog' | 'cat';
   label: string;
   art: ReactNode;
   side: 'left' | 'right';
@@ -17,7 +18,7 @@ interface BuddyProps {
 }
 
 /** A peeking pet you can pet: it hops, closes its eyes happily, blushes, wags and sends up hearts. */
-function PetBuddy({ label, art, side, idle, hint, petted, announce, className }: BuddyProps) {
+function PetBuddy({ pet: kind, label, art, side, idle, hint, petted, announce, className }: BuddyProps) {
   const wrap = useRef<HTMLDivElement>(null);
   const happy = useRef(false);
   const timer = useRef(0);
@@ -40,6 +41,9 @@ function PetBuddy({ label, art, side, idle, hint, petted, announce, className }:
     if (!el) return;
     const art = el.querySelector('[data-art]');
     const hearts = el.querySelectorAll('[data-heart]');
+    const feet = el.querySelectorAll('[data-paw-tap]');
+    const nuzzle = el.querySelector('[data-nuzzle]');
+    const ears = el.querySelectorAll('.pet-ear-l, .pet-ear-r');
     happy.current = true;
     el.classList.add('pet-happy');
     say(petted);
@@ -56,7 +60,20 @@ function PetBuddy({ label, art, side, idle, hint, petted, announce, className }:
       gsap.fromTo(hearts, { autoAlpha: 1, x: 0, y: -24, scale: 0.9 }, { autoAlpha: 0, duration: 1.2, delay: 0.6 });
       return;
     }
-    gsap.killTweensOf(art);
+    gsap.killTweensOf([art, nuzzle, ...feet, ...ears]);
+    // happy feet, a nuzzle and flapping ears alongside the hop
+    gsap.fromTo(feet, { y: 0 }, { y: -7, duration: 0.1, ease: 'power1.out', yoyo: true, repeat: 7, stagger: 0.1 });
+    gsap
+      .timeline()
+      .set(nuzzle, { transformOrigin: '50% 90%' })
+      .to(nuzzle, { rotation: 9, duration: 0.18, ease: 'power2.out' })
+      .to(nuzzle, { rotation: -6, duration: 0.22, ease: 'power2.inOut' })
+      .to(nuzzle, { rotation: 0, duration: 0.8, ease: 'elastic.out(1, 0.4)' });
+    gsap.fromTo(
+      ears,
+      { rotation: 0 },
+      { rotation: (i) => (i ? 14 : -14), transformOrigin: (i) => (i ? '30% 10%' : '70% 10%'), duration: 0.14, ease: 'sine.inOut', yoyo: true, repeat: 3 },
+    );
     gsap
       .timeline()
       .to(art, { scaleX: 1.07, scaleY: 0.9, transformOrigin: '50% 100%', duration: 0.12, ease: 'power2.in' })
@@ -81,7 +98,7 @@ function PetBuddy({ label, art, side, idle, hint, petted, announce, className }:
   };
 
   return (
-    <div ref={wrap} className={cn('relative', className)}>
+    <div ref={wrap} data-pet={kind} className={cn('relative', className)}>
       {said && (
         <div
           key={pop}
@@ -129,19 +146,58 @@ export function PeekingPets() {
   const root = useRef<HTMLDivElement>(null);
 
   useGsap(root, (c, el) => {
-    const st = () => ({ trigger: el, start: 'top 95%', once: true });
-    if (!c.reduced) {
-      gsap.from('[data-rise]', { yPercent: 100, duration: 1, stagger: 0.3, ease: 'back.out(1.5)', scrollTrigger: st() });
-      gsap.from('[data-bubble]', { scale: 0, autoAlpha: 0, duration: 0.5, delay: 1.1, ease: 'back.out(2)', scrollTrigger: st() });
-    }
     if (c.reduced) return;
+    const st = () => ({ trigger: el, start: 'top 95%', once: true });
+    gsap.set(el.querySelectorAll('[data-head], [data-tilt], [data-nuzzle]'), { transformOrigin: '50% 90%' });
 
+    // Entrance: rise from behind the edge, then a little "hello" head tilt
+    gsap.from('[data-rise]', { yPercent: 100, duration: 1, stagger: 0.3, ease: 'back.out(1.5)', scrollTrigger: st() });
+    gsap.from('[data-bubble]', { scale: 0, autoAlpha: 0, duration: 0.5, delay: 1.1, ease: 'back.out(2)', scrollTrigger: st() });
+    gsap.from('[data-nuzzle]', { rotation: -12, duration: 1.3, delay: 0.75, stagger: 0.3, ease: 'elastic.out(1, 0.45)', scrollTrigger: st() });
+
+    // Idle personalities: the dog tilts its head and sniffs; the cat kneads, slow-blinks and tilts
+    const dog = el.querySelector('[data-pet="dog"]')!;
+    const cat = el.querySelector('[data-pet="cat"]')!;
+    const dogTilt = dog.querySelector('[data-tilt]');
+    const catTilt = cat.querySelector('[data-tilt]');
+    const catEyes = cat.querySelector('.eyes-open');
+    const idles = [
+      gsap
+        .timeline({ repeat: -1, repeatDelay: 5.5, delay: 2.5, paused: true })
+        .to(dogTilt, { rotation: -10, duration: 0.45, ease: 'back.out(2)' })
+        .to(dog.querySelector('[data-nose]'), { scaleX: 1.12, scaleY: 0.86, transformOrigin: '50% 50%', duration: 0.08, ease: 'sine.inOut', yoyo: true, repeat: 5 }, '+=0.15')
+        .to(dogTilt, { rotation: 0, duration: 0.6, ease: 'power2.inOut' }, '+=0.5'),
+      gsap
+        .timeline({ repeat: -1, repeatDelay: 6.5, delay: 4.5, paused: true })
+        .to(cat.querySelectorAll('[data-paw]'), { y: -5, duration: 0.2, ease: 'sine.inOut', yoyo: true, repeat: 5, stagger: 0.2 })
+        .to(catEyes, { scaleY: 0.12, transformOrigin: '50% 60%', duration: 0.45, ease: 'sine.inOut' }, '+=0.2')
+        .to(catEyes, { scaleY: 1, duration: 0.45, ease: 'sine.inOut' }, '+=0.5')
+        .to(catTilt, { rotation: 7, duration: 0.5, ease: 'back.out(2)' }, '-=0.1')
+        .to(catTilt, { rotation: 0, duration: 0.6, ease: 'power2.inOut' }, '+=1'),
+    ];
+    const vis = ScrollTrigger.create({
+      trigger: el,
+      start: 'top bottom',
+      end: 'bottom top',
+      onToggle: (s) => idles.forEach((t) => (s.isActive ? t.play() : t.pause())),
+    });
+    if (vis.isActive) idles.forEach((t) => t.play());
+
+    // Eyes and heads follow the pointer
     const pupils = gsap.utils.toArray<SVGGElement>('[data-pupil]', el);
     const movers = pupils.map((p) => ({
       x: gsap.quickTo(p, 'x', { duration: 0.35, ease: 'power3' }),
       y: gsap.quickTo(p, 'y', { duration: 0.35, ease: 'power3' }),
     }));
-    const look = (dx: number, dy: number) => movers.forEach((m) => { m.x(dx); m.y(dy); });
+    const heads = gsap.utils.toArray<SVGGElement>('[data-head]', el);
+    const turners = heads.map((h) => ({
+      r: gsap.quickTo(h, 'rotation', { duration: 0.8, ease: 'power3' }),
+      x: gsap.quickTo(h, 'x', { duration: 0.8, ease: 'power3' }),
+    }));
+    const look = (dx: number, dy: number) => {
+      movers.forEach((m) => { m.x(dx); m.y(dy); });
+      turners.forEach((t) => { t.r(dx * 2.2); t.x(dx * 1.2); });
+    };
 
     if (!c.finePointer) {
       // Touch: an occasional curious glance
@@ -150,7 +206,7 @@ export function PeekingPets() {
         .add(() => look(2.6, -0.6), '+=1.6')
         .add(() => look(0, 1.6), '+=1.4')
         .add(() => look(0, 0), '+=1.2');
-      return;
+      return () => vis.kill();
     }
 
     let visible = false;
@@ -170,6 +226,12 @@ export function PeekingPets() {
         movers[i].x((dx / d) * k);
         movers[i].y((dy / d) * k);
       });
+      heads.forEach((h, i) => {
+        const r = h.getBoundingClientRect();
+        const k = gsap.utils.clamp(-1, 1, (px - (r.left + r.width / 2)) / 500);
+        turners[i].r(k * 8);
+        turners[i].x(k * 4);
+      });
     };
     const onMove = (e: PointerEvent) => {
       px = e.clientX;
@@ -180,6 +242,7 @@ export function PeekingPets() {
     window.addEventListener('pointermove', onMove, { passive: true });
     document.documentElement.addEventListener('pointerleave', onLeave);
     return () => {
+      vis.kill();
       io.disconnect();
       cancelAnimationFrame(raf);
       window.removeEventListener('pointermove', onMove);
@@ -191,6 +254,7 @@ export function PeekingPets() {
     <div ref={root} className="pointer-events-none absolute inset-x-0 bottom-[calc(100%-11px)] z-10">
       <div className="mx-auto flex max-w-[1680px] items-end justify-between px-8 sm:px-[6%] xl:px-[7%]">
         <PetBuddy
+          pet="dog"
           className="pointer-events-auto w-24 sm:w-32 lg:w-40"
           side="left"
           label="Pet the dog"
@@ -201,6 +265,7 @@ export function PeekingPets() {
           art={<PeekingDog className="w-full" />}
         />
         <PetBuddy
+          pet="cat"
           className="pointer-events-auto w-[5.5rem] sm:w-28 lg:w-36"
           side="right"
           label="Pet the cat"

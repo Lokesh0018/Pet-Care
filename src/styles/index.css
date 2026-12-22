@@ -103,6 +103,19 @@
 .pet-happy .pet-brows { translate: 0 -3px; }
 .pet-happy .pet-tail-wag { animation-duration: 0.24s; }
 .pet-happy .pet-tail-curl { animation-duration: 0.9s; }
+/* Breathing, hover reactions, collar tag / bell jingle */
+@keyframes breathe { 0%, 100% { scale: 1 1 } 50% { scale: 1.012 1.035 } }
+@keyframes head-breathe { 0%, 100% { translate: 0 0 } 50% { translate: 0 -1.5px } }
+@keyframes jingle { 0%, 100% { rotate: 0deg } 25% { rotate: 16deg } 75% { rotate: -16deg } }
+.pet-breathe, .pet-tag, .pet-bell, .cat-pupil { transform-box: fill-box; }
+.pet-breathe { transform-origin: 50% 100%; animation: breathe 3.8s ease-in-out infinite var(--d, 0s); }
+.pet-head-breathe { animation: head-breathe 3.8s ease-in-out infinite var(--d, 0s); }
+.pet-tag, .pet-bell { transform-origin: 50% 0%; }
+.pet-happy .pet-tag, .pet-happy .pet-bell { animation: jingle 0.3s ease-in-out 4; }
+.cat-pupil { transform-origin: center; transition: scale 0.35s ease; }
+:where(.group:hover, .group:focus-visible) .cat-pupil { scale: 1.9 1.04; }
+:where(.group:hover, .group:focus-visible) .pet-brows { translate: 0 -2px; }
+:where(.group:hover, .group:focus-visible) .pet-tail-wag { animation-duration: 0.42s; }
 @keyframes bubble-pop { 0% { opacity: 0; scale: 0.4 } 60% { opacity: 1; scale: 1.08 } 100% { opacity: 1; scale: 1 } }
 .bubble-pop { animation: bubble-pop 0.45s ease-out both; }
 

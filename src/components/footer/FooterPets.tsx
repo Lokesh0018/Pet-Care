@@ -18,62 +18,175 @@ const svgProps = { 'aria-hidden': true, focusable: false } as const;
 export function PeekingDog({ className, delay = 0 }: { className?: string; delay?: number }) {
   return (
     <svg viewBox="0 0 230 170" className={className} style={{ '--d': `${delay}s` } as CSSProperties} {...svgProps}>
-      <path className="pet-tail-wag" d="M176 170 C 186 150 200 138 214 120" stroke={C.toffee} strokeWidth="13" strokeLinecap="round" fill="none" />
-      <path d="M58 170 C 60 128 160 128 162 170 Z" fill={C.toffee} />
-      <g className="pet-ear-l"><path d="M66 50 C 38 48 24 82 32 120 C 36 136 56 134 62 118 C 70 98 78 68 66 50 Z" fill={C.walnut} /></g>
-      <g className="pet-ear-r"><path d="M154 50 C 182 48 196 82 188 120 C 184 136 164 134 158 118 C 150 98 142 68 154 50 Z" fill={C.walnut} /></g>
-      <ellipse cx="110" cy="92" rx="54" ry="50" fill={C.toffee} />
-      <path d="M110 44 C 99 62 99 82 110 98 C 121 82 121 62 110 44 Z" fill={C.wheatDeep} opacity="0.55" />
-      <g className="pet-brows"><path d="M77 73 Q 87 67 97 73 M123 73 Q 133 67 143 73" stroke={C.walnut} strokeWidth="3.4" strokeLinecap="round" fill="none" /></g>
-      <ellipse cx="110" cy="117" rx="31" ry="22" fill={C.wheat} />
-      <g className="pet-blush" fill={C.coral}><ellipse cx="70" cy="108" rx="9" ry="5.5" /><ellipse cx="150" cy="108" rx="9" ry="5.5" /></g>
-      <g className="pet-blink">
-        <g className="eyes-open">
-          <circle cx="87" cy="89" r="9.5" fill={C.cream} />
-          <circle cx="133" cy="89" r="9.5" fill={C.cream} />
-          <g data-pupil><circle cx="87" cy="90" r="6" fill={C.espresso} /><circle cx="89.2" cy="87.4" r="2" fill={C.cream} /></g>
-          <g data-pupil><circle cx="133" cy="90" r="6" fill={C.espresso} /><circle cx="135.2" cy="87.4" r="2" fill={C.cream} /></g>
+      <g className="pet-tail-wag">
+        <path d="M176 170 C 185 151 197 139 209 124" stroke={C.toffee} strokeWidth="13" strokeLinecap="round" fill="none" />
+        <path d="M204 130.5 C 205.8 128.2 207.4 126 209 124" stroke={C.wheat} strokeWidth="13" strokeLinecap="round" fill="none" />
+      </g>
+      {/* chest, collar and tag */}
+      <g className="pet-breathe">
+        <path d="M58 170 C 60 128 160 128 162 170 Z" fill={C.toffee} />
+        <path d="M86 170 C 88 151 99 142 110 142 C 121 142 132 151 134 170 Z" fill={C.wheat} />
+        <path d="M82 142 C 95 151 125 151 138 142" stroke={C.honey} strokeWidth="6" strokeLinecap="round" fill="none" />
+        <g className="pet-tag">
+          <circle cx="110" cy="155" r="6.5" fill={C.honey} />
+          <circle cx="110" cy="155" r="3.2" fill="#c98d3c" />
         </g>
       </g>
-      <path className="eyes-happy" d="M78 92 Q 87 81 96 92 M124 92 Q 133 81 142 92" stroke={C.espresso} strokeWidth="3.4" strokeLinecap="round" fill="none" />
-      <path className="pet-tongue" d="M103 125 Q 103 142 110 142 Q 117 142 117 125 Z" fill={C.coral} />
-      <path d="M100 106 Q 110 100 120 106 Q 118 116 110 117 Q 102 116 100 106 Z" fill={C.espresso} />
-      <ellipse cx="106" cy="105.5" rx="3.2" ry="1.6" fill={C.cream} opacity="0.45" />
-      <path d="M110 117 V 123 M110 123 Q 102 131 95 125 M110 123 Q 118 131 125 125" stroke={C.espresso} strokeWidth="2.6" strokeLinecap="round" fill="none" />
-      <g fill={C.wheat}><ellipse cx="72" cy="164" rx="21" ry="11" /><ellipse cx="148" cy="164" rx="21" ry="11" /></g>
-      <path d="M66 158 V 165 M78 158 V 165 M142 158 V 165 M154 158 V 165" stroke={C.wheatDeep} strokeWidth="2.4" strokeLinecap="round" />
+      {/* head: follows the pointer (data-head), idles (data-tilt), reacts to petting (data-nuzzle) */}
+      <g data-head>
+        <g data-tilt>
+          <g data-nuzzle className="pet-head-breathe">
+            <g className="pet-ear-l">
+              <path d="M66 50 C 38 48 24 82 32 120 C 36 136 56 134 62 118 C 70 98 78 68 66 50 Z" fill={C.walnut} />
+              <path d="M56 62 C 44 78 41 100 45 120" stroke="#55371e" strokeWidth="3" strokeLinecap="round" opacity="0.55" fill="none" />
+            </g>
+            <g className="pet-ear-r">
+              <path d="M154 50 C 182 48 196 82 188 120 C 184 136 164 134 158 118 C 150 98 142 68 154 50 Z" fill={C.walnut} />
+              <path d="M164 62 C 176 78 179 100 175 120" stroke="#55371e" strokeWidth="3" strokeLinecap="round" opacity="0.55" fill="none" />
+            </g>
+            <ellipse cx="110" cy="92" rx="54" ry="50" fill={C.toffee} />
+            <ellipse cx="88" cy="62" rx="17" ry="8" fill={C.cream} opacity="0.12" transform="rotate(-24 88 62)" />
+            <path d="M110 44 C 101 62 100 84 104 100 L 116 100 C 120 84 119 62 110 44 Z" fill={C.wheat} opacity="0.9" />
+            <g className="pet-brows">
+              <path d="M77 73 Q 87 67 97 73 M123 73 Q 133 67 143 73" stroke={C.walnut} strokeWidth="3.4" strokeLinecap="round" fill="none" />
+            </g>
+            <ellipse cx="110" cy="117" rx="31" ry="22" fill={C.wheat} />
+            <g fill="#b98e5c">
+              <circle cx="92" cy="115" r="1.3" /><circle cx="96" cy="120.5" r="1.3" /><circle cx="90.5" cy="121" r="1.1" />
+              <circle cx="128" cy="115" r="1.3" /><circle cx="124" cy="120.5" r="1.3" /><circle cx="129.5" cy="121" r="1.1" />
+            </g>
+            <g className="pet-blush" fill={C.coral}>
+              <ellipse cx="70" cy="108" rx="9" ry="5.5" />
+              <ellipse cx="150" cy="108" rx="9" ry="5.5" />
+            </g>
+            <g className="pet-blink">
+              <g className="eyes-open">
+                <circle cx="87" cy="89" r="9.5" fill={C.cream} />
+                <circle cx="133" cy="89" r="9.5" fill={C.cream} />
+                <g data-pupil>
+                  <circle cx="87" cy="90" r="6.6" fill={C.walnut} />
+                  <circle cx="87" cy="90" r="4.2" fill={C.espresso} />
+                  <circle cx="89.6" cy="87.2" r="2" fill={C.cream} />
+                  <circle cx="84.8" cy="92.6" r="0.9" fill={C.cream} opacity="0.8" />
+                </g>
+                <g data-pupil>
+                  <circle cx="133" cy="90" r="6.6" fill={C.walnut} />
+                  <circle cx="133" cy="90" r="4.2" fill={C.espresso} />
+                  <circle cx="135.6" cy="87.2" r="2" fill={C.cream} />
+                  <circle cx="130.8" cy="92.6" r="0.9" fill={C.cream} opacity="0.8" />
+                </g>
+              </g>
+            </g>
+            <path className="eyes-happy" d="M78 92 Q 87 81 96 92 M124 92 Q 133 81 142 92" stroke={C.espresso} strokeWidth="3.4" strokeLinecap="round" fill="none" />
+            <g className="pet-tongue">
+              <path d="M103 125 Q 103 142 110 142 Q 117 142 117 125 Z" fill={C.coral} />
+              <path d="M110 128 V 137" stroke="#d0705a" strokeWidth="1.6" strokeLinecap="round" />
+            </g>
+            <g data-nose>
+              <path d="M100 106 Q 110 100 120 106 Q 118 116 110 117 Q 102 116 100 106 Z" fill={C.espresso} />
+              <ellipse cx="106" cy="105.5" rx="3.2" ry="1.6" fill={C.cream} opacity="0.45" />
+            </g>
+            <path d="M110 117 V 123 M110 123 Q 102 131 95 125 M110 123 Q 118 131 125 125" stroke={C.espresso} strokeWidth="2.6" strokeLinecap="round" fill="none" />
+          </g>
+        </g>
+      </g>
+      {/* paws on the ledge: data-paw idles, data-paw-tap reacts to petting */}
+      {[72, 148].map((x) => (
+        <g key={x} data-paw>
+          <g data-paw-tap>
+            <ellipse cx={x} cy="164" rx="21" ry="11" fill={C.wheat} />
+            <path d={`M${x - 6} 158 V 165 M${x + 6} 158 V 165`} stroke={C.wheatDeep} strokeWidth="2.4" strokeLinecap="round" />
+          </g>
+        </g>
+      ))}
     </svg>
   );
 }
 
 export function PeekingCat({ className, delay = 0 }: { className?: string; delay?: number }) {
+  const tail = 'M28 170 C 8 160 2 132 16 112 C 24 101 14 92 8 98';
   return (
     <svg viewBox="0 0 210 170" className={className} style={{ '--d': `${delay}s` } as CSSProperties} {...svgProps}>
-      <path className="pet-tail-curl" d="M28 170 C 8 160 2 132 16 112 C 24 101 14 92 8 98" stroke={C.honey} strokeWidth="12" strokeLinecap="round" fill="none" />
-      <path d="M62 170 C 64 136 146 136 148 170 Z" fill={C.honey} />
-      <g className="pet-ear-l"><path d="M56 80 L 62 20 L 100 52 Z" fill={C.honey} strokeLinejoin="round" /><path d="M64 68 L 66 36 L 89 54 Z" fill={C.coral} opacity="0.75" /></g>
-      <g className="pet-ear-r"><path d="M154 80 L 148 20 L 110 52 Z" fill={C.honey} strokeLinejoin="round" /><path d="M146 68 L 144 36 L 121 54 Z" fill={C.coral} opacity="0.75" /></g>
-      <ellipse cx="105" cy="98" rx="53" ry="46" fill={C.honey} />
-      <path d="M105 54 V 68 M92 56 L 95 68 M118 56 L 115 68" stroke={C.toffee} strokeWidth="4" strokeLinecap="round" />
-      <path d="M54 92 L 64 94 M54 100 L 63 100 M156 92 L 146 94 M156 100 L 147 100" stroke={C.toffee} strokeWidth="3" strokeLinecap="round" />
-      <ellipse cx="105" cy="117" rx="27" ry="17" fill={C.wheat} />
-      <g className="pet-blush" fill={C.coral}><ellipse cx="70" cy="112" rx="8" ry="5" /><ellipse cx="140" cy="112" rx="8" ry="5" /></g>
-      <g className="pet-blink">
-        <g className="eyes-open">
-          <ellipse cx="83" cy="94" rx="10" ry="11" fill="#eef0c4" />
-          <ellipse cx="127" cy="94" rx="10" ry="11" fill="#eef0c4" />
-          <g data-pupil><ellipse cx="83" cy="95" rx="3.6" ry="8" fill={C.espresso} /><circle cx="85.4" cy="90.5" r="1.8" fill={C.cream} /></g>
-          <g data-pupil><ellipse cx="127" cy="95" rx="3.6" ry="8" fill={C.espresso} /><circle cx="129.4" cy="90.5" r="1.8" fill={C.cream} /></g>
+      <g className="pet-tail-curl">
+        <path d={tail} stroke={C.honey} strokeWidth="12" strokeLinecap="round" fill="none" />
+        <path d={tail} stroke={C.toffee} strokeWidth="12.2" strokeDasharray="7 11" strokeDashoffset="-4" fill="none" />
+      </g>
+      {/* chest fluff, collar and bell */}
+      <g className="pet-breathe">
+        <path d="M62 170 C 64 136 146 136 148 170 Z" fill={C.honey} />
+        <path d="M86 170 C 87 162 89 156 92 153 L 96 156 L 100 150 L 105 155 L 110 150 L 114 156 L 118 153 C 121 156 123 162 124 170 Z" fill={C.wheat} />
+        <path d="M80 145 C 92 153 118 153 130 145" stroke={C.coral} strokeWidth="5.5" strokeLinecap="round" fill="none" />
+        <g className="pet-bell">
+          <circle cx="105" cy="157" r="6" fill={C.honey} />
+          <path d="M101 158.5 H 109 M105 158.5 V 162" stroke="#a8742c" strokeWidth="1.2" strokeLinecap="round" />
+          <circle cx="103" cy="155" r="1.4" fill={C.cream} opacity="0.7" />
         </g>
       </g>
-      <path className="eyes-happy" d="M73 97 Q 83 86 93 97 M117 97 Q 127 86 137 97" stroke={C.espresso} strokeWidth="3.4" strokeLinecap="round" fill="none" />
-      <path d="M99 108 L 111 108 L 105 115 Z" fill={C.coral} strokeLinejoin="round" />
-      <path d="M105 115 Q 99 123 92 118 M105 115 Q 111 123 118 118" stroke={C.espresso} strokeWidth="2.4" strokeLinecap="round" fill="none" />
-      <g className="pet-whiskers" stroke={C.cream} strokeOpacity="0.75" strokeWidth="1.6" strokeLinecap="round">
-        <path d="M80 112 L 42 103 M80 118 L 42 121 M130 112 L 168 103 M130 118 L 168 121" />
+      <g data-head>
+        <g data-tilt>
+          <g data-nuzzle className="pet-head-breathe">
+            <g className="pet-ear-l">
+              <path d="M56 80 L 62 20 L 100 52 Z" fill={C.honey} strokeLinejoin="round" />
+              <path d="M64 68 L 66 36 L 89 54 Z" fill={C.coral} opacity="0.75" />
+              <path d="M68 60 L 74 52 M70 66 L 78 59 M73 71 L 81 65" stroke={C.cream} strokeWidth="1.5" strokeLinecap="round" opacity="0.7" />
+            </g>
+            <g className="pet-ear-r">
+              <path d="M154 80 L 148 20 L 110 52 Z" fill={C.honey} strokeLinejoin="round" />
+              <path d="M146 68 L 144 36 L 121 54 Z" fill={C.coral} opacity="0.75" />
+              <path d="M142 60 L 136 52 M140 66 L 132 59 M137 71 L 129 65" stroke={C.cream} strokeWidth="1.5" strokeLinecap="round" opacity="0.7" />
+            </g>
+            {/* fluffy cheeks */}
+            <path d="M58 94 L 45 106 L 56 108 L 47 119 L 66 117 Z" fill={C.honey} strokeLinejoin="round" />
+            <path d="M152 94 L 165 106 L 154 108 L 163 119 L 144 117 Z" fill={C.honey} strokeLinejoin="round" />
+            <ellipse cx="105" cy="98" rx="53" ry="46" fill={C.honey} />
+            <ellipse cx="84" cy="66" rx="15" ry="7" fill={C.cream} opacity="0.14" transform="rotate(-20 84 66)" />
+            {/* tabby "M" and cheek stripes */}
+            <path d="M89 71 L 95 59 L 105 69 L 115 59 L 121 71 M105 52 V 62" stroke={C.toffee} strokeWidth="3.6" strokeLinecap="round" strokeLinejoin="round" fill="none" />
+            <path d="M54 92 L 64 94 M54 100 L 63 100 M156 92 L 146 94 M156 100 L 147 100" stroke={C.toffee} strokeWidth="3" strokeLinecap="round" />
+            <ellipse cx="105" cy="117" rx="27" ry="17" fill={C.wheat} />
+            <g fill="#c99a5a">
+              <circle cx="92" cy="116" r="1.2" /><circle cx="94" cy="121" r="1.2" />
+              <circle cx="118" cy="116" r="1.2" /><circle cx="116" cy="121" r="1.2" />
+            </g>
+            <g className="pet-blush" fill={C.coral}>
+              <ellipse cx="70" cy="112" rx="8" ry="5" />
+              <ellipse cx="140" cy="112" rx="8" ry="5" />
+            </g>
+            <g className="pet-blink">
+              <g className="eyes-open">
+                {[83, 127].map((x) => (
+                  <g key={x}>
+                    <ellipse cx={x} cy="94" rx="10" ry="11" fill="#cdd67a" stroke={C.espresso} strokeWidth="1.6" />
+                    <ellipse cx={x} cy="95" rx="6.5" ry="7.5" fill="#e8ec9f" opacity="0.85" />
+                    <g data-pupil>
+                      <ellipse className="cat-pupil" cx={x} cy="95" rx="3.4" ry="8.2" fill={C.espresso} />
+                      <circle cx={x + 2.6} cy="90" r="1.9" fill={C.cream} />
+                      <circle cx={x - 2.4} cy="99" r="0.9" fill={C.cream} opacity="0.8" />
+                    </g>
+                  </g>
+                ))}
+              </g>
+            </g>
+            <path className="eyes-happy" d="M73 97 Q 83 86 93 97 M117 97 Q 127 86 137 97" stroke={C.espresso} strokeWidth="3.4" strokeLinecap="round" fill="none" />
+            <g data-nose>
+              <path d="M99 108 L 111 108 L 105 115 Z" fill={C.coral} strokeLinejoin="round" />
+              <ellipse cx="103" cy="109.4" rx="2" ry="0.9" fill={C.cream} opacity="0.5" />
+            </g>
+            <path d="M105 115 Q 99 123 92 118 M105 115 Q 111 123 118 118" stroke={C.espresso} strokeWidth="2.4" strokeLinecap="round" fill="none" />
+            <g className="pet-whiskers" stroke={C.cream} strokeOpacity="0.75" strokeWidth="1.6" strokeLinecap="round">
+              <path d="M80 112 L 42 103 M80 116 L 40 114 M80 120 L 44 126 M130 112 L 168 103 M130 116 L 170 114 M130 120 L 166 126" />
+            </g>
+          </g>
+        </g>
       </g>
-      <g fill={C.wheat}><ellipse cx="76" cy="164" rx="18" ry="10" /><ellipse cx="134" cy="164" rx="18" ry="10" /></g>
-      <path d="M71 159 V 165 M81 159 V 165 M129 159 V 165 M139 159 V 165" stroke={C.wheatDeep} strokeWidth="2.2" strokeLinecap="round" />
+      {[76, 134].map((x) => (
+        <g key={x} data-paw>
+          <g data-paw-tap>
+            <ellipse cx={x} cy="164" rx="18" ry="10" fill={C.wheat} />
+            <path d={`M${x - 5} 159 V 165 M${x + 5} 159 V 165`} stroke={C.wheatDeep} strokeWidth="2.2" strokeLinecap="round" />
+          </g>
+        </g>
+      ))}
     </svg>
   );
 }
