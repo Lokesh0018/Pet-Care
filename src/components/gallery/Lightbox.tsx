@@ -5,6 +5,7 @@ import type { GalleryItem } from '@/types';
 import { gsap, prefersReducedMotion } from '@/animations/gsapConfig';
 import { useModal } from '@/hooks/useModal';
 import { imgSrcSet, imgUrl } from '@/lib/img';
+import { cn } from '@/lib/cn';
 
 interface Props {
   items: GalleryItem[];
@@ -95,7 +96,10 @@ export function Lightbox({ items, index, onChange, onClose }: Props) {
             className="max-h-[72dvh] w-auto select-none rounded-3xl object-contain shadow-2xl"
             draggable={false}
           />
-          <p className="mt-4 text-center font-display text-lg text-cream">{item.caption}</p>
+          <p className="mt-4 flex items-center gap-3 text-center">
+            <span className="rounded-full bg-cream/15 px-2.5 py-1 font-display text-[0.7rem] font-semibold uppercase tracking-wider text-wheat">{item.category}</span>
+            <span className="hand text-2xl text-cream">{item.caption}</span>
+          </p>
         </div>
         <button type="button" onClick={() => go(-1)} className="absolute left-3 top-1/2 grid h-12 w-12 -translate-y-1/2 cursor-pointer place-items-center rounded-full bg-cream text-walnut shadow-lg transition-transform hover:scale-105 sm:left-6" aria-label="Previous photo">
           <ChevronLeft className="h-6 w-6" aria-hidden="true" />
@@ -104,7 +108,26 @@ export function Lightbox({ items, index, onChange, onClose }: Props) {
           <ChevronRight className="h-6 w-6" aria-hidden="true" />
         </button>
       </div>
-      <div className="h-6 sm:h-10" />
+      {/* Thumbnails */}
+      <div className="flex justify-center px-4 pb-5 pt-3 sm:pb-8">
+        <div className="flex max-w-full gap-2 overflow-x-auto p-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+          {items.map((t, i) => (
+            <button
+              key={t.id}
+              type="button"
+              onClick={() => { dir.current = i > index ? 1 : -1; onChange(i); }}
+              aria-label={`Show photo ${i + 1}: ${t.caption}`}
+              aria-current={i === index ? 'true' : undefined}
+              className={cn(
+                'h-14 w-12 shrink-0 cursor-pointer overflow-hidden rounded-lg ring-2 transition-[opacity,box-shadow] duration-200 sm:h-16 sm:w-14',
+                i === index ? 'opacity-100 ring-honey' : 'opacity-50 ring-transparent hover:opacity-90',
+              )}
+            >
+              <img src={imgUrl(t.image, 120, 140)} alt="" className="h-full w-full object-cover" loading="lazy" draggable={false} />
+            </button>
+          ))}
+        </div>
+      </div>
     </div>,
     document.body,
   );
