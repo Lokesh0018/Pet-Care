@@ -5,6 +5,7 @@ import { gsap } from '@/animations/gsapConfig';
 import { sectionHref } from '@/data/navigation';
 import { Button } from '@/components/common/Button';
 import { PawMark } from '@/components/common/PawMark';
+import { BrandMark } from '@/components/common/BrandMark';
 
 /** Footsteps wandering in from the corner and stopping short: "the trail went cold" */
 const TRAIL = [
@@ -72,7 +73,7 @@ export default function NotFound() {
         <div data-digits className="mt-6 flex items-center justify-center gap-2 sm:gap-4" style={{ perspective: 900, transformStyle: 'preserve-3d' }} aria-hidden="true">
           <span data-digit className="font-display font-bold leading-none text-espresso" style={{ fontSize: 'clamp(6.5rem, 18vw, 13rem)' }}>4</span>
           <span data-badge className="grid shrink-0 place-items-center rounded-full bg-walnut text-cream shadow-[0_24px_50px_-20px_rgb(43_29_18/0.7)]" style={{ width: 'clamp(5.5rem, 15vw, 10.5rem)', height: 'clamp(5.5rem, 15vw, 10.5rem)' }}>
-            <PawMark className="h-1/2 w-1/2" />
+            <BrandMark className="h-[58%] w-[58%] text-cream" />
           </span>
           <span data-digit className="font-display font-bold leading-none text-espresso" style={{ fontSize: 'clamp(6.5rem, 18vw, 13rem)' }}>4</span>
         </div>

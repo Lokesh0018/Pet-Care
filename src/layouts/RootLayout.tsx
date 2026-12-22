@@ -7,12 +7,12 @@ import { Navbar } from '@/components/navigation/Navbar';
 import { Footer } from '@/components/footer/Footer';
 import { OrganicClips } from '@/components/common/OrganicClips';
 import { WhatsAppButton } from '@/components/common/WhatsAppButton';
-import { PawMark } from '@/components/common/PawMark';
+import { BrandMark } from '@/components/common/BrandMark';
 
 function PageFallback() {
   return (
     <div className="grid min-h-[70vh] place-items-center" role="status">
-      <PawMark className="h-10 w-10 animate-pulse text-wheat-deep" />
+      <BrandMark className="h-12 w-12 animate-pulse text-wheat-deep" toeClassName="fill-wheat-deep" />
       <span className="sr-only">Loading…</span>
     </div>
   );
@@ -109,7 +109,7 @@ export function RootLayout() {
         aria-hidden="true"
         className="pointer-events-none invisible fixed inset-0 z-[90] grid place-items-center bg-walnut"
       >
-        <PawMark className="h-14 w-14 text-wheat" />
+        <BrandMark className="h-16 w-16 text-cream" />
       </div>
     </>
   );

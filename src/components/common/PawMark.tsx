@@ -1,6 +1,6 @@
 import { cn } from '@/lib/cn';
 
-/** Custom paw glyph (not an emoji) used for the logo and decorations */
+/** Simple paw glyph (not an emoji) for decorations. The logo itself is BrandMark. */
 export function PawMark({ className, title }: { className?: string; title?: string }) {
   return (
     <svg viewBox="0 0 64 64" className={className} role={title ? 'img' : undefined} aria-hidden={title ? undefined : true} fill="currentColor">
