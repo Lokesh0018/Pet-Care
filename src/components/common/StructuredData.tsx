@@ -13,7 +13,7 @@ export function StructuredData() {
     name: site.name,
     slogan: site.tagline,
     description: site.description,
-    image: imgUrl(images.heroDog, 1200, 630),
+    image: ((u) => (u.startsWith('/') && site.url ? site.url.replace(/\/$/, '') + u : u))(imgUrl(images.heroDog, 1200, 630)),
     ...(site.url && { url: site.url }),
     ...(phone && { telephone: phone }),
     ...(email && { email }),

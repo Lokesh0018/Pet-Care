@@ -6,8 +6,9 @@ import type { ImageAsset } from '@/types';
  * Each photo is used once across the site.
  */
 export const images = {
-  heroDog: { src: '1558788353-f76d92427f16', alt: 'Smiling golden retriever with a glossy, freshly groomed coat', focus: 'faces' },
-  heroCat: { src: '1574158622682-e40e69881006', alt: 'Tabby cat with bright green eyes looking up', focus: 'faces' },
+  // Local photos (public/images) supplied for the welcome hero
+  heroDog: { src: '/images/hero-pomeranian.webp', alt: 'Fluffy Pomeranian with a freshly groomed coat, smiling with its head tilted' },
+  heroPuppy: { src: '/images/hero-puppy.webp', alt: 'Fluffy cream puppy peeking over a soft blanket in warm sunlight' },
   about: { src: '1450778869180-41d0601e046e', alt: 'A dog and a cat resting closely together', focus: 'entropy' },
   pricing: { src: '1527526029430-319f10814151', alt: 'Shih Tzu with a red bow after a grooming session', focus: 'faces' },
   testimonials: { src: '1601758124510-52d02ddb7cbd', alt: 'Happy couple at home hugging their dog', params: 'crop=focalpoint&fp-x=0.5&fp-y=0.62&fp-z=1.3' },
