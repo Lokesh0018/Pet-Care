@@ -12,7 +12,7 @@ import { BrandMark } from '@/components/common/BrandMark';
 function PageFallback() {
   return (
     <div className="grid min-h-[70vh] place-items-center" role="status">
-      <BrandMark className="h-12 w-12 animate-pulse text-wheat-deep" toeClassName="fill-wheat-deep" />
+      <BrandMark className="h-12 w-12 animate-pulse text-wheat-deep" />
       <span className="sr-only">Loading…</span>
     </div>
   );
