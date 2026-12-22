@@ -12,10 +12,12 @@ interface DialogProps {
   description?: string;
   children: ReactNode;
   className?: string;
+  /** md: forms and short content; lg: media or two-column layouts */
+  size?: 'md' | 'lg';
 }
 
 /** Accessible modal dialog with a 3D entrance */
-export function Dialog({ open, onClose, title, description, children, className }: DialogProps) {
+export function Dialog({ open, onClose, title, description, children, className, size = 'md' }: DialogProps) {
   const overlay = useRef<HTMLDivElement>(null);
   const panel = useRef<HTMLDivElement>(null);
   const titleId = useId();
@@ -44,7 +46,8 @@ export function Dialog({ open, onClose, title, description, children, className 
         tabIndex={-1}
         data-lenis-prevent
         className={cn(
-          'relative max-h-[92dvh] w-full overflow-y-auto rounded-t-[28px] bg-cream p-6 shadow-[var(--shadow-lift)] outline-none sm:max-w-lg sm:rounded-[28px] sm:p-8',
+          'relative max-h-[92dvh] w-full overflow-y-auto rounded-t-[28px] bg-cream p-6 shadow-[var(--shadow-lift)] outline-none sm:rounded-[28px] sm:p-8',
+          size === 'lg' ? 'sm:max-w-3xl' : 'sm:max-w-lg',
           className,
         )}
       >

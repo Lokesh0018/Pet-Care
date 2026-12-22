@@ -5,6 +5,8 @@ import { useGsap } from '@/hooks/useGsap';
 import { Dialog } from '@/components/common/Dialog';
 import { EnquiryForm } from '@/components/forms/EnquiryForm';
 import { cn } from '@/lib/cn';
+import { Img } from '@/components/common/Img';
+import { formatPrice } from '@/lib/format';
 import { ProductCard } from './ProductCard';
 
 export function ProductGrid({ items, scrollOnMobile }: { items: Product[]; scrollOnMobile?: boolean }) {
@@ -51,9 +53,32 @@ export function ProductGrid({ items, scrollOnMobile }: { items: Product[]; scrol
         open={Boolean(active)}
         onClose={() => setActive(null)}
         title={active ? active.name : 'Product enquiry'}
-        description="Online checkout isn't available yet — send us an enquiry and we'll reply with availability and pricing."
+        description="Send us an enquiry and we'll reply with availability and pricing."
+        size="lg"
       >
-        {active && <EnquiryForm product={active} />}
+        {active && (
+          <div className="grid gap-6 md:grid-cols-[0.8fr_1.2fr] md:gap-8">
+            {/* Product summary */}
+            <div className="flex gap-4 rounded-[1.5rem] bg-beige p-3 md:flex-col md:self-start md:p-4">
+              <div className="relative aspect-square w-24 shrink-0 overflow-hidden rounded-2xl bg-wheat md:w-full">
+                <Img asset={active.image} width={480} height={480} sizes="(min-width: 768px) 260px, 96px" />
+                {active.isSample && (
+                  <span className="absolute right-2 top-2 hidden rounded-full bg-espresso/85 px-2.5 py-1 text-[0.62rem] font-semibold uppercase tracking-wider text-cream md:block">Sample</span>
+                )}
+              </div>
+              <div className="min-w-0 self-center md:self-auto md:px-1">
+                <p className="text-xs font-semibold uppercase tracking-wider text-walnut">{active.category}</p>
+                <p className="mt-1 text-sm text-muted">{active.description}</p>
+                <dl className="mt-3 flex items-baseline gap-2 border-t border-dashed border-wheat-deep pt-3 text-sm">
+                  <dt className="text-muted">Price</dt>
+                  <dd className="font-display font-semibold text-walnut">{active.price == null ? 'On request' : formatPrice(active.price)}</dd>
+                </dl>
+                <p className="mt-3 hidden text-xs leading-relaxed text-muted md:block">Online checkout isn't available yet — nothing is charged when you enquire.</p>
+              </div>
+            </div>
+            <EnquiryForm product={active} />
+          </div>
+        )}
       </Dialog>
     </>
   );

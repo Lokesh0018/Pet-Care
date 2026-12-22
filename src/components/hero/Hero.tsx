@@ -214,7 +214,7 @@ export function Hero() {
       </svg>
 
       {site.storyVideoUrl && (
-        <Dialog open={videoOpen} onClose={() => setVideoOpen(false)} title="Our story" className="sm:max-w-3xl">
+        <Dialog open={videoOpen} onClose={() => setVideoOpen(false)} title="Our story" size="lg">
           <div className="aspect-video overflow-hidden rounded-2xl bg-charcoal">
             {/\.(mp4|webm)$/i.test(site.storyVideoUrl) ? (
               <video src={site.storyVideoUrl} controls autoPlay className="h-full w-full" />

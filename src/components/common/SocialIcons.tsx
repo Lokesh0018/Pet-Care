@@ -38,7 +38,7 @@ const icons: Record<keyof typeof site.social, { label: string; svg: React.ReactN
   },
 };
 
-export function SocialIcons({ className }: { className?: string }) {
+export function SocialIcons({ className, tone = 'dark' }: { className?: string; tone?: 'dark' | 'light' }) {
   const entries = (Object.keys(site.social) as (keyof typeof site.social)[]).filter((k) => site.social[k]);
   if (!entries.length) return null;
   return (
@@ -50,7 +50,10 @@ export function SocialIcons({ className }: { className?: string }) {
             target="_blank"
             rel="noopener noreferrer"
             aria-label={`${site.name} on ${icons[k].label}`}
-            className="grid h-11 w-11 place-items-center rounded-full bg-white/10 text-cream transition-colors duration-200 hover:bg-cream hover:text-walnut [&>svg]:h-5 [&>svg]:w-5"
+            className={cn(
+              'grid h-11 w-11 place-items-center rounded-full transition-colors duration-200 [&>svg]:h-5 [&>svg]:w-5',
+              tone === 'dark' ? 'bg-white/10 text-cream hover:bg-cream hover:text-walnut' : 'bg-white text-walnut shadow-[var(--shadow-soft)] hover:bg-walnut hover:text-cream',
+            )}
           >
             {icons[k].svg}
           </a>
