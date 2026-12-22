@@ -39,10 +39,9 @@ export function FooterScene() {
       return;
     }
 
-    // Moonrise + hills settle as the footer scrolls into view
+    // Hills settle as the footer scrolls into view
     const scrub = () => ({ trigger: el, start: 'top bottom', end: 'bottom bottom', scrub: 0.6 });
     gsap.fromTo('[data-back]', { yPercent: 26 }, { yPercent: 0, ease: 'none', scrollTrigger: scrub() });
-    gsap.fromTo('[data-moon]', { yPercent: 140 }, { yPercent: 0, ease: 'none', scrollTrigger: scrub() });
 
     // Fading paw prints, reused from a small pool
     const prints = gsap.utils.toArray<HTMLElement>('[data-print]', el);
@@ -87,11 +86,11 @@ export function FooterScene() {
     const tl = gsap.timeline({ repeat: -1, repeatRefresh: true, paused: true });
     tl.fromTo(ball, { x: -120 }, { x: () => W() + 320, duration: 6.2, ease: 'none' }, 0)
       .fromTo(dog, { x: -320 }, { x: () => W() + 60, duration: 6.2, ease: 'none', onUpdate: printer(dog, 1, big() ? 40 : 31, 34, (x, odd) => odd && puff(x - 6)) }, 0.25)
-      .fromTo(cat, { x: () => W() + 40 }, { x: () => W() * 0.5, duration: 6.5, ease: 'none', onUpdate: printer(cat, -1, big() ? 50 : 38, 24) }, '+=0.8')
+      .fromTo(cat, { x: () => W() + 40 }, { x: () => W() * 0.64, duration: 4.8, ease: 'none', onUpdate: printer(cat, -1, big() ? 50 : 38, 24) }, '+=0.8')
       .add(() => catArt.classList.add('is-still'))
       .to({}, { duration: 2.2 })
       .add(() => catArt.classList.remove('is-still'))
-      .to(cat, { x: -200, duration: 6.5, ease: 'none', onUpdate: printer(cat, -1, big() ? 50 : 38, 24) })
+      .to(cat, { x: -200, duration: 8.2, ease: 'none', onUpdate: printer(cat, -1, big() ? 50 : 38, 24) })
       .to({}, { duration: 1.6 });
 
     const loops = [tl, bounce, ballShadow, spin];
@@ -106,12 +105,8 @@ export function FooterScene() {
 
   return (
     <div ref={root} aria-hidden="true" className="pointer-events-none relative h-[104px] sm:h-[128px]">
-      {/* Back layer: moon, tree, kennel and the far hill */}
+      {/* Back layer: tree, kennel and the far hill */}
       <div data-back className="absolute inset-0">
-        <div data-moon className="absolute bottom-[54%] left-[56%] h-7 w-7 rounded-full bg-wheat/90 shadow-[0_0_40px_12px_rgb(242_223_186/0.14)] sm:h-9 sm:w-9">
-          <span className="absolute left-[22%] top-[30%] h-[22%] w-[22%] rounded-full bg-wheat-deep/60" />
-          <span className="absolute left-[56%] top-[56%] h-[16%] w-[16%] rounded-full bg-wheat-deep/60" />
-        </div>
         <Tree className="absolute bottom-[30%] left-[3%] w-[56px] sm:w-[74px]" />
         <div className="absolute bottom-[38%] right-[6%] w-[62px] sm:w-[84px]">
           <Kennel className="w-full" />

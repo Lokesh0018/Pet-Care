@@ -148,6 +148,8 @@
 .flit { animation: flit 10s ease-in-out infinite; }
 @keyframes zzz { 0% { opacity: 0; translate: 0 0; scale: 0.6 } 30% { opacity: 0.85 } 100% { opacity: 0; translate: 16px -30px; scale: 1.25 } }
 .zzz { opacity: 0; animation: zzz 3.6s ease-out infinite var(--d, 0s); }
+@keyframes moon-halo { 0%, 100% { opacity: 0.6; scale: 1 } 50% { opacity: 1; scale: 1.18 } }
+.moon-halo { animation: moon-halo 7s ease-in-out infinite; }
 /* Freeze every loop while the footer is off screen */
 .scene-paused, .scene-paused * { animation-play-state: paused !important; }
 
