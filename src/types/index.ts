@@ -18,6 +18,15 @@ export interface Service {
   features: string[];
   icon: LucideIcon;
   image: ImageAsset;
+  /** Before / after pair for the comparison slider */
+  compare?: {
+    before: ImageAsset;
+    after: ImageAsset;
+    beforeLabel: string;
+    afterLabel: string;
+    /** Stock placeholders — shown with a visible "Sample photos" note until replaced with real results */
+    isSample: boolean;
+  };
   /** Only services with offered: true are shown anywhere on the site */
   offered: boolean;
 }

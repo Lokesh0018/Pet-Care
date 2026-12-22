@@ -14,6 +14,16 @@ export const images = {
   testimonials: { src: '1601758124510-52d02ddb7cbd', alt: 'Happy couple at home hugging their dog', params: 'crop=focalpoint&fp-x=0.5&fp-y=0.62&fp-z=1.3' },
   cta: { src: '1592194996308-7b43878e84a6', alt: 'Playful cat reaching up with one paw', focus: 'faces' },
 
+  // Before / after comparison photos (samples from Unsplash — replace with your own results)
+  baGroomingBefore: { src: '1779627943486-8c643dc76d14', alt: 'Shaggy white dog with long fur covering its eyes', focus: 'faces' },
+  baGroomingAfter: { src: '1789847000008-207fd9e23ed5', alt: 'Neatly groomed white poodle with bows in its ears', focus: 'faces' },
+  baSpaBefore: { src: '1572262645366-10bc6db6340f', alt: 'Muddy curly-coated dog sitting on wet ground', focus: 'faces' },
+  baSpaAfter: { src: '1611173622933-91942d394b04', alt: 'Freshly bathed Pomeranian wrapped in a pink towel being brushed', focus: 'faces' },
+  baDaycareBefore: { src: '1603724819619-a0858e51e762', alt: 'Dog waiting alone, looking out of a window', focus: 'faces' },
+  baBoardingBefore: { src: '1767978278701-220ba20b2777', alt: 'Dog resting its head on the floor, waiting', focus: 'faces' },
+  baStoreBefore: { src: '1455103493930-a116f655b6c5', alt: 'Bored dog lying flat on a rug', focus: 'faces' },
+  baStoreAfter: { src: '1627323721367-94128c3fa0f7', alt: 'Golden retriever carrying a plush chicken toy', focus: 'center' },
+
   svcGrooming: { src: '1516734212186-a967f81ad0d7', alt: 'Groomer gently handling a golden dog', focus: 'entropy' },
   svcSpa: { src: '1596492784531-6e6eb5ea9993', alt: 'Fluffy white dog looking fresh and clean', focus: 'faces' },
   svcDaycare: { src: '1548199973-03cce0bbc87b', alt: 'Two small dogs running happily side by side', focus: 'entropy' },
