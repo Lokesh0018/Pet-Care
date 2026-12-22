@@ -92,6 +92,21 @@
 .pet-tail-wag { transform-origin: 0% 100%; animation: pet-wag 0.7s ease-in-out infinite; }
 .pet-tail-curl { transform-origin: 100% 100%; animation: pet-curl 3.2s ease-in-out infinite; }
 .pet-tongue { transform-origin: top center; animation: pet-pant 0.9s ease-in-out infinite; }
+/* Walkers */
+@keyframes walk-x { from { transform: translateX(-160px) } to { transform: translateX(100%) } }
+@keyframes leg-swing { 0%, 100% { rotate: 22deg } 50% { rotate: -22deg } }
+@keyframes walk-bob { 0%, 100% { translate: 0 0 } 50% { translate: 0 -2px } }
+.leg-a, .leg-b, .pet-tail-side, .pet-tail-sway, .pet-ear-side { transform-box: fill-box; }
+.leg-a, .leg-b { transform-origin: 50% 8%; animation: leg-swing 0.56s ease-in-out infinite; }
+.leg-b { animation-delay: -0.28s; }
+.walk-bob { animation: walk-bob 0.28s ease-in-out infinite; }
+.pet-tail-side { transform-origin: 100% 100%; animation: pet-wag 0.6s ease-in-out infinite; }
+.pet-tail-sway { transform-origin: 100% 100%; animation: pet-curl 2.4s ease-in-out infinite; }
+.pet-ear-side { transform-origin: 50% 0%; animation: pet-curl 0.56s ease-in-out infinite; }
+@media (prefers-reduced-motion: no-preference) {
+  .walker { animation: walk-x var(--walk, 24s) linear infinite var(--walk-delay, 0s) both; }
+  .walker-rev { animation-direction: reverse; }
+}
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; transition-duration: 0.001ms !important; scroll-behavior: auto !important; }

@@ -76,6 +76,54 @@ export function PeekingCat({ className, delay = 0 }: { className?: string; delay
   );
 }
 
+/* Side-view walkers (facing right). Legs swing in diagonal pairs (leg-a / leg-b). */
+export function WalkingDog({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 132 84" className={className} aria-hidden="true" focusable="false" overflow="visible">
+      <g className="walk-bob">
+        <path className="pet-tail-side" d="M30 40 C 20 34 15 24 19 13" stroke={C.toffee} strokeWidth="6" strokeLinecap="round" fill="none" />
+        <rect className="leg-b" x="34" y="46" width="8" height="35" rx="4" fill={C.walnut} />
+        <rect className="leg-a" x="86" y="46" width="8" height="35" rx="4" fill={C.walnut} />
+        <rect x="26" y="29" width="76" height="28" rx="14" fill={C.toffee} />
+        <ellipse cx="62" cy="52" rx="24" ry="5" fill={C.wheat} opacity="0.55" />
+        <rect className="leg-a" x="42" y="46" width="8" height="35" rx="4" fill={C.toffee} />
+        <rect className="leg-b" x="93" y="46" width="8" height="35" rx="4" fill={C.toffee} />
+        <path d="M95 33 L 99 45" stroke={C.honey} strokeWidth="4.5" strokeLinecap="round" />
+        <circle cx="105" cy="25" r="15" fill={C.toffee} />
+        <ellipse cx="118" cy="30" rx="9.5" ry="7" fill={C.wheat} />
+        <circle cx="126.5" cy="27" r="3.3" fill={C.espresso} />
+        <path d="M117 35 Q 121 38 125 35" stroke={C.espresso} strokeWidth="1.6" strokeLinecap="round" fill="none" />
+        <circle cx="109" cy="21" r="2.5" fill={C.espresso} />
+        <path className="pet-ear-side" d="M99 12 C 90 14 88 29 92 37 C 97 35 101 25 99 12 Z" fill={C.walnut} />
+      </g>
+    </svg>
+  );
+}
+
+export function WalkingCat({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 132 84" className={className} aria-hidden="true" focusable="false" overflow="visible">
+      <g className="walk-bob">
+        <path className="pet-tail-sway" d="M32 45 C 16 42 9 26 16 9" stroke={C.honey} strokeWidth="6" strokeLinecap="round" fill="none" />
+        <rect className="leg-b" x="36" y="52" width="7" height="29" rx="3.5" fill="#c4883c" />
+        <rect className="leg-a" x="84" y="52" width="7" height="29" rx="3.5" fill="#c4883c" />
+        <rect x="28" y="37" width="72" height="23" rx="11.5" fill={C.honey} />
+        <path d="M48 37 v 8 M58 37 v 9 M68 37 v 8" stroke={C.toffee} strokeWidth="3" strokeLinecap="round" />
+        <rect className="leg-a" x="43" y="52" width="7" height="29" rx="3.5" fill={C.honey} />
+        <rect className="leg-b" x="90" y="52" width="7" height="29" rx="3.5" fill={C.honey} />
+        <path d="M93 26 L 95 11 L 102 22 Z" fill={C.honey} strokeLinejoin="round" />
+        <path d="M104 21 L 110 8 L 114 24 Z" fill={C.honey} strokeLinejoin="round" />
+        <path d="M106 20 L 109.5 13 L 111.5 21 Z" fill={C.coral} opacity="0.8" />
+        <circle cx="103" cy="34" r="14" fill={C.honey} />
+        <ellipse cx="114" cy="39" rx="6.5" ry="4.5" fill={C.wheat} />
+        <ellipse cx="109" cy="31" rx="2.2" ry="2.9" fill={C.espresso} />
+        <path d="M117 36 l 3.4 0 l -1.7 2.4 Z" fill={C.coral} />
+        <path d="M115 40 L 129 37 M115 42 L 129 44" stroke={C.cream} strokeOpacity="0.8" strokeWidth="1.1" strokeLinecap="round" />
+      </g>
+    </svg>
+  );
+}
+
 /** A trail of paw prints that "walks" across the footer, one step at a time. */
 export function PawTrail({ className, steps = 16, top = 30, amp = 10, delay = 0, reverse = false }: { className?: string; steps?: number; top?: number; amp?: number; delay?: number; reverse?: boolean }) {
   return (
